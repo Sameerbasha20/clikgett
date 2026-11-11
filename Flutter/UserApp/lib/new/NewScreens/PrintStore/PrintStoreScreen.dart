@@ -81,10 +81,10 @@ class _PrintStoreScreenState extends State<PrintStoreScreen> {
   @override
   Widget build(BuildContext context) {
     final home = Get.find<HomeController>();
-    return WillPopScope(
-      onWillPop: () async {
-        home.updateTabIndex(0);
-        return false;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) home.updateTabIndex(0);
       },
       child: Scaffold(
         backgroundColor: bg1,

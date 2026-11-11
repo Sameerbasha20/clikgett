@@ -5,6 +5,7 @@ const pool = require('../utils/db');
 const PricingEngine = require('./PricingEngine');
 const DeliveryTime = require('./DeliveryTime');
 const PrintStore = require('./PrintStore');
+const OpenCart = require('./OpenCart');
 const WelcomeOffer = require('./WelcomeOffer');
 
 const MAX_TIP = 1000;
@@ -37,9 +38,8 @@ async function loadSettings() {
 }
 
 async function loadCart(userId) {
-    const carts = await queryAsync('SELECT CartID FROM Carts WHERE UserID = ? AND IsOrderLinked = 1 ORDER BY CartID DESC LIMIT 1', [userId]);
-    if (!carts.length) return { cartId: null, items: [] };
-    const cartId = carts[0].CartID;
+    const cartId = await OpenCart.find(userId);
+    if (!cartId) return { cartId: null, items: [] };
     const items = await queryAsync(
         // Every cart line, so the customer sees what ran out instead of it vanishing;
         // a switched-off product or pack counts as out of stock.

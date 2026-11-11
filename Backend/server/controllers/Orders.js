@@ -15,6 +15,7 @@ const OrderLifecycle = require('../services/OrderLifecycle');
 const CheckoutBill = require('../services/CheckoutBill');
 const DeliveryTime = require('../services/DeliveryTime');
 const PrintStore = require('../services/PrintStore');
+const OpenCart = require('../services/OpenCart');
 const Products_s3 = 'http://clikgett-media.local/Products/';
 const StoreHours = require('../services/StoreHours');
 const PRODUCTS_S3 = "http://clikgett-media.local/Products/";
@@ -1052,26 +1053,10 @@ function unlinkcart(CartID) {
     }
 }
 
-function getcurrentcart(UserID) {
-
-    return new Promise(function (resolve, reject) {
-        let getCart = "select * from Carts where UserID = ? and isOrderLinked=1"
-        pool.query(getCart, [UserID], function (err, results, fields) {
-            if (err) {
-                console.log("Error in checking cartId from DB :" + err);
-                return reject(-1);
-            }
-            else {
-                console.log(results.length, 'cart length')
-                if (results.length == 1) {
-                    resolve(results);
-                }
-                else {
-                    resolve(0);
-                }
-            }
-        });
-    });
+/** [cart row] for the customer's open cart, or 0 (services/OpenCart.js folds extra open carts into one). */
+async function getcurrentcart(UserID) {
+    const row = await OpenCart.findRow(UserID);
+    return row ? [row] : 0;
 }
 
 function createcart(CartID, UserID) {

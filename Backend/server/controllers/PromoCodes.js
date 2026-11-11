@@ -88,7 +88,7 @@ const PromoCodecontroller = {
                     // Fetch user cart items to enforce product exclusions (no_coupon)
                     let cartItems = [];
                     if (req.UserID) {
-                        const userCart = await new Promise(r => pool.query("SELECT * FROM Carts WHERE UserID = ? AND IsOrderLinked = 1 ORDER BY CreatedAt DESC LIMIT 1", [req.UserID], (e, rows) => r(rows && rows.length ? rows[0] : null)));
+                        const userCart = await require('../services/OpenCart').findRow(req.UserID).catch(() => null);
                         if (userCart) {
                             const rawItems = await new Promise(r => pool.query(
                                 "SELECT CI.ProductID, CI.VariantID, CI.Quantity, V.Price, V.OfferPrice, V.Buy2Price FROM CartItems CI JOIN ProductVariants V ON CI.VariantID = V.VariantID WHERE CI.CartID = ?", 

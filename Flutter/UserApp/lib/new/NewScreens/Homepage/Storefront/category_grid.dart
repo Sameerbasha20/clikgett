@@ -28,11 +28,12 @@ class CategoryGrid extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 12),
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4,
-            mainAxisSpacing: 10,
+            mainAxisSpacing: 6,
             crossAxisSpacing: 8,
-            mainAxisExtent: 112,
+            // Tile (76) + gap (5) + two lines of name, grown with the phone's text size.
+            mainAxisExtent: 81 + 26 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.4),
           ),
           itemCount: shown.length,
           itemBuilder: (_, i) => _CategoryTile(category: shown[i]),

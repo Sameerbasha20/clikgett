@@ -57,14 +57,11 @@ class _CategoriesState extends State<Categories> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
-        if (widget.isFromHome == true) {
-          Navigator.pop(context);
-        } else {
-          homeController.updateTabIndex(0);
-        }
-        return false;
+    // Opened from Home: a normal page (swipe back works). As the bottom tab: back goes to Home.
+    return PopScope(
+      canPop: widget.isFromHome == true,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) homeController.updateTabIndex(0);
       },
       child: Scaffold(
         backgroundColor: bg1,

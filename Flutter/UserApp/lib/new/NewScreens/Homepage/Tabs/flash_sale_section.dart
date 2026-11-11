@@ -148,17 +148,12 @@ class FlashSaleSection extends StatelessWidget {
           SizedBox(height: 1.5.h),
 
           // Same card as the rest of the store: photo, sale price, ADD button.
-          SizedBox(
-            height: ClikgettProductCard.heightFor(context) + 4,
-            child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              scrollDirection: Axis.horizontal,
-              itemCount: items.length,
-              itemBuilder: (_, i) => ClikgettProductCard(
-                key: ValueKey('sale-${campaign.saleId}-${items[i].productId}'),
-                product: items[i],
-                width: 150,
-              ),
+          ProductRail(
+            itemCount: items.length,
+            itemBuilder: (_, i) => ClikgettProductCard(
+              key: ValueKey('sale-${campaign.saleId}-${items[i].productId}'),
+              product: items[i],
+              width: 150,
             ),
           ),
         ],

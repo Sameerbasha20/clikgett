@@ -32,11 +32,8 @@ class UnsupportedLocationScreen extends StatelessWidget {
             ? homeController.selectedAddress.value
             : 'Selected delivery location');
 
-    return WillPopScope(
-      onWillPop: () async {
-        Navigator.pop(context);
-        return false;
-      },
+    // A normal page: back (button, gesture or swipe) just closes it.
+    return PopScope(
       child: Scaffold(
         backgroundColor: bg1,
         appBar: AppBar(

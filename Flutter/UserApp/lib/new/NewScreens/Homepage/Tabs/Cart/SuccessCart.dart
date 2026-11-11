@@ -120,10 +120,10 @@ class _SuccessCartState extends State<SuccessCart> with TickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     // ignore: deprecated_member_use
-    return WillPopScope(
-      onWillPop: () async {
-        _home();
-        return false;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _home();
       },
       child: Listener(
         onPointerDown: (_) => _stopAuto(),

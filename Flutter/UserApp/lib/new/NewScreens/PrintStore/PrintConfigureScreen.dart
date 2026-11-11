@@ -25,7 +25,8 @@ class PrintConfigureScreen extends StatefulWidget {
 class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
   late final List<PrintJob> _jobs = [...widget.initialJobs];
   late final Map<int, int> _copies = {for (final j in widget.initialJobs) j.id: 1};
-  bool _color = false;
+  /// Colour or B&W chosen per file (false = B&W).
+  late final Map<int, bool> _colorOf = {for (final j in widget.initialJobs) j.id: false};
   bool _landscape = false;
   bool _busy = false;
   String _busyNote = '';
@@ -34,7 +35,16 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
   PrintConfig get _cfg => widget.config;
 
   int get _printedPages => _jobs.fold(0, (n, j) => n + j.pages * (_copies[j.id] ?? 1));
-  double get _total => _printedPages * _cfg.priceFor(_color);
+  bool _isColor(PrintJob j) => _colorOf[j.id] ?? false;
+  double get _total =>
+      _jobs.fold(0.0, (t, j) => t + j.pages * (_copies[j.id] ?? 1) * _cfg.priceFor(_isColor(j)));
+  bool get _allColor => _jobs.isNotEmpty && _jobs.every(_isColor);
+  bool get _allBW => _jobs.isNotEmpty && !_jobs.any(_isColor);
+  void _setAll(bool color) => setState(() {
+        for (final j in _jobs) {
+          _colorOf[j.id] = color;
+        }
+      });
 
   String _rs(double v) => '₹${v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(2)}';
 
@@ -56,6 +66,8 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
         setState(() {
           _jobs.add(result.value!);
           _copies[result.value!.id] = 1;
+          // New files start like the rest when they all share one colour.
+          _colorOf[result.value!.id] = _allColor;
         });
       } else {
         customToast(message: result.error ?? 'Could not upload ${f.name}');
@@ -68,6 +80,7 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
     setState(() {
       _jobs.remove(job);
       _copies.remove(job.id);
+      _colorOf.remove(job.id);
       if (_page >= _jobs.length) _page = _jobs.isEmpty ? 0 : _jobs.length - 1;
     });
     if (_jobs.isEmpty) Navigator.of(context).pop();
@@ -84,7 +97,7 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
         {
           'PrintJobID': j.id,
           'Copies': _copies[j.id] ?? 1,
-          'ColorMode': _color ? 'COLOR' : 'BW',
+          'ColorMode': _isColor(j) ? 'COLOR' : 'BW',
           'Orientation': _landscape ? 'LANDSCAPE' : 'PORTRAIT',
         }
     ]);
@@ -197,7 +210,7 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
                                 style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
                           ])
                         : ColorFiltered(
-                            colorFilter: _color
+                            colorFilter: _isColor(job)
                                 ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)
                                 : const ColorFilter.matrix([
                                     0.2126, 0.7152, 0.0722, 0, 0,
@@ -246,6 +259,14 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
                         style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
                     Text('File ${i + 1} (${_jobs[i].pages} page${_jobs[i].pages == 1 ? '' : 's'})',
                         style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
+                    if (_jobs.length > 1) ...[
+                      const SizedBox(height: 6),
+                      Row(children: [
+                        _modeChip(_jobs[i], false),
+                        const SizedBox(width: 6),
+                        _modeChip(_jobs[i], true),
+                      ]),
+                    ],
                   ]),
                 ),
                 _stepper(_jobs[i]),
@@ -254,6 +275,28 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
           ],
         ]),
       );
+
+  /// Per-file B&W / Colour switch (shown when there is more than one file).
+  Widget _modeChip(PrintJob job, bool color) {
+    final selected = _isColor(job) == color;
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: () => setState(() => _colorOf[job.id] = color),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: selected ? primaryGhost : white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: selected ? primary : cardBorder, width: selected ? 1.4 : 1),
+        ),
+        child: Text(
+          color ? 'Colour ${_rs(_cfg.priceColor)}' : 'B&W ${_rs(_cfg.priceBW)}',
+          style: GoogleFonts.poppins(
+              fontSize: 11.5, fontWeight: selected ? FontWeight.w700 : FontWeight.w500, color: selected ? primaryDark : tColor3),
+        ),
+      ),
+    );
+  }
 
   Widget _stepper(PrintJob job) {
     final copies = _copies[job.id] ?? 1;
@@ -280,26 +323,36 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(14), border: Border.all(color: cardBorder)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Choose print colour', style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
+          Text(_jobs.length > 1 ? 'Print colour for all files' : 'Choose print colour',
+              style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
+          if (_jobs.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                  !_allColor && !_allBW
+                      ? 'Mixed: each file has its own colour (set it on the file above)'
+                      : 'Or choose B&W / Colour on each file above',
+                  style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
+            ),
           const SizedBox(height: 10),
           Row(children: [
             Expanded(
               child: _option(
-                selected: _color,
+                selected: _allColor,
                 icon: const _ColorDots(color: true),
                 title: 'Coloured',
                 subtitle: '${_rs(_cfg.priceColor)}/page',
-                onTap: () => setState(() => _color = true),
+                onTap: () => _setAll(true),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _option(
-                selected: !_color,
+                selected: _allBW,
                 icon: const _ColorDots(color: false),
                 title: 'B & W',
                 subtitle: '${_rs(_cfg.priceBW)}/page',
-                onTap: () => setState(() => _color = false),
+                onTap: () => _setAll(false),
               ),
             ),
           ]),

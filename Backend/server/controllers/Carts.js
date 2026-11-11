@@ -8,6 +8,7 @@ const querystring = require('querystring');
 const CommonController = require("../controllers/CommonController");
 const RetentionEngine = require('../services/RetentionEngine');
 const CheckoutBill = require('../services/CheckoutBill');
+const OpenCart = require('../services/OpenCart');
 
 const pool = require('../utils/db');
 
@@ -454,25 +455,10 @@ const cartcontroller = {
 
 
 
-function getcurrentcart(UserID) {
-
-    return new Promise(function (resolve, reject) {
-        pool.query("select * from Carts where UserID = ? and IsOrderLinked=1", [UserID], function (err, results, fields) {
-            if (err) {
-                console.log("Error in checking CartID from DB :" + err);
-                return reject(-1);
-            }
-            else {
-                console.log(results.length, 'cart length')
-                if (results.length == 1) {
-                    resolve(results);
-                }
-                else {
-                    resolve(0);
-                }
-            }
-        });
-    });
+/** [cart row] for the customer's open cart, or 0 (services/OpenCart.js folds extra open carts into one). */
+async function getcurrentcart(UserID) {
+    const row = await OpenCart.findRow(UserID);
+    return row ? [row] : 0;
 }
 
 function getcartitem(body, CartId) {

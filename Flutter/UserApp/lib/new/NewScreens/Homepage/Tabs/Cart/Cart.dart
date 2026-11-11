@@ -674,14 +674,11 @@ class _CartState extends State<Cart> {
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Text('Similar to your items', style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
           ),
-          SizedBox(
-            height: ClikgettProductCard.heightFor(context) + 4,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: _suggestions.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
-              itemBuilder: (_, i) => ClikgettProductCard(key: ValueKey('sug-${_suggestions[i].productId}'), product: _suggestions[i]),
-            ),
+          ProductRail(
+            padding: EdgeInsets.zero,
+            gap: 8,
+            itemCount: _suggestions.length,
+            itemBuilder: (_, i) => ClikgettProductCard(key: ValueKey('sug-${_suggestions[i].productId}'), product: _suggestions[i]),
           ),
         ]),
       );

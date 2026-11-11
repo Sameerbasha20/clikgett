@@ -177,11 +177,11 @@ class _ProfileState extends State<Profile> {
   Widget build(BuildContext context) {
     // Shown as the bottom "Profile" tab, or pushed on top of Home from the header avatar.
     final pushed = ModalRoute.of(context)?.canPop ?? false;
-    return WillPopScope(
-      onWillPop: () async {
-        if (pushed) return true;
-        homeController.updateTabIndex(0);
-        return false;
+    // PopScope (not WillPopScope) so Android gesture / predictive back and iOS swipe both work.
+    return PopScope(
+      canPop: pushed,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) homeController.updateTabIndex(0);
       },
       child: Scaffold(
         backgroundColor: bg1,

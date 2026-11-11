@@ -1,9 +1,11 @@
 import 'package:fav_app/new/Constants/validators.dart';
+import 'package:fav_app/new/Constants/Constants.dart';
+import 'package:google_places_flutter/google_places_flutter.dart';
+import 'package:google_places_flutter/model/prediction.dart';
 import 'dart:ffi';
 import 'dart:typed_data';
 import 'package:fav_app/new/Constants/static_loader.dart';
 import 'package:fav_app/new/Controllers/adress_controller.dart';
-import 'package:fav_app/new/NewScreens/Address/SaerchAddress.dart';
 import 'package:fav_app/new/NewScreens/Widgets/customToast.dart';
 import 'package:fav_app/new/NewScreens/Widgets/textfieldWidget.dart';
 import 'package:fav_app/old/Models/Account/adresses.dart';
@@ -57,6 +59,8 @@ class _AddAddressState extends State<AddAddress> {
   @override
   void dispose() {
     adressController.resetLoadingBtn();
+    _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -102,6 +106,89 @@ class _AddAddressState extends State<AddAddress> {
   }
 
   final AdressController adressController = Get.find();
+
+  final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocus = FocusNode();
+
+  /// Search box over the map: suggestions near the map's area (Google Places).
+  Widget _searchBar() {
+    final near = selectedPosition ?? widget.initialCameraPosition.target;
+    final hasNear = near.latitude != 0 || near.longitude != 0;
+    return Material(
+      elevation: 3,
+      borderRadius: BorderRadius.circular(12),
+      color: white,
+      child: GooglePlaceAutoCompleteTextField(
+        textEditingController: _searchController,
+        focusNode: _searchFocus,
+        googleAPIKey: Constants.googlePlacesKey,
+        debounceTime: 500,
+        countries: const ['in'],
+        latitude: hasNear ? near.latitude : null,
+        longitude: hasNear ? near.longitude : null,
+        radius: hasNear ? 30000 : null,
+        isLatLngRequired: true,
+        boxDecoration: const BoxDecoration(),
+        containerHorizontalPadding: 4,
+        inputDecoration: const InputDecoration(
+          hintText: 'Search area, street or landmark',
+          prefixIcon: Icon(Icons.search_rounded, color: green),
+          border: InputBorder.none,
+          contentPadding: EdgeInsets.symmetric(vertical: 14),
+        ),
+        itemBuilder: (context, index, Prediction p) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(children: [
+            const Icon(Icons.location_on_outlined, color: green, size: 20),
+            const SizedBox(width: 10),
+            Expanded(child: Text(p.description ?? '', style: const TextStyle(fontSize: 13.5))),
+          ]),
+        ),
+        itemClick: (Prediction p) {
+          _searchController.text = p.description ?? '';
+          _searchController.selection = TextSelection.collapsed(offset: _searchController.text.length);
+        },
+        getPlaceDetailWithLatLng: (Prediction p) async {
+          final lat = double.tryParse(p.lat ?? '');
+          final lng = double.tryParse(p.lng ?? '');
+          if (lat == null || lng == null) return;
+          FocusManager.instance.primaryFocus?.unfocus();
+          await _pinAt(LatLng(lat, lng), zoom: 17);
+        },
+      ),
+    );
+  }
+
+  /// Move the map and the delivery pin to [pos] and fill in the address under it.
+  Future<void> _pinAt(LatLng pos, {double? zoom}) async {
+    final Uint8List customMarker = await getBytesFromAsset(path: locationpin, width: 100);
+    selectedPosition = pos;
+    if (!mounted) return;
+    setState(() {
+      markers[const MarkerId('place_name')] = Marker(
+        markerId: const MarkerId('place_name'),
+        position: pos,
+        draggable: true,
+        onDragEnd: (p) => _pinAt(p),
+        icon: BitmapDescriptor.fromBytes(customMarker),
+        infoWindow: const InfoWindow(snippet: 'You will get delivered here'),
+      );
+    });
+    if (zoom != null) {
+      googleMapController.animateCamera(CameraUpdate.newCameraPosition(CameraPosition(target: pos, zoom: zoom)));
+    }
+    try {
+      placemarks = await placemarkFromCoordinates(pos.latitude, pos.longitude);
+      if (placemarks != null && placemarks!.isNotEmpty && mounted) {
+        final p = placemarks![0];
+        city = p.administrativeArea;
+        selectedLocation = [p.name, p.subLocality, p.locality, p.subAdministrativeArea, p.administrativeArea, p.postalCode]
+            .where((s) => s != null && s.trim().isNotEmpty)
+            .join(' ');
+        setState(() {});
+      }
+    } catch (_) {}
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -178,46 +265,13 @@ class _AddAddressState extends State<AddAddress> {
 
                         setState(() {});
                       },
-                      onTap: (pos) async {
-                        final Uint8List customMarker = await getBytesFromAsset(
-                          path: locationpin, // Custom image path
-                          width: 100,        // Marker size
-                        );
-
-                        var marker = Marker(
-                          markerId: const MarkerId('place_name'),
-                          position: pos,
-                          icon: BitmapDescriptor.fromBytes(customMarker),
-                          infoWindow: const InfoWindow(
-                            snippet: 'You will get delivered here',
-                          ),
-                        );
-
-                        // Add the new marker to the map
-                        setState(() {
-                          markers[const MarkerId('place_name')] = marker;
-                        });
-
-                        // Update the selected position and fetch address details
-                        selectedPosition = pos;
-                        placemarks = await placemarkFromCoordinates(
-                          selectedPosition!.latitude,
-                          selectedPosition!.longitude,
-                        );
-
-                        if (placemarks!.isNotEmpty) {
-                          debugPrint(placemarks![0].toString());
-                          city = placemarks![0].administrativeArea;
-                          selectedLocation =
-                          "${placemarks![0].name!} ${placemarks![0].subLocality!} ${placemarks![0].locality!} ${placemarks![0].subAdministrativeArea!} ${placemarks![0].administrativeArea!} ${placemarks![0].postalCode!}";
-                          setState(() {});
-                        }
-                      },
+                      onTap: (pos) => _pinAt(pos),
                     )
 
                   ]
                   else...[
                     GoogleMap(
+                      onTap: (pos) => _pinAt(pos),
                       initialCameraPosition: widget.initialCameraPosition,
                       compassEnabled: true,
                       myLocationButtonEnabled: true,
@@ -266,8 +320,25 @@ class _AddAddressState extends State<AddAddress> {
 
                     )
 
-                  ]
-
+                  ],
+                  // Search an area / street / landmark, then tap the map to pin the exact door.
+                  Positioned(top: 10, left: 12, right: 12, child: _searchBar()),
+                  Positioned(
+                    bottom: 10,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.7),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text('Tap the map to pin the exact spot',
+                            style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -283,11 +354,7 @@ class _AddAddressState extends State<AddAddress> {
                       Expanded(
                         flex: 5,
                         child: buttonWidget(
-                            onTap: () {
-                              Navigator.push(
-                                  context,  MaterialPageRoute(
-                                  builder: (context) => Saerchaddress(editpage: "new")));
-                            },
+                            onTap: () => _searchFocus.requestFocus(),
                             context: context,
                             text: "Change",
                             borderColor: green,

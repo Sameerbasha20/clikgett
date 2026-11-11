@@ -29,10 +29,10 @@ class _OrdersState extends State<Orders> {
     //     child: OrdersScreen());
     return DefaultTabController(
         length: 2,
-        child: WillPopScope(
-          onWillPop: () async {
-            navigateToHome();
-            return false;
+        child: PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) navigateToHome();
           },
           child: Scaffold(
               appBar: AppBar(

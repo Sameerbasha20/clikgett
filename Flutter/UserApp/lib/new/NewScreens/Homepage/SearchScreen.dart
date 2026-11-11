@@ -450,16 +450,17 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _productGrid(List<BestItem> items, String keyPrefix) => SliverPadding(
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        sliver: SliverGrid(
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            mainAxisExtent: ClikgettProductCard.heightFor(context),
-          ),
+        sliver: SliverList(
           delegate: SliverChildBuilderDelegate(
-            (_, i) => ClikgettProductCard(key: ValueKey('$keyPrefix-${items[i].productId}'), product: items[i], width: null),
-            childCount: items.length,
+            (_, r) {
+              Widget card(int i) => ClikgettProductCard(key: ValueKey('$keyPrefix-${items[i].productId}'), product: items[i], width: null);
+              final i = r * 2;
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: ProductPairRow(gap: 10, left: card(i), right: i + 1 < items.length ? card(i + 1) : null),
+              );
+            },
+            childCount: ProductPairRow.rows(items.length),
           ),
         ),
       );

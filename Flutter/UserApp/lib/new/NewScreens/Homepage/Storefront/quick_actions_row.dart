@@ -147,16 +147,17 @@ class _BulkDealsScreenState extends State<BulkDealsScreen> {
                   const SizedBox(height: 120),
                   Center(child: Text('No bulk offers right now', style: GoogleFonts.poppins(color: tColor3))),
                 ])
-              : GridView.builder(
+              : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(10, 10, 10, 110),
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                    mainAxisExtent: ClikgettProductCard.heightFor(context),
-                  ),
-                  itemCount: _items.length,
-                  itemBuilder: (_, i) => ClikgettProductCard(key: ValueKey('bulk-${_items[i].productId}'), product: _items[i], width: null),
+                  itemCount: ProductPairRow.rows(_items.length),
+                  itemBuilder: (_, r) {
+                    Widget card(int i) => ClikgettProductCard(key: ValueKey('bulk-${_items[i].productId}'), product: _items[i], width: null);
+                    final i = r * 2;
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: ProductPairRow(left: card(i), right: i + 1 < _items.length ? card(i + 1) : null),
+                    );
+                  },
                 ),
         ),
         const Positioned(left: 0, right: 0, bottom: 12, child: FloatingCartBar()),

@@ -921,8 +921,8 @@ class CartController extends GetxController {
       barrierDismissible: false, // disables tap outside to dismiss
       barrierLabel: "Coupon Success",
       pageBuilder: (_, __, ___) {
-        return WillPopScope(
-          onWillPop: () async => false, // disables Android back button
+        return PopScope(
+          canPop: false, // back is ignored while the coupon celebration shows
           child: Stack(
             children: [
               // Full screen confetti animation behind

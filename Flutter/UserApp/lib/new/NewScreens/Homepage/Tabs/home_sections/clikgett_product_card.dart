@@ -779,3 +779,68 @@ class _MaxSaverChip extends StatelessWidget {
     );
   }
 }
+
+/// Product cards two per row, for list screens (category, search, section, bulk offers).
+/// Each row is as tall as its taller card, so there is no empty space reserved for a
+/// second name line or an offer tag that neither card in the row has; prices still line
+/// up within the row.
+class ProductPairRow extends StatelessWidget {
+  final Widget left;
+  final Widget? right;
+  final double gap;
+
+  const ProductPairRow({super.key, required this.left, this.right, this.gap = 8});
+
+  /// Rows needed for [count] cards.
+  static int rows(int count) => (count + 1) ~/ 2;
+
+  @override
+  Widget build(BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: left),
+          SizedBox(width: gap),
+          Expanded(child: right ?? const SizedBox.shrink()),
+        ],
+      ),
+    );
+  }
+}
+
+/// A horizontal rail of product cards, as tall as its tallest card (instead of a fixed
+/// height that always reserves room for two name lines and an offer tag).
+class ProductRail extends StatelessWidget {
+  final int itemCount;
+  final Widget Function(BuildContext context, int index) itemBuilder;
+  final EdgeInsetsGeometry padding;
+  final double gap;
+
+  const ProductRail({
+    super.key,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.padding = const EdgeInsets.symmetric(horizontal: 12),
+    this.gap = 0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: padding,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < itemCount; i++) ...[
+              if (i > 0 && gap > 0) SizedBox(width: gap),
+              itemBuilder(context, i),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}

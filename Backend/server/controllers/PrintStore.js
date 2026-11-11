@@ -8,21 +8,7 @@ const { queryAsync } = PrintStore;
 const COLOR_MODES = ['BW', 'COLOR'];
 const ORIENTATIONS = ['PORTRAIT', 'LANDSCAPE'];
 
-/** The customer's open cart, created when they have none (same shape as Carts.addcart). */
-async function openCart(userId) {
-    const carts = await queryAsync('SELECT CartID FROM Carts WHERE UserID = ? AND IsOrderLinked = 1 ORDER BY CartID DESC LIMIT 1', [userId]);
-    if (carts.length) return carts[0].CartID;
-    for (let attempt = 0; attempt < 5; attempt++) {
-        const cartId = Math.floor(Math.random() * 1999999) + 1000000;
-        try {
-            await queryAsync('INSERT INTO Carts SET ?', { CartID: cartId, UserID: userId, isOrderLinked: 1 });
-            return cartId;
-        } catch (err) {
-            if (err.code !== 'ER_DUP_ENTRY') throw err;
-        }
-    }
-    throw new Error('Could not create a cart');
-}
+const OpenCart = require('../services/OpenCart');
 
 const fail = (resp, status, message) => resp.status(status).json({ Status: 0, Message: message });
 
@@ -97,7 +83,7 @@ module.exports = {
             const owned = await queryAsync(
                 "SELECT * FROM PrintJobs WHERE PrintJobID IN (?) AND UserID = ? AND Status IN ('DRAFT', 'IN_CART')", [ids, req.UserID]);
             if (owned.length !== ids.length) return fail(resp, 400, 'Some files are no longer available. Please upload them again.');
-            const cartId = await openCart(req.UserID);
+            const cartId = await OpenCart.findOrCreate(req.UserID);
             for (const j of jobs) {
                 const job = owned.find((o) => o.PrintJobID === parseInt(j.PrintJobID, 10));
                 const settings = {
@@ -121,8 +107,8 @@ module.exports = {
 
     cart: async (req, resp) => {
         try {
-            const carts = await queryAsync('SELECT CartID FROM Carts WHERE UserID = ? AND IsOrderLinked = 1 ORDER BY CartID DESC LIMIT 1', [req.UserID]);
-            return resp.json({ Status: 1, PrintJobs: carts.length ? await PrintStore.cartJobs(carts[0].CartID) : [] });
+            const cartId = await OpenCart.find(req.UserID);
+            return resp.json({ Status: 1, PrintJobs: cartId ? await PrintStore.cartJobs(cartId) : [] });
         } catch (err) {
             console.error('[print] cart failed', err.message);
             return fail(resp, 500, 'Could not load your prints');

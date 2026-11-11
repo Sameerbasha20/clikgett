@@ -413,22 +413,25 @@ class _SingleCategoryState extends State<SingleCategory> {
         ),
       );
     }
-    return GridView.builder(
+    final rows = ProductPairRow.rows(_products.length);
+    Widget card(int i) => ClikgettProductCard(key: ValueKey('cat-${_products[i].productId}'), product: _products[i], width: null);
+    return ListView.builder(
       controller: _scroll,
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 110),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        mainAxisExtent: ClikgettProductCard.heightFor(context),
-      ),
-      itemCount: _products.length + (_nextOffset >= 0 ? 1 : 0),
-      itemBuilder: (_, i) {
-        if (i >= _products.length) {
-          return Skeleton.tile();
+      itemCount: rows + (_nextOffset >= 0 ? 1 : 0),
+      itemBuilder: (_, r) {
+        if (r >= rows) {
+          // Loading the next page.
+          return SizedBox(
+            height: ClikgettProductCard.heightFor(context),
+            child: ProductPairRow(left: Skeleton.tile(), right: Skeleton.tile()),
+          );
         }
-        final p = _products[i];
-        return ClikgettProductCard(key: ValueKey('cat-${p.productId}'), product: p, width: null);
+        final i = r * 2;
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: ProductPairRow(left: card(i), right: i + 1 < _products.length ? card(i + 1) : null),
+        );
       },
     );
   }

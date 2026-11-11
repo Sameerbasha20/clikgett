@@ -18,7 +18,7 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 18, 8, 8),
+      padding: const EdgeInsets.fromLTRB(14, 12, 8, 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -83,17 +83,12 @@ class SectionProductRail extends StatelessWidget {
                     builder: (_) => SectionProductsScreen(title: title, homeSectionId: homeSectionId!),
                   )),
         ),
-        SizedBox(
-          height: ClikgettProductCard.heightFor(context) + 4,
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            scrollDirection: Axis.horizontal,
-            itemCount: products.length,
-            itemBuilder: (_, i) => ClikgettProductCard(
-              key: ValueKey('rail-$homeSectionId-${products[i].productId}'),
-              product: products[i],
-              width: 150,
-            ),
+        ProductRail(
+          itemCount: products.length,
+          itemBuilder: (_, i) => ClikgettProductCard(
+            key: ValueKey('rail-$homeSectionId-${products[i].productId}'),
+            product: products[i],
+            width: 150,
           ),
         ),
       ],
@@ -161,20 +156,17 @@ class _SectionProductsScreenState extends State<SectionProductsScreen> {
           }
           return Stack(
             children: [
-              GridView.builder(
+              ListView.builder(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 110),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  mainAxisExtent: ClikgettProductCard.heightFor(context),
-                ),
-                itemCount: products.length,
-                itemBuilder: (_, i) => ClikgettProductCard(
-                  key: ValueKey('grid-${products[i].productId}'),
-                  product: products[i],
-                  width: null,
-                ),
+                itemCount: ProductPairRow.rows(products.length),
+                itemBuilder: (_, r) {
+                  Widget card(int i) => ClikgettProductCard(key: ValueKey('grid-${products[i].productId}'), product: products[i], width: null);
+                  final i = r * 2;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: ProductPairRow(gap: 10, left: card(i), right: i + 1 < products.length ? card(i + 1) : null),
+                  );
+                },
               ),
               const Positioned(left: 0, right: 0, bottom: 12, child: FloatingCartBar()),
             ],
