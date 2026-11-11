@@ -56,7 +56,14 @@ async function askPassword() {
         if ((await ask('Set a new password for this admin? (yes/no): ')).toLowerCase() !== 'yes') { console.log('Nothing changed.'); return; }
         const password = await askPassword();
         await q('UPDATE AdminUsers SET Password = ?, Status = 1 WHERE AdminID = ?', [passwords.hash(password), existing.AdminID]);
-        console.log(`Password updated for admin #${existing.AdminID}. Log in at the admin site.`);
+        console.log(`Password updated for admin #${existing.AdminID}.`);
+        // Same reset as the admin site's "reset 2FA": the next login sets up a new authenticator.
+        if ((await ask('Also reset the authenticator app, so you set it up again on your own phone? (yes/no): ')).toLowerCase() === 'yes') {
+            await q(`UPDATE AdminUsers SET TwoFactorEnabled = 0, TwoFactorSecret = NULL, TwoFactorRecoveryCodes = NULL,
+                     TwoFactorFailedAttempts = 0, TwoFactorLockedUntil = NULL, TwoFactorLastUsedTimestamp = 0 WHERE AdminID = ?`, [existing.AdminID]);
+            console.log('Authenticator reset: the next login shows a QR code to scan.');
+        }
+        console.log('Log in at the admin site.');
         return;
     }
 
