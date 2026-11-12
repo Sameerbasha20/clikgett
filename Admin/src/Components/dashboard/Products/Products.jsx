@@ -35,6 +35,8 @@ function Warehouse() {
     // Buy More Modal State
     const [buyMoreModal, setBuyMoreModal] = useState(false);
     const [selectedBuyMoreProduct, setSelectedBuyMoreProduct] = useState(null);
+    // The pack's one-unit price (offer price, else MRP), from the product's first active variant.
+    const [buyMoreUnit, setBuyMoreUnit] = useState(null);
     const [buyMoreLoading, setBuyMoreLoading] = useState(false);
     const [buyMoreSaving, setBuyMoreSaving] = useState(false);
     const [quantityTiers, setQuantityTiers] = useState([
@@ -217,10 +219,18 @@ function Warehouse() {
         setSelectedBuyMoreProduct(product);
         setBuyMoreModal(true);
         setBuyMoreLoading(true);
+        setBuyMoreUnit(null);
 
         Services.getBuyMoreTiers("GET", null, token, product.ProductID)
             .then((res) => {
                 setBuyMoreLoading(false);
+                const v = (res.Variants || []).find((x) => Number(x.Status) === 1) || (res.Variants || [])[0];
+                if (v) {
+                    const mrp = parseFloat(v.Price) || 0;
+                    const offer = parseFloat(v.OfferPrice) || 0;
+                    const unit = [parseFloat(v.metricvalue), v.metrictype].filter((x) => x && !Number.isNaN(x)).join(" ");
+                    setBuyMoreUnit({ price: offer > 0 ? offer : mrp, mrp, unit });
+                }
                 if (res.Status === 1 && res.Tiers && res.Tiers.length > 0) {
                     const sorted = res.Tiers.slice().sort((a, b) => (a.MinQuantity || a.Quantity) - (b.MinQuantity || b.Quantity));
                     setQuantityTiers(
@@ -883,10 +893,13 @@ function Warehouse() {
                                 </div>
                             </div>
                             <div style={{ textAlign: "right" }}>
-                                <span style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "#64748b", fontWeight: 700, letterSpacing: "0.05em" }}>Base / Offer Price</span>
+                                <span style={{ fontSize: "0.75rem", textTransform: "uppercase", color: "#64748b", fontWeight: 700, letterSpacing: "0.05em" }}>Price for 1{buyMoreUnit && buyMoreUnit.unit ? ` (${buyMoreUnit.unit})` : ""}</span>
                                 <div style={{ fontWeight: 700, color: "#10b981", fontSize: "1.1rem" }}>
-                                    ₹{parseFloat(selectedBuyMoreProduct.OfferPrice || selectedBuyMoreProduct.Price || selectedBuyMoreProduct.product_price || 0).toFixed(2)}
+                                    {buyMoreUnit ? `₹${buyMoreUnit.price.toFixed(2)}` : buyMoreLoading ? "…" : "No active pack"}
                                 </div>
+                                {buyMoreUnit && buyMoreUnit.mrp > buyMoreUnit.price && (
+                                    <div style={{ fontSize: "0.78rem", color: "#64748b" }}>MRP <s>₹{buyMoreUnit.mrp.toFixed(2)}</s></div>
+                                )}
                             </div>
                         </div>
 
@@ -923,6 +936,8 @@ function Warehouse() {
                                                     const q = parseInt(tier.Quantity, 10);
                                                     const p = parseFloat(tier.Price);
                                                     const effective = (!isNaN(q) && q > 0 && !isNaN(p) && p >= 0) ? (p / q).toFixed(2) : "--";
+                                                    // What the customer saves against buying q single packs.
+                                                    const saving = buyMoreUnit && effective !== "--" ? buyMoreUnit.price * q - p : null;
 
                                                     return (
                                                         <tr key={idx} style={{ borderBottom: idx !== quantityTiers.length - 1 ? "1px solid #f3f4f6" : "none" }}>
@@ -954,7 +969,12 @@ function Warehouse() {
                                                                 </div>
                                                             </td>
                                                             <td style={{ padding: "8px 12px", color: "#4f46e5", fontWeight: 600 }}>
-                                                                {effective !== "--" ? `₹${effective}/unit` : "--"}
+                                                                {effective !== "--" ? `₹${effective}/unit` : buyMoreUnit && !isNaN(q) && q > 0 ? <span style={{ color: "#94a3b8", fontWeight: 500 }}>{q} singles = ₹{(buyMoreUnit.price * q).toFixed(2)}</span> : "--"}
+                                                                {saving !== null && (
+                                                                    <div style={{ fontSize: "0.75rem", fontWeight: 600, color: saving > 0 ? "#16a34a" : "#dc2626" }}>
+                                                                        {saving > 0 ? `Saves ₹${saving.toFixed(2)}` : "Not cheaper than single price"}
+                                                                    </div>
+                                                                )}
                                                             </td>
                                                             <td style={{ padding: "8px 12px", textAlign: "center" }}>
                                                                 <button

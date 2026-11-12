@@ -138,8 +138,24 @@ class _PackOptionsState extends State<PackOptions> {
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Select unit', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
-        const SizedBox(height: 10),
+        Row(children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text('MAX SAVER', style: GoogleFonts.poppins(fontSize: 10.5, fontWeight: FontWeight.w800, color: white)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text('Buy more, save more', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
+          ),
+        ]),
+        Padding(
+          padding: const EdgeInsets.only(top: 2, bottom: 10),
+          child: Text('Pick a pack and add it to your cart', style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
+        ),
         Obx(() {
           final inCart = cart.cartItems.firstWhereOrNull((c) => c.productId == productId && c.variantId == variantId)?.quantity ?? 0;
           // Equal-height cards, aligned at the top, whatever each one shows.
@@ -209,6 +225,35 @@ class _PackOptionsState extends State<PackOptions> {
                 child: Text('Save ${_rs(saving)}',
                     style: GoogleFonts.poppins(fontSize: 10.5, fontWeight: FontWeight.w700, color: primaryDark)),
               ),
+            const Spacer(),
+            const SizedBox(height: 10),
+            // A clear Add button on every pack (tapping the card does the same).
+            SizedBox(
+              width: double.infinity,
+              height: 34,
+              child: selected
+                  ? Container(
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: primaryGhost, borderRadius: BorderRadius.circular(9), border: Border.all(color: primary)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.check_rounded, size: 16, color: primaryDark),
+                        const SizedBox(width: 4),
+                        Text('Added', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: primaryDark)),
+                      ]),
+                    )
+                  : ElevatedButton(
+                      onPressed: disabled || _busy ? null : () => _choose(context, p),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primary,
+                        foregroundColor: white,
+                        elevation: 0,
+                        padding: EdgeInsets.zero,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                      ),
+                      child: Text(p.quantity == 1 ? 'Add' : 'Add ${p.quantity}',
+                          style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700)),
+                    ),
+            ),
           ]),
         ),
       ),

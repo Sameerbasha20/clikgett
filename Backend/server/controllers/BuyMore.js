@@ -31,7 +31,14 @@ const BuyMoreController = {
                     console.error("Error fetching buy more tiers:", err);
                     return res.status(500).json({ Status: 0, Message: "Error fetching pricing tiers" });
                 }
-                return res.json({ Status: 1, Tiers: rows || [] });
+                if (!ProductID) return res.json({ Status: 1, Tiers: rows || [] });
+                // The pack's own price for one unit, so the admin can compare each tier with it.
+                pool.query(
+                    `SELECT VariantID, Price, OfferPrice, metricvalue, metrictype, Status FROM ProductVariants
+                     WHERE ProductID = ? ORDER BY Status DESC, VariantID ASC`,
+                    [parseInt(ProductID, 10)],
+                    (vErr, variants) => res.json({ Status: 1, Tiers: rows || [], Variants: vErr ? [] : variants || [] })
+                );
             });
         } catch (err) {
             console.error("Exception in getTiers:", err);

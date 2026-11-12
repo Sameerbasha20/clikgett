@@ -532,14 +532,15 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                       return Padding(
                         padding: const EdgeInsets.only(top: 3),
                         child: SizedBox(
-                          height: 16,
+                          // The Max Saver dropdown gets a little more room so it is easy to see and tap.
+                          height: memberPrice == null && dealPrice == null && unlockChip == null && saverOptions.isNotEmpty ? 21 : 16,
                           child: memberPrice != null
                               ? const _MemberChip()
                               : dealPrice != null
                                   ? _DealChip(price: dealPrice, ends: _dealEnds, limit: widget.product.deal?.maxQtyPerOrder)
                                   : unlockChip ??
                                       (saverOptions.isNotEmpty
-                                          ? _MaxSaverChip(onTap: _openMaxSaver, best: saverOptions.last)
+                                          ? _MaxSaverChip(onTap: _openMaxSaver, best: saverOptions.last, single: saverOptions.first.total)
                                           : bulkHint == null
                                               ? PriceCompareTag(percent: product.priceCompareLowerPct!, fontSize: 10)
                                               : Text(bulkHint,
@@ -749,7 +750,8 @@ class _SaverOption {
 class _MaxSaverChip extends StatelessWidget {
   final VoidCallback onTap;
   final _SaverOption best;
-  const _MaxSaverChip({required this.onTap, required this.best});
+  final double single;
+  const _MaxSaverChip({required this.onTap, required this.best, required this.single});
 
   @override
   Widget build(BuildContext context) {
@@ -758,7 +760,7 @@ class _MaxSaverChip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.only(left: 6, right: 2),
+          padding: const EdgeInsets.only(left: 7, right: 2),
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
             borderRadius: BorderRadius.circular(5),
@@ -766,13 +768,15 @@ class _MaxSaverChip extends StatelessWidget {
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Flexible(
               child: Text(
-                'MAX SAVER · ${best.quantity} for ${shelfPrice(best.total)}',
+                single * best.quantity - best.total >= 1
+                    ? 'MAX SAVER · Save ${shelfPrice(single * best.quantity - best.total)}'
+                    : 'MAX SAVER · ${best.quantity} for ${shelfPrice(best.total)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(fontSize: 9.5, height: 1.6, fontWeight: FontWeight.w800, color: Colors.white),
+                style: GoogleFonts.poppins(fontSize: 10.5, height: 1.9, fontWeight: FontWeight.w800, color: Colors.white),
               ),
             ),
-            const Icon(Icons.arrow_drop_down_rounded, size: 15, color: Colors.white),
+            const Icon(Icons.arrow_drop_down_rounded, size: 18, color: Colors.white),
           ]),
         ),
       ),
