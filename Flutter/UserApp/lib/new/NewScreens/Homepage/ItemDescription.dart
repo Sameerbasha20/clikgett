@@ -54,8 +54,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
   @override
   void initState() {
     super.initState();
-    print(widget.percent);
-    print("mmmmmmmmmmmm");
+    _openPages++;
     Future.wait([
       cartController
           .getCart(
@@ -70,9 +69,21 @@ class _ItemDescriptionState extends State<ItemDescription> {
     ]);
   }
 
+  /// Discount of the selected pack, from its own MRP and price (not the opening screen's number).
+  int get _offPercent => shelfDiscountPercent(categoryController.ammount.value, categoryController.offerammount.value);
+
+  /// Product pages open right now (a similar product opens on top of another).
+  static int _openPages = 0;
+
   @override
   void dispose() {
-    categoryController.clearValues();
+    _openPages--;
+    // Clear only when leaving the last product page. When a similar product's page closes, the
+    // page underneath reloads its own product (SimilarProductsWidget); clearing would wipe it.
+    if (_openPages <= 0) {
+      _openPages = 0;
+      categoryController.clearValues();
+    }
     super.dispose();
   }
 
@@ -126,7 +137,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
-                                  if (widget.percent > 0)
+                                  if (_offPercent > 0)
                                     Padding(
                                       padding: const EdgeInsets.only(bottom: 8.0),
                                       child: Container(
@@ -137,7 +148,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                                           border: Border.all(color: primary.withOpacity(0.3), width: 1),
                                         ),
                                         child: Text(
-                                          "${widget.percent.round()}% OFF",
+                                          "$_offPercent% OFF",
                                           style: customTextstyle(
                                             fontSize: 12.sp,
                                             color: primaryDark,
@@ -177,7 +188,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                                         .maxavailableQty.value,
                                     availableQty:
                                         categoryController.availableQty.value,
-                                    discount: widget.percent,
+                                    discount: _offPercent.toDouble(),
                                   ),
                                   // Buy-more packs ("2 x 750 ml ₹77") for the selected size.
                                   PackOptions(

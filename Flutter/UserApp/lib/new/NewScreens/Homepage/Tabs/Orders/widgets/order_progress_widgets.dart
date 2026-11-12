@@ -279,7 +279,8 @@ class _DeliveryRouteCardState extends State<DeliveryRouteCard> with SingleTicker
                   Positioned(
                     left: size.width * 0.14 - 30,
                     top: size.height * 0.62 - 54,
-                    child: const _Place(emoji: '🏪', label: 'ClikGett Store'),
+                    // A drawn store icon: the 🏪 emoji shows "24" on many phones.
+                    child: const _Place(icon: Icons.storefront_rounded, label: 'Store'),
                   ),
                   // Home
                   Positioned(
@@ -321,10 +322,11 @@ class _DeliveryRouteCardState extends State<DeliveryRouteCard> with SingleTicker
 }
 
 class _Place extends StatelessWidget {
-  final String emoji;
+  final String? emoji;
+  final IconData? icon;
   final String label;
   final bool pin;
-  const _Place({required this.emoji, required this.label, this.pin = false});
+  const _Place({this.emoji, this.icon, required this.label, this.pin = false});
 
   @override
   Widget build(BuildContext context) {
@@ -332,7 +334,15 @@ class _Place extends StatelessWidget {
       width: 60,
       child: Column(children: [
         if (pin) const Icon(Icons.location_on_rounded, color: Color(0xFFEF4444), size: 18) else const SizedBox(height: 18),
-        Text(emoji, style: const TextStyle(fontSize: 30, height: 1.1)),
+        if (icon != null)
+          Container(
+            width: 34,
+            height: 34,
+            decoration: const BoxDecoration(color: Color(0xFF16A34A), shape: BoxShape.circle),
+            child: Icon(icon, color: Colors.white, size: 20),
+          )
+        else
+          Text(emoji ?? '', style: const TextStyle(fontSize: 30, height: 1.1)),
         const SizedBox(height: 22),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),

@@ -138,20 +138,7 @@ class _PackOptionsState extends State<PackOptions> {
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text('MAX SAVER', style: GoogleFonts.poppins(fontSize: 10.5, fontWeight: FontWeight.w800, color: white)),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text('Buy more, save more', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
-          ),
-        ]),
+        Text('Buy more, save more', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 10),
           child: Text('Pick a pack and add it to your cart', style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),

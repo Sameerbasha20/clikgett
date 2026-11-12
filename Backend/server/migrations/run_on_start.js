@@ -26,6 +26,7 @@ const MIGRATIONS = [
     require('./admin_roles_migration'),
     require('./home_snacks_third_migration'),
     require('./rider_applications_migration'),
+    require('./delivery_saved_migration'),
 ];
 
 (async () => {

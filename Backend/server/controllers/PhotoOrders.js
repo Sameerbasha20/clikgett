@@ -791,7 +791,10 @@ const PhotoOrdersController = {
             `, [
                 pricing.SubTotal,
                 pricing.DeliveryCharges,
-                pricing.TotalSavings || 0,
+                // Money actually taken off (coupon / cart offer), as on normal orders. Not
+                // TotalSavings: that is MRP minus the grand total *with delivery*, so it went
+                // negative (e.g. MRP 270 - total 294 = -24) and was never a discount.
+                Math.round(((pricing.CouponDiscount || 0) + (pricing.CartOfferDiscount || 0)) * 100) / 100,
                 pricing.GrandTotal,
                 adminNotes || photoReq.AdminNotes || null,
                 adminId,

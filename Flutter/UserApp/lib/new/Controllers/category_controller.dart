@@ -320,52 +320,50 @@ class CategoryController extends GetxController {
   //       : {customToast(message: 'Network error'), _isproductsLoading(false)});
   // }
 
+  /// The product whose details / similar products are wanted now. Several product pages share
+  /// this controller (a similar product opened on top of another), so an answer for any other
+  /// product is dropped instead of overwriting the page on screen.
+  int _detailsFor = 0;
+  int _similarFor = 0;
+
   Future<void> getProductsDetails(
       {required context,
       required int productId,
       bool removeLoader = false}) async {
+    _detailsFor = productId;
     if (removeLoader == false) {
       _isProductDetialLoading(true);
     }
-
-    Network.networkCheck(context).then((value) async => value != null
-        ? {
-            await ProductServices.getProductDetails(productId)
-                .then((value) => value != null
-                    ? {
-                        if (value.status == 1)
-                          {
-                            if (value.products != null)
-                              {
-                                productIDforsubcategory(productId),
-                                productDetailsModel = value,
-                                productsDetails = productDetailsModel?.products,
-                                filterAndSetAddedQuantity(),
-                                updateProductsWhenQuantityNull(
-                                    productsDetails?.productVariants),
-                              }
-                          }
-                        else
-                          {
-                            customToast(message: value.message),
-                          },
-                        _isProductDetialLoading(false)
-                      }
-                    : {
-                        customToast(message: 'Error'),
-                        _isProductDetialLoading(false)
-                      })
-                .catchError((onError) {
-              debugPrint(onError.toString());
-              customToast(message: onError.toString());
-              _isProductDetialLoading(false);
-              return <dynamic>{};
-            })
-          }
-        : {
-            customToast(message: 'Network error'),
-            _isProductDetialLoading(false)
-          });
+    final online = await Network.networkCheck(context);
+    if (productId != _detailsFor) return;
+    if (online == null) {
+      customToast(message: 'Network error');
+      _isProductDetialLoading(false);
+      return;
+    }
+    try {
+      final value = await ProductServices.getProductDetails(productId);
+      if (productId != _detailsFor) return; // the user has moved to another product
+      if (value == null) {
+        customToast(message: 'Error');
+      } else if (value.status == 1) {
+        if (value.products != null) {
+          // A fresh product: forget the previous page's selected pack.
+          varientsCheckwithcart = null;
+          productIDforsubcategory(productId);
+          productDetailsModel = value;
+          productsDetails = productDetailsModel?.products;
+          filterAndSetAddedQuantity();
+          updateProductsWhenQuantityNull(productsDetails?.productVariants);
+        }
+      } else {
+        customToast(message: value.message);
+      }
+    } catch (onError) {
+      debugPrint(onError.toString());
+      if (productId == _detailsFor) customToast(message: onError.toString());
+    }
+    if (productId == _detailsFor) _isProductDetialLoading(false);
   }
 
   updateProductsWhenQuantityNull(List<ProductVariant>? productVariants) {
@@ -392,9 +390,11 @@ class CategoryController extends GetxController {
   }
 
   Future<void> getSimilarProducts({required int productId}) async {
+    _similarFor = productId;
     _isSimilarProductsLoading(true);
     try {
       final value = await ProductServices.getSimilarProducts(productId);
+      if (productId != _similarFor) return;
       if (value.status == 1) {
         similarProducts.assignAll(value.products);
       } else {
@@ -402,9 +402,9 @@ class CategoryController extends GetxController {
       }
     } catch (e) {
       debugPrint("Error fetching similar products: $e");
-      similarProducts.clear();
+      if (productId == _similarFor) similarProducts.clear();
     } finally {
-      _isSimilarProductsLoading(false);
+      if (productId == _similarFor) _isSimilarProductsLoading(false);
     }
   }
 

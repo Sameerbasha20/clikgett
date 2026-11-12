@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:fav_app/new/Constants/imageslist.dart';
 import 'package:fav_app/new/Dependancy_Injection/bindings.dart';
 import 'package:fav_app/new/NewScreens/Auth/Login.dart';
-import 'package:fav_app/new/NewScreens/Auth/OnBoarding1.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Homepage.dart';
 import 'package:fav_app/new/Services/common/backend_discovery.dart';
 import 'package:fav_app/new/Services/common/common_services.dart';
@@ -197,7 +196,8 @@ class _SplashScreenState extends State<SplashScreen>
   void checkUserLoggedOrNot() async {
     CommonServices.getToken().then((value) {
       Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (context) => value.isEmpty ? OnboardingScreen() : Homepage(),
+        // New users go straight to login (no intro pages).
+        builder: (context) => value.isEmpty ? const Login() : Homepage(),
       ));
     });
   }

@@ -22,8 +22,6 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
   final PhotoOrdersController photoController = Get.put(PhotoOrdersController());
   final AdressController addressController = Get.find();
 
-  static const _blue = Color(0xFF2563EB);
-  static const _blueBg = Color(0xFFEFF6FF);
   static const _orange = Color(0xFFEA8A0C);
   static const _orangeBg = Color(0xFFFFF7ED);
   static const _darkGreen = Color(0xFF166534);
@@ -182,7 +180,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: white,
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
         elevation: 0,
         backgroundColor: white,
@@ -194,247 +192,195 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.history_rounded, color: primary),
-            tooltip: 'My Photo Orders',
+          TextButton.icon(
             onPressed: () => Get.to(() => const PhotoOrdersListScreen()),
-          )
+            icon: const Icon(Icons.history_rounded, color: primary, size: 18),
+            label: Text('My lists', style: _font(13, weight: FontWeight.w600, color: primaryDark)),
+          ),
         ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _hero(),
-              const SizedBox(height: 20),
-              _step(1, 'Add your items', 'Upload a photo, type the items, or do both.'),
-              const SizedBox(height: 12),
+              _howItWorks(),
+              const SizedBox(height: 22),
+              _sectionTitle('Your shopping list', 'Add a photo, type it, or both'),
+              const SizedBox(height: 10),
               _sourceCards(),
               _picked(),
-              const SizedBox(height: 12),
-              _tips(),
-              const SizedBox(height: 20),
-              _step(2, 'Specific Instructions (Optional)', 'Add any preferences, brand names, pack sizes, or special notes.'),
+              const SizedBox(height: 8),
+              Row(children: [
+                const Icon(Icons.lightbulb_outline_rounded, size: 15, color: Color(0xFFB45309)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text('Tip: write clearly and add the brand and size if it matters to you.',
+                      style: _font(11.5, color: const Color(0xFF92400E))),
+                ),
+              ]),
+              const SizedBox(height: 22),
+              _sectionTitle('Notes for the store', 'Optional'),
               const SizedBox(height: 10),
               _instructions(),
-              const SizedBox(height: 20),
-              _step(3, 'Delivery Address', null),
+              const SizedBox(height: 14),
+              _sectionTitle('Deliver to', null),
               const SizedBox(height: 10),
               _address(),
-              const SizedBox(height: 20),
-              _submitButton(),
             ],
           ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          decoration: const BoxDecoration(
+            color: white,
+            border: Border(top: BorderSide(color: cardBorder)),
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            _submitButton(),
+            const SizedBox(height: 6),
+            Text('Nothing is charged now. You confirm the price first.',
+                textAlign: TextAlign.center, style: _font(11.5, color: grey70)),
+          ]),
         ),
       ),
     );
   }
 
-  Widget _hero() => Container(
-        padding: const EdgeInsets.all(14),
+  /// The whole flow at a glance, so the customer knows what happens after sending.
+  Widget _howItWorks() => Container(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
         decoration: BoxDecoration(
           gradient: const LinearGradient(colors: [Color(0xFFF0FDF4), Color(0xFFDCFCE7)]),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: const Color(0xFFBBF7D0)),
         ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          _illustration(),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Just upload your shopping list', style: _font(18, weight: FontWeight.w800, color: _darkGreen, height: 1.2)),
-              const SizedBox(height: 6),
-              Text("We'll match the items from our catalog and send you a price proposal before delivery.",
-                  style: _font(12, color: tColor4, height: 1.35)),
-              const SizedBox(height: 10),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Send your list, we do the shopping', style: _font(16, weight: FontWeight.w800, color: _darkGreen, height: 1.25)),
+          const SizedBox(height: 2),
+          Text('How it works', style: _font(12, color: tColor4)),
+          const SizedBox(height: 12),
+          _flowStep(Icons.photo_camera_rounded, '1. Send your list', 'Photo of a handwritten list, or type it.'),
+          _flowStep(Icons.manage_search_rounded, '2. We find your items',
+              'The store matches each item and prices it. We may call you if something is unclear.'),
+          _flowStep(Icons.fact_check_rounded, '3. You check and confirm',
+              'You get a notification with the price. Confirm it, or reject it at no cost.'),
+          _flowStep(Icons.delivery_dining_rounded, '4. We deliver', 'Pay on delivery or online, as with any order.', last: true),
+        ]),
+      );
+
+  Widget _flowStep(IconData icon, String title, String text, {bool last = false}) => IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(
+            width: 34,
+            child: Column(children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(color: white.withOpacity(0.75), borderRadius: BorderRadius.circular(10)),
-                child: Row(children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: const BoxDecoration(color: primary, shape: BoxShape.circle),
-                    child: const Icon(Icons.call_rounded, color: white, size: 16),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text('We may call you for further clarifications on your order before dispatch.',
-                        style: _font(11, color: tColor4, height: 1.3)),
-                  ),
-                ]),
+                width: 30,
+                height: 30,
+                decoration: const BoxDecoration(color: primary, shape: BoxShape.circle),
+                child: Icon(icon, color: white, size: 16),
               ),
+              if (!last)
+                Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 2), color: const Color(0xFF86EFAC))),
             ]),
           ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(top: 4, bottom: last ? 0 : 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: _font(13.5, weight: FontWeight.w700)),
+                Text(text, style: _font(11.5, color: tColor4, height: 1.35)),
+              ]),
+            ),
+          ),
         ]),
       );
 
-  /// A phone showing a ticked list, with a basket in front.
-  Widget _illustration() => SizedBox(
-        width: 92,
-        height: 112,
-        child: Stack(clipBehavior: Clip.none, children: [
-          Positioned(
-            left: 14,
-            top: 0,
-            child: Container(
-              width: 62,
-              height: 100,
-              padding: const EdgeInsets.fromLTRB(6, 10, 6, 6),
-              decoration: BoxDecoration(
-                color: white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: tColor5, width: 3),
-                boxShadow: softCardShadow,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(
-                  3,
-                  (_) => Row(children: [
-                    const Icon(Icons.check_box_rounded, color: primary, size: 13),
-                    const SizedBox(width: 3),
-                    Expanded(child: Container(height: 4, decoration: BoxDecoration(color: bg2, borderRadius: BorderRadius.circular(2)))),
-                  ]),
-                ),
-              ),
+  Widget _sectionTitle(String title, String? hint) => Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Text(title, style: _font(15.5, weight: FontWeight.w700)),
+        if (hint != null) ...[
+          const SizedBox(width: 8),
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Text(hint, maxLines: 1, overflow: TextOverflow.ellipsis, style: _font(11.5, color: grey70)),
             ),
           ),
-          Positioned(
-            left: 0,
-            bottom: 0,
-            child: Container(
-              width: 50,
-              height: 34,
-              decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(10), boxShadow: softCardShadow),
-              child: const Icon(Icons.shopping_basket_rounded, color: white, size: 22),
-            ),
-          ),
-          const Positioned(right: 0, top: 4, child: Icon(Icons.auto_awesome_rounded, color: primary, size: 16)),
-        ]),
-      );
+        ],
+      ]);
 
-  Widget _step(int n, String title, String? subtitle) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-          width: 26,
-          height: 26,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(color: primary, shape: BoxShape.circle),
-          child: Text('$n', style: _font(13, weight: FontWeight.w700, color: white)),
+  /// Two clear choices: a photo (camera or gallery) or a typed list.
+  Widget _sourceCards() => Row(children: [
+        Expanded(
+          child: _sourceCard(icon: Icons.photo_camera_rounded, title: 'Add a photo', text: 'Camera or gallery', onTap: _choosePhoto),
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: _font(15.5, weight: FontWeight.w700)),
-            if (subtitle != null) Text(subtitle, style: _font(11.5, color: grey70)),
-          ]),
+          child: _sourceCard(icon: Icons.edit_note_rounded, title: 'Type the list', text: 'One item per line', onTap: _typeItems),
         ),
       ]);
 
-  Widget _sourceCards() => IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Expanded(
-            child: _sourceCard(
-              color: primary,
-              bgColor: primaryGhost,
-              icon: Icons.photo_camera_rounded,
-              title: 'Take Photo',
-              text: 'Click a photo of your shopping list',
-              button: 'Take Photo',
-              buttonIcon: Icons.photo_camera_rounded,
-              filled: true,
-              onTap: () => photoController.pickImage(ImageSource.camera),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _sourceCard(
-              color: _blue,
-              bgColor: _blueBg,
-              icon: Icons.image_rounded,
-              title: 'Choose from Gallery',
-              text: 'Upload an image from your phone',
-              button: 'Gallery',
-              buttonIcon: Icons.image_outlined,
-              onTap: () => photoController.pickImage(ImageSource.gallery),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: _sourceCard(
-              color: _orange,
-              bgColor: _orangeBg,
-              icon: Icons.description_rounded,
-              title: 'Type your groceries',
-              text: 'Manually enter the items you need',
-              button: 'Type Items',
-              buttonIcon: Icons.edit_rounded,
-              onTap: _typeItems,
-            ),
-          ),
-        ]),
-      );
-
-  Widget _sourceCard({
-    required Color color,
-    required Color bgColor,
-    required IconData icon,
-    required String title,
-    required String text,
-    required String button,
-    required IconData buttonIcon,
-    required VoidCallback onTap,
-    bool filled = false,
-  }) =>
-      Material(
-        color: bgColor,
+  Widget _sourceCard({required IconData icon, required String title, required String text, required VoidCallback onTap}) => Material(
+        color: white,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: color.withOpacity(0.35)),
-            ),
-            child: Column(children: [
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: cardBorder)),
+            child: Row(children: [
               Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: color.withOpacity(0.14), shape: BoxShape.circle),
-                child: Icon(icon, color: color, size: 26),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(color: primaryGhost, borderRadius: BorderRadius.circular(10)),
+                child: Icon(icon, color: primary, size: 22),
               ),
-              const SizedBox(height: 8),
-              Text(title, textAlign: TextAlign.center, style: _font(12.5, weight: FontWeight.w700, height: 1.2)),
-              const SizedBox(height: 4),
-              Text(text, textAlign: TextAlign.center, style: _font(10.5, color: grey70, height: 1.25)),
-              const Spacer(),
-              const SizedBox(height: 8),
-              Container(
-                height: 34,
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                decoration: BoxDecoration(
-                  color: filled ? color : white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: color),
-                ),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(buttonIcon, size: 15, color: filled ? white : color),
-                    const SizedBox(width: 4),
-                    Text(button, style: _font(12, weight: FontWeight.w600, color: filled ? white : color)),
-                  ]),
-                ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: _font(13.5, weight: FontWeight.w700)),
+                  Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: _font(11, color: grey70)),
+                ]),
               ),
             ]),
           ),
         ),
       );
+
+  void _choosePhoto() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 8),
+          ListTile(
+            leading: const Icon(Icons.photo_camera_rounded, color: primary),
+            title: Text('Take a photo', style: _font(14.5, weight: FontWeight.w600)),
+            onTap: () {
+              Navigator.pop(ctx);
+              photoController.pickImage(ImageSource.camera);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.photo_library_rounded, color: primary),
+            title: Text('Choose from gallery', style: _font(14.5, weight: FontWeight.w600)),
+            onTap: () {
+              Navigator.pop(ctx);
+              photoController.pickImage(ImageSource.gallery);
+            },
+          ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+  }
 
   /// What the customer has added so far: the photo and/or the typed list.
   Widget _picked() => Obx(() {
@@ -465,7 +411,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
                     ]),
                     Row(children: [
                       TextButton(
-                        onPressed: () => photoController.pickImage(ImageSource.gallery),
+                        onPressed: _choosePhoto,
                         child: Text('Replace', style: _font(12.5, weight: FontWeight.w600, color: primary)),
                       ),
                       TextButton(
@@ -510,41 +456,6 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
         ]);
       });
 
-  Widget _tips() => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFBEB),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFFDE68A)),
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Icon(Icons.lightbulb_rounded, color: amberWarning, size: 26),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Tips for better results', style: _font(12.5, weight: FontWeight.w700, color: const Color(0xFF92400E))),
-              const SizedBox(height: 6),
-              Wrap(spacing: 12, runSpacing: 6, children: [
-                _tip('Take a clear photo'),
-                _tip('Include all items'),
-                _tip('Mention brand or size (if needed)'),
-              ]),
-            ]),
-          ),
-        ]),
-      );
-
-  Widget _tip(String text) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          width: 16,
-          height: 16,
-          decoration: const BoxDecoration(color: amberWarning, shape: BoxShape.circle),
-          child: const Icon(Icons.check_rounded, color: white, size: 12),
-        ),
-        const SizedBox(width: 5),
-        Text(text, style: _font(11.5, color: const Color(0xFF78350F))),
-      ]);
-
   InputDecoration _inputDecoration(String hint) => InputDecoration(
         filled: true,
         fillColor: white,
@@ -559,10 +470,10 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
   Widget _instructions() => TextField(
         controller: photoController.notesController,
         maxLines: 3,
-        minLines: 3,
+        minLines: 2,
         maxLength: 500,
         style: _font(13.5),
-        decoration: _inputDecoration('E.g., Preferred brand (Amul, Aashirvaad), pack size, alternatives, or any other notes...').copyWith(
+        decoration: _inputDecoration('e.g. Amul only, small packs, call before replacing an item').copyWith(
           prefixIcon: const Padding(
             padding: EdgeInsets.only(bottom: 36),
             child: Icon(Icons.edit_rounded, color: grey70, size: 18),
@@ -637,7 +548,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
                     Text('Sending...', style: _font(15, weight: FontWeight.w600, color: white)),
                   ])
                 : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text('Submit Photo Order', style: _font(16, weight: FontWeight.w700, color: white)),
+                    Text('Send list for pricing', style: _font(16, weight: FontWeight.w700, color: white)),
                     const SizedBox(width: 8),
                     const Icon(Icons.arrow_forward_rounded, color: white),
                   ]),

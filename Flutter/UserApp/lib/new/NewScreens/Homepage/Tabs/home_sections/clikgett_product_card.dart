@@ -154,7 +154,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                   gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text('MAX SAVER', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800, color: white)),
+                child: Text('BUY MORE, SAVE MORE', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800, color: white)),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -493,13 +493,11 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(product.productName ?? '',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.poppins(
-                            fontSize: 12, fontWeight: FontWeight.w600, color: tColor, height: 1.25)),
-                    const SizedBox(height: 2),
-                    GestureDetector(
+                    // Pack size right under the photo; when buying more is cheaper, a
+                    // "Save ₹X ▾" dropdown sits beside it and lists every quantity's price.
+                    Row(children: [
+                      Flexible(
+                        child: GestureDetector(
                       onTap: hasVariants ? _openVariantPicker : null,
                       child: Container(
                         padding: hasVariants ? const EdgeInsets.symmetric(horizontal: 6, vertical: 1) : EdgeInsets.zero,
@@ -520,34 +518,43 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                         ),
                       ),
                     ),
+                      ),
+                      if (saverOptions.isNotEmpty) ...[
+                        const SizedBox(width: 5),
+                        Flexible(child: _BuyMoreChip(onTap: _openMaxSaver, best: saverOptions.last, single: saverOptions.first.total)),
+                      ],
+                    ]),
+                    const SizedBox(height: 3),
+                    Text(product.productName ?? '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.poppins(
+                            fontSize: 12, fontWeight: FontWeight.w600, color: tColor, height: 1.25)),
                     // One offer tag: member price, flash sale, unlock deal, bulk offer, then price compare.
+                    // (Buy-more savings have their own dropdown beside the pack size.)
                     Obx(() {
                       UnlockDealsStore.page.value; // always watched, so Obx has something to follow
                       final unlockChip = memberPrice == null && dealPrice == null
                           ? UnlockPriceChip.forVariant(selectedVariant?.variantId)
                           : null;
-                      if (memberPrice == null && dealPrice == null && unlockChip == null && saverOptions.isEmpty && bulkHint == null && product.priceCompareLowerPct == null) {
-                        return const SizedBox.shrink();
-                      }
+                      final String? bulkText = saverOptions.isEmpty ? bulkHint : null;
+                      final Widget? tag = memberPrice != null
+                          ? const _MemberChip()
+                          : dealPrice != null
+                              ? _DealChip(price: dealPrice, ends: _dealEnds, limit: widget.product.deal?.maxQtyPerOrder)
+                              : unlockChip ??
+                                  (bulkText != null
+                                      ? Text(bulkText,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: primaryDark))
+                                      : product.priceCompareLowerPct != null
+                                          ? PriceCompareTag(percent: product.priceCompareLowerPct!, fontSize: 10)
+                                          : null);
+                      if (tag == null) return const SizedBox.shrink();
                       return Padding(
                         padding: const EdgeInsets.only(top: 3),
-                        child: SizedBox(
-                          // The Max Saver dropdown gets a little more room so it is easy to see and tap.
-                          height: memberPrice == null && dealPrice == null && unlockChip == null && saverOptions.isNotEmpty ? 21 : 16,
-                          child: memberPrice != null
-                              ? const _MemberChip()
-                              : dealPrice != null
-                                  ? _DealChip(price: dealPrice, ends: _dealEnds, limit: widget.product.deal?.maxQtyPerOrder)
-                                  : unlockChip ??
-                                      (saverOptions.isNotEmpty
-                                          ? _MaxSaverChip(onTap: _openMaxSaver, best: saverOptions.last, single: saverOptions.first.total)
-                                          : bulkHint == null
-                                              ? PriceCompareTag(percent: product.priceCompareLowerPct!, fontSize: 10)
-                                              : Text(bulkHint,
-                                                  maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: GoogleFonts.poppins(fontSize: 10, fontWeight: FontWeight.w600, color: primaryDark))),
-                        ),
+                        child: SizedBox(height: 16, child: tag),
                       );
                     }),
                     const Spacer(),
@@ -746,39 +753,36 @@ class _SaverOption {
   const _SaverOption(this.quantity, this.total, this.mrpTotal, {this.perItem = false});
 }
 
-/// "MAX SAVER ▾" chip on the card; opens the quantity picker.
-class _MaxSaverChip extends StatelessWidget {
+/// "Save ₹20 ▾" beside the pack size; opens the buy-more quantity picker.
+class _BuyMoreChip extends StatelessWidget {
   final VoidCallback onTap;
   final _SaverOption best;
   final double single;
-  const _MaxSaverChip({required this.onTap, required this.best, required this.single});
+  const _BuyMoreChip({required this.onTap, required this.best, required this.single});
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.only(left: 7, right: 2),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
-            borderRadius: BorderRadius.circular(5),
-          ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Flexible(
-              child: Text(
-                single * best.quantity - best.total >= 1
-                    ? 'MAX SAVER · Save ${shelfPrice(single * best.quantity - best.total)}'
-                    : 'MAX SAVER · ${best.quantity} for ${shelfPrice(best.total)}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(fontSize: 10.5, height: 1.9, fontWeight: FontWeight.w800, color: Colors.white),
-              ),
-            ),
-            const Icon(Icons.arrow_drop_down_rounded, size: 18, color: Colors.white),
-          ]),
+    final saving = single * best.quantity - best.total;
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.only(left: 6, right: 1),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF7ED),
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(color: const Color(0xFFFB923C)),
         ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Flexible(
+            child: Text(
+              saving >= 1 ? 'Save ${shelfPrice(saving)}' : 'Buy ${best.quantity}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.poppins(fontSize: 10.5, height: 1.5, fontWeight: FontWeight.w700, color: const Color(0xFFC2410C)),
+            ),
+          ),
+          const Icon(Icons.arrow_drop_down_rounded, size: 16, color: Color(0xFFC2410C)),
+        ]),
       ),
     );
   }

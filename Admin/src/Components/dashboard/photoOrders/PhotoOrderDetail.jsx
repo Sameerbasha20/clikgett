@@ -725,10 +725,12 @@ function PhotoOrderDetail() {
                                         <span>Estimated Delivery Charges:</span>
                                         <span>₹{parseFloat(request.DeliveryCharges || 0).toFixed(2)}</span>
                                     </div>
-                                    <div className={styles.summaryRow}>
-                                        <span>Applied Discounts:</span>
-                                        <span style={{ color: "#16a34a" }}>-₹{parseFloat(request.Discount || 0).toFixed(2)}</span>
-                                    </div>
+                                    {parseFloat(request.Discount || 0) > 0 && (
+                                        <div className={styles.summaryRow}>
+                                            <span>Offer discount:</span>
+                                            <span style={{ color: "#16a34a" }}>-₹{parseFloat(request.Discount).toFixed(2)}</span>
+                                        </div>
+                                    )}
                                     <div className={styles.summaryTotal}>
                                         <span>Total Proposal Amount:</span>
                                         <span style={{ color: "#2563eb" }}>₹{parseFloat(request.GrandTotal || 0).toFixed(2)}</span>

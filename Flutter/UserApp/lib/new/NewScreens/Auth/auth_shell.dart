@@ -8,8 +8,8 @@ import 'package:google_fonts/google_fonts.dart';
 const _leaf = Color(0xFF14532D);
 const _fresh = Color(0xFF16A34A);
 
-/// Login / sign-up layout: a green hero with the logo and floating produce, and a
-/// white sheet that holds the form.
+/// Login / sign-up layout: a green hero with the logo, and a white sheet that holds the
+/// form and, under it, what ClikGett offers.
 class AuthShell extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -42,6 +42,8 @@ class AuthShell extends StatelessWidget {
                 Text(subtitle, style: GoogleFonts.poppins(fontSize: 14, color: tColor3)),
                 const SizedBox(height: 22),
                 ...children,
+                const SizedBox(height: 28),
+                const _Perks(),
               ]),
             ),
           ]),
@@ -57,22 +59,11 @@ class AuthShell extends StatelessWidget {
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_leaf, _fresh]),
         ),
         child: Stack(children: [
-          // Floating produce, like items dropping into a basket.
-          ..._bubbles.map((b) => Positioned(
-                left: b.left,
-                right: b.right,
-                top: top + b.top,
-                child: Transform.rotate(
-                  angle: b.angle,
-                  child: Container(
-                    width: b.size,
-                    height: b.size,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: white.withOpacity(0.14), shape: BoxShape.circle),
-                    child: Text(b.emoji, style: TextStyle(fontSize: b.size * 0.48)),
-                  ),
-                ),
-              )),
+          // Soft background shapes (no emoji: they covered the tagline and looked like clip art).
+          Positioned(right: -60, top: top - 40, child: _ring(190)),
+          Positioned(left: -50, bottom: -70, child: _ring(170)),
+          Positioned(left: 40, top: top + 30, child: _dot(10)),
+          Positioned(right: 60, bottom: 46, child: _dot(14)),
           Positioned.fill(
             top: top,
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -96,23 +87,43 @@ class AuthShell extends StatelessWidget {
       );
 }
 
-class _Bubble {
-  final String emoji;
-  final double? left;
-  final double? right;
-  final double top;
-  final double size;
-  final double angle;
-  const _Bubble(this.emoji, {this.left, this.right, required this.top, required this.size, this.angle = 0});
-}
+Widget _ring(double size) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: white.withOpacity(0.07)),
+    );
 
-const _bubbles = [
-  _Bubble('🥦', left: 18, top: 26, size: 58, angle: -0.2),
-  _Bubble('🍎', right: 24, top: 18, size: 50, angle: 0.25),
-  _Bubble('🥕', left: 34, top: 176, size: 46, angle: 0.4),
-  _Bubble('🥛', right: 30, top: 170, size: 54, angle: -0.15),
-  _Bubble('🍞', right: 110, top: 8, size: 36, angle: 0.1),
-];
+Widget _dot(double size) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: white.withOpacity(0.22)),
+    );
+
+/// Three things ClikGett offers, under the form.
+class _Perks extends StatelessWidget {
+  const _Perks();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget perk(IconData icon, String text) => Expanded(
+          child: Column(children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: const Color(0xFFF0FDF4), borderRadius: BorderRadius.circular(14)),
+              child: Icon(icon, color: _fresh, size: 22),
+            ),
+            const SizedBox(height: 6),
+            Text(text, textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3, height: 1.25)),
+          ]),
+        );
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      perk(Icons.bolt_rounded, 'Fast delivery\nfrom your local store'),
+      perk(Icons.payments_outlined, 'Cash or UPI\non delivery'),
+      perk(Icons.receipt_long_outlined, 'Order by photo\nor print documents'),
+    ]);
+  }
+}
 
 /// Rounded input with a leading icon, used for name, phone and referral code.
 class AuthField extends StatelessWidget {

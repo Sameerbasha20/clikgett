@@ -611,6 +611,8 @@ class _SimilarProductCardState extends State<_SimilarProductCard> {
         title: widget.product.productName ?? '',
         percent: discountPercent,
       ),
+      // A product page opens on top of another product page; GetX would otherwise ignore the tap.
+      preventDuplicates: false,
     )?.then((_) {
       if (!mounted) return;
       // Re-fetch parent product details and similar products upon popping back

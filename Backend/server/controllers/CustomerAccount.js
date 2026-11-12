@@ -218,11 +218,12 @@ const CustomerAccount = {
     },
 
     // Profile header: total saved on delivered orders and the birthday.
-    // Saved per order = offer prices below MRP + coupon/cart-offer discount (as on the order screen).
+    // Saved per order = offer prices below MRP + coupon/cart-offer discount + delivery fee waived
+    // by free delivery (recorded on orders placed from Nov 2026).
     summary: async (req, resp) => {
         try {
             const [orders] = await queryAsync(
-                'SELECT COUNT(*) AS n, COALESCE(SUM(Discount), 0) AS discount FROM Orders WHERE UserID = ? AND OrderStatus = 1',
+                'SELECT COUNT(*) AS n, COALESCE(SUM(Discount), 0) + COALESCE(SUM(DeliverySaved), 0) AS discount FROM Orders WHERE UserID = ? AND OrderStatus = 1',
                 [req.UserID]);
             const [items] = await queryAsync(
                 `SELECT COALESCE(SUM(GREATEST(oi.Price - oi.OfferPrice, 0) * oi.Quantity), 0) AS saved

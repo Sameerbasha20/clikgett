@@ -338,6 +338,7 @@ const ordercontroller = {
             body.WelcomeStep = bill.WelcomeDiscount > 0 ? bill.WelcomeStep : null;
             body.Discount = Math.round((body.PromoAmount + body.WelcomeDiscount) * 100) / 100;
             body.DeliverCharges = bill.DeliveryFee;
+            body.DeliverySaved = bill.FreeDeliverySavings || 0;
             body.TipAmount = bill.Tip;
             body.WalletAmount = bill.WalletApplied;
             body.GrandTotal = bill.ToPay;
@@ -773,7 +774,8 @@ function CreateOrders(body, OrderID, RazorpayOrderID, expecteddate) {
                 ReceiverName: body.ReceiverName || null,
                 ReceiverMobile: body.ReceiverMobile || null,
                 WelcomeDiscount: parseFloat(body.WelcomeDiscount) || 0,
-                WelcomeStep: body.WelcomeStep || null
+                WelcomeStep: body.WelcomeStep || null,
+                DeliverySaved: parseFloat(body.DeliverySaved) || 0
             }
             let sql = "INSERT INTO Orders set ?";
 
