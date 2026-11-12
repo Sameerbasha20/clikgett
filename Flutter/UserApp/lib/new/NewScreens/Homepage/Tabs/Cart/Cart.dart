@@ -14,6 +14,7 @@ import 'package:fav_app/new/Controllers/profile_controller.dart';
 import 'package:fav_app/new/Controllers/wallet.dart';
 import 'package:fav_app/new/NewScreens/Address/ManageAddress.dart';
 import 'package:fav_app/new/NewScreens/Address/unsupported_location_screen.dart';
+import 'package:fav_app/new/NewScreens/Homepage/Homepage.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Storefront/home_header.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/Cart/SuccessCart.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/Cart/delivery_slot_widget.dart';
@@ -987,11 +988,14 @@ class _CartState extends State<Cart> {
         await PrintStoreService.remove(job.id);
       }
       await cartController.refreshPrints();
-      _refreshBill();
-      return;
+    } else {
+      await cartController.deleteCart(context: context);
     }
-    await cartController.deleteCart(context: context);
-    if (mounted) homeController.getHome(context: context);
+    if (!mounted) return;
+    // An empty cart has nothing to show: go back to shopping.
+    homeController.getHome(context: context);
+    homeController.updateTabIndex(0);
+    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const Homepage()), (route) => false);
   }
 
   Future<void> _customTip() async {

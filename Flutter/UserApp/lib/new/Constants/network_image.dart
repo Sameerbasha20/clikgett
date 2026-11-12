@@ -138,24 +138,24 @@ class CustomNetworkImage extends StatelessWidget {
       );
     }
 
+    // Decode and store on the phone at the size shown (not the full upload, often 1000+ px):
+    // smaller files load from disk at once and many more fit in memory, so cards scrolled
+    // off and back don't reload. Sized by the longer side only, so photos keep their shape.
     final pixelRatio = MediaQuery.of(context).devicePixelRatio;
-    final cacheWidth = (width != null && width!.isFinite)
-        ? (width! * pixelRatio * 1.2).round()
-        : null;
-    final cacheHeight = (height != null && height!.isFinite)
-        ? (height! * pixelRatio * 1.2).round()
-        : null;
+    final shown = [width, height].whereType<double>().where((v) => v.isFinite).fold<double>(0, (a, b) => b > a ? b : a);
+    final cacheSide = shown > 0 ? (shown * pixelRatio).round().clamp(64, 1200) : null;
 
     return CachedNetworkImage(
       imageUrl: url,
       height: height,
       width: width,
       fit: fit,
-      memCacheWidth: cacheWidth,
-      memCacheHeight: cacheHeight,
-      maxWidthDiskCache: cacheWidth,
-      maxHeightDiskCache: cacheHeight,
-      fadeInDuration: const Duration(milliseconds: 220),
+      memCacheWidth: cacheSide,
+      maxWidthDiskCache: cacheSide,
+      // No fade or shimmer again for an image already on the phone.
+      placeholderFadeInDuration: Duration.zero,
+      fadeOutDuration: Duration.zero,
+      fadeInDuration: const Duration(milliseconds: 150),
       // Shimmer while the image downloads (cached on the phone after the first time).
       placeholder: (context, url) => SizedBox(height: height, width: width, child: Skeleton.image()),
       errorWidget: (context, url, error) => Container(

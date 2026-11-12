@@ -5,6 +5,7 @@ import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/network_image.dart';
 import 'package:fav_app/new/Controllers/cart_controller.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/Cart/Cart.dart';
+import 'package:fav_app/new/NewScreens/PrintStore/pdf_pages_preview.dart';
 import 'package:fav_app/new/NewScreens/Widgets/customToast.dart';
 import 'package:fav_app/new/Services/print_store_service.dart';
 import 'package:flutter/material.dart';
@@ -198,17 +199,12 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(10),
                     child: job.isPdf
-                        ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            const Icon(Icons.picture_as_pdf_rounded, size: 56, color: Color(0xFFDC2626)),
-                            const SizedBox(height: 8),
-                            Text(job.fileName,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: tColor)),
-                            Text('${job.pages} page${job.pages == 1 ? '' : 's'}',
-                                style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
-                          ])
+                        ? PdfPagesPreview(
+                            key: ValueKey('pdf-${job.id}'),
+                            url: job.fileUrl,
+                            fileName: job.fileName,
+                            color: _isColor(job),
+                          )
                         : ColorFiltered(
                             colorFilter: _isColor(job)
                                 ? const ColorFilter.mode(Colors.transparent, BlendMode.dst)

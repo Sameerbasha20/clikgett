@@ -38,7 +38,12 @@ function minioStore() {
     return {
         write: async (key, body, contentType) => {
             const buffer = await toBuffer(body);
-            await client.putObject(bucket, key, buffer, buffer.length, contentType ? { 'Content-Type': contentType } : {});
+            const meta = contentType ? { 'Content-Type': contentType } : {};
+            // Catalog images (products, categories, banners) get a cache header so the CDN and
+            // phones keep them instead of asking S3 every time. Keys are new file names on
+            // every upload, so a week is safe even when an image is replaced.
+            if (media.isPublicKey(key)) meta['Cache-Control'] = 'public, max-age=604800, stale-while-revalidate=86400';
+            await client.putObject(bucket, key, buffer, buffer.length, meta);
         },
         stat: async (key) => {
             const info = await client.statObject(bucket, key);

@@ -36,6 +36,11 @@ void main() {
 
 Future<void> _start() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Keep more decoded product images in memory (Flutter's default is 100 MB / 1000 images),
+  // so lists scrolled away and back show them at once.
+  PaintingBinding.instance.imageCache
+    ..maximumSize = 1500
+    ..maximumSizeBytes = 200 << 20;
   await Firebase.initializeApp();
   // options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
