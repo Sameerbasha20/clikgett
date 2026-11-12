@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClikGett Full Audit</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 16mm 14mm; }
+  :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --green:#15803d; --greenbg:#f0fdf4; --red:#b91c1c; --redbg:#fef2f2; --amber:#b45309; --amberbg:#fffbeb; --blue:#1d4ed8; --bluebg:#eff6ff; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.45; margin: 0; background:#fff; }
+  h1 { font-size: 21pt; margin: 0 0 2mm; }
+  h2 { font-size: 14pt; margin: 9mm 0 3mm; padding-bottom: 1.5mm; border-bottom: 2px solid var(--green); page-break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 2mm; page-break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  .sub { color: var(--muted); margin-bottom: 6mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.2pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 8.8pt; background:#f1f5f9; padding: 0 1mm; border-radius: 2px; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 5mm; }
+  .card { border: 1px solid var(--line); border-radius: 3mm; padding: 3mm; }
+  .card b { display:block; font-size: 15pt; }
+  .card span { color: var(--muted); font-size: 8.8pt; }
+  .tag { display:inline-block; padding: 0.3mm 1.8mm; border-radius: 2mm; font-size: 8.3pt; font-weight: 700; white-space: nowrap; }
+  .high { background: var(--redbg); color: var(--red); }
+  .med { background: var(--amberbg); color: var(--amber); }
+  .low { background: var(--bluebg); color: var(--blue); }
+  .ok { background: var(--greenbg); color: var(--green); }
+  .verdict { border-left: 4px solid var(--green); background: var(--greenbg); padding: 3mm 4mm; margin: 3mm 0 4mm; }
+  ul { margin: 0 0 3mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  .small { font-size: 8.6pt; color: var(--muted); }
+  .arch { border:1px solid var(--line); border-radius:3mm; padding:3mm; font-family: Consolas, monospace; font-size: 8.6pt; white-space: pre; line-height:1.35; background:#fafafa; }
+</style>
+</head>
+<body>
+
+<h1>ClikGett full audit: code and AWS</h1>
+<div class="sub">Report 23 · 12 November 2026 · Repository branch <code>dev/local-docker-updates</code> at commit <code>112b082</code> · AWS account 288761749672, Mumbai (ap-south-1)</div>
+
+<div class="verdict"><b>Verdict.</b> The system is in good shape for its current size. The live site, database and image storage are locked down, backups run daily, and every automated test passes. The main gaps are <b>operational</b>: nothing alerts anyone when the site goes down or the bill jumps, there is no long-term AWS activity log, and deleted files in storage cannot be recovered. Several fixes made in the last two days are committed but reach customers only after the deploy scripts are run.</div>
+
+<div class="cards">
+  <div class="card"><b>0</b><span>critical issues</span></div>
+  <div class="card"><b>3</b><span>high (monitoring, Play key, account owner checks)</span></div>
+  <div class="card"><b>7</b><span>medium</span></div>
+  <div class="card"><b>9</b><span>low</span></div>
+</div>
+
+<h3>Top 5 actions</h3>
+<table>
+<tr><th>#</th><th>Action</th><th>Who</th><th>Effort</th></tr>
+<tr><td>1</td><td>Run <code>deploy-backend.ps1</code> and <code>deploy-admin.ps1</code> so the fixes of 11 and 12 Nov reach customers (missing print in product + print orders, photo-order discount, delivery savings, admin "Sooner" buttons, cache headers)</td><td>Developer</td><td>10 min</td></tr>
+<tr><td>2</td><td>Set up alerts: an uptime check on <code>https://api.clikgett.com/api/health</code>, CloudWatch alarms on server and database, and an AWS budget alert at US$50 a month</td><td>Developer + owner</td><td>1 hour</td></tr>
+<tr><td>3</td><td>Account owner: confirm root-account MFA, remove any root access keys, and review IAM users (the developer login is not allowed to read IAM)</td><td>AWS account owner</td><td>15 min</td></tr>
+<tr><td>4</td><td>Turn on S3 versioning, add a lifecycle rule for old exports, and turn on a CloudTrail trail</td><td>Developer (with approval)</td><td>30 min</td></tr>
+<tr><td>5</td><td>Get the Play Store upload key (or request an upload key reset) so app updates can be published</td><td>Client</td><td>1 to 2 days with Google</td></tr>
+</table>
+
+<h2>1. What was checked</h2>
+<table>
+<tr><th>Area</th><th>Check</th><th>Result</th></tr>
+<tr><td>Backend</td><td>All 32 automated test suites against the local Docker stack, using the exact committed code</td><td><span class="tag ok">32 / 32 pass</span> 700+ checks: login, checkout, orders, wallet, print store, photo orders, rider sign-up, security regressions</td></tr>
+<tr><td>Customer app</td><td><code>flutter analyze</code>, <code>flutter test</code>, release build</td><td><span class="tag ok">0 errors</span> 38 old warnings · <span class="tag ok">46 / 46 tests</span> (one test updated for the new buy-more label) · builds</td></tr>
+<tr><td>Rider app</td><td>Unit tests, Android lint</td><td><span class="tag ok">pass</span> · lint 0 errors, 222 warnings</td></tr>
+<tr><td>Admin site</td><td>Tests, production build</td><td><span class="tag ok">5 / 5</span> · builds</td></tr>
+<tr><td>Secrets</td><td>Scan of all 1,088 tracked files for AWS, Google, Razorpay, GitHub keys, private keys, <code>.env</code>, keystores</td><td><span class="tag ok">none found</span></td></tr>
+<tr><td>Dependencies</td><td><code>npm audit</code> (production)</td><td>Backend 3 high, 13 moderate, 1 low · Admin 4 moderate (see L1)</td></tr>
+<tr><td>Code review</td><td>SQL built from request values, private files, payment flow, image handling, recent changes</td><td>No exploitable injection found; findings below</td></tr>
+<tr><td>Live site (outside)</td><td>Certificates, HTTP→HTTPS, headers, open ports, direct database and bucket access</td><td><span class="tag ok">good</span> · admin headers missing (M3)</td></tr>
+<tr><td>AWS account</td><td>EC2, disks, IPs, firewalls, RDS, backups, S3, CloudFront, CloudFormation, CloudWatch, CloudTrail, GuardDuty, Budgets, Cost Explorer (read-only)</td><td>See section 2. IAM could not be read (PowerUser access)</td></tr>
+</table>
+
+<h2>2. AWS</h2>
+<h3>2.1 Architecture (unchanged since 11 Nov)</h3>
+<div class="arch">Customer app, rider app, browsers
+        │ HTTPS (443)
+        ▼
+EC2 clikgett-v2  t3.micro · Elastic IP 13.203.168.243
+  nginx (Let's Encrypt, 4 names) ── admin site, website
+  Backend in Docker (Node 22, 127.0.0.1:5000)
+        │ SQL (private)                 │ files
+        ▼                               ▼
+RDS MySQL clikgett (private)      S3 bucket clikgett (private)
+                                        ▲ OAC (catalog folders only)
+Product images ── CloudFront E3DF3ZQG80KBMV ┘   private files → backend (signed links)</div>
+
+<h3>2.2 Inventory (read from the account today)</h3>
+<table>
+<tr><th>Resource</th><th>Details</th><th>Status</th></tr>
+<tr><td>Server</td><td><code>clikgett-v2</code> i-0e49954297e2ba356 · t3.micro · launched 11 Nov · status checks ok · IMDSv2 required · termination protection (CloudFormation <code>clikgett-server</code>, UPDATE_COMPLETE)</td><td><span class="tag ok">good</span></td></tr>
+<tr><td>Disk</td><td>vol-0a0a0ffba53fd6f43 · 20 GB gp3 · encrypted</td><td><span class="tag ok">good</span></td></tr>
+<tr><td>Public IP</td><td>13.203.168.243 on the server. No other Elastic IPs (old 13.201.216.230 released)</td><td><span class="tag ok">good</span></td></tr>
+<tr><td>Server firewall</td><td><code>clikgett-web</code>: 80 and 443 from anywhere; 22 only from 106.215.169.5 and 49.207.6.163</td><td><span class="tag ok">good</span></td></tr>
+<tr><td>Database firewall</td><td><code>default</code>: 3306 from the server's firewall and from office IP 49.207.6.163; 22 from 49.207.6.163</td><td><span class="tag low">tidy up</span> (L4)</td></tr>
+<tr><td>Database</td><td><code>clikgett</code> · MySQL 8.4.8 · db.t4g.micro · 20 GB gp3 (grows to 1,000 GB) · encrypted · not public · deletion protection on · single zone · minor upgrades on</td><td><span class="tag ok">good</span></td></tr>
+<tr><td>Backups</td><td>Automatic, 7 days, daily 01:45 IST; restore to any minute (latest ~ minutes ago). Manual: <code>before-release-2026-10-29</code>, <code>before-v2-server-2026-11-11</code> (both encrypted). 2025 snapshots gone</td><td><span class="tag ok">good</span></td></tr>
+<tr><td>Old server disk copies</td><td>snap-0f634ba667b1cc0b4 (11 Nov), snap-0031ee98c087c780b (29 Oct), 16 GB each, not encrypted</td><td><span class="tag low">delete later</span> (L5)</td></tr>
+<tr><td>Image bucket</td><td><code>clikgett</code> · all public access blocked · owner-enforced · AES-256 · policy lets only this CloudFront read 7 catalog folders · 9,001 files, 2.7 GB · versioning off · no lifecycle rules</td><td><span class="tag med">gaps</span> (M2)</td></tr>
+<tr><td>CloudFront</td><td>E3DF3ZQG80KBMV · HTTPS redirect · catalog folders cached with AWS "CachingOptimized" (cache hits confirmed from the Chennai edge) · other paths to the backend · no access logs · no WAF</td><td><span class="tag ok">good</span></td></tr>
+<tr><td>Removed since 11 Nov</td><td>Old server, old test server, old IP, <code>launch-wizard-1</code> firewall, both rehearsal databases, 2025 database snapshots</td><td><span class="tag ok">done</span></td></tr>
+<tr><td>Monitoring and audit</td><td>CloudWatch alarms: none · Budgets: none · CloudTrail trail: none (only the 90-day event history) · GuardDuty: off</td><td><span class="tag high">missing</span> (H1, M1)</td></tr>
+</table>
+
+<h3>2.3 What is in the bucket</h3>
+<table>
+<tr><th>Folder</th><th>Files</th><th>Size</th><th>Note</th></tr>
+<tr><td><code>csv/</code></td><td>4,942</td><td>1.94 GB (72%)</td><td>Admin order and product exports since May 2025, never deleted; contain customer order data (private)</td></tr>
+<tr><td><code>Products/</code></td><td>2,451</td><td>534 MB</td><td>Average 218 KB; sampled cards average 284 KB each</td></tr>
+<tr><td><code>Categories/</code></td><td>168</td><td>151 MB</td><td>Average 900 KB per category image: heavy for a small tile</td></tr>
+<tr><td><code>orderinvoice/</code></td><td>1,315</td><td>29 MB</td><td>Invoices (private, signed links)</td></tr>
+<tr><td>Others</td><td>125</td><td>27 MB</td><td>Banners, rider profile photos, print files, photo orders, rider documents (<code>images/rider_kyc</code>, private)</td></tr>
+</table>
+
+<h3>2.4 Load and capacity (last 7 days)</h3>
+<table>
+<tr><th>Metric</th><th>Average</th><th>Peak / low</th><th>Reading</th></tr>
+<tr><td>Server CPU</td><td>0.6%</td><td>30% peak</td><td>Plenty of room; CPU credits healthy</td></tr>
+<tr><td>Database CPU</td><td>3.7%</td><td>24% peak</td><td>Plenty of room</td></tr>
+<tr><td>Database connections</td><td>4</td><td>11 peak</td><td>Normal</td></tr>
+<tr><td>Database free memory</td><td>157 MB</td><td>83 MB low</td><td>Tight but stable on a 1 GB database; first thing to watch as orders grow</td></tr>
+<tr><td>Database free storage</td><td>19.3 GB of 20 GB</td><td>-</td><td>Auto-grows</td></tr>
+<tr><td>Server memory / disk</td><td colspan="3">Not measured: no CloudWatch agent on the server (M6)</td></tr>
+</table>
+
+<h3>2.5 Cost</h3>
+<table>
+<tr><th>Period</th><th>Total (USD)</th><th>Main items</th></tr>
+<tr><td>October 2026</td><td>50.66</td><td>RDS 20.38 · public IPs 11.16 · EC2 8.33 · tax 7.73 · disks 2.98 (old and new servers both running)</td></tr>
+<tr><td>1 to 12 November</td><td>31.69</td><td>RDS 18.80 (includes the two rehearsal databases until 11 Nov) · tax 4.83 · IPs 3.79 · EC2 2.94</td></tr>
+<tr><td>Steady state from now (estimate)</td><td>about 35 + 18% GST ≈ 41 a month</td><td>Database ~17 to 19 · server ~8 · IP ~3.7 · disk ~1.8 · snapshots ~2 to 4 · S3 and CloudFront under 1</td></tr>
+</table>
+<p class="small">AWS's own forecast for the rest of November (US$69) is based on usage before the clean-up and is too high. The estimate above uses list prices for what is left; confirm in Billing at the end of the month.</p>
+
+<h2>3. Findings</h2>
+<table>
+<tr><th style="width:9%">ID</th><th>Finding</th><th style="width:30%">What to do</th><th style="width:11%">Status</th></tr>
+<tr><td><span class="tag high">H1</span></td><td><b>No alerts.</b> No uptime check, no CloudWatch alarms, no budget. A crash, a full disk or a bill spike goes unnoticed until a customer complains.</td><td>Free uptime monitor on <code>/api/health</code> to the owner's phone; alarms on server status check, database CPU, free memory and free storage; AWS Budget at US$50 with email</td><td>Open</td></tr>
+<tr><td><span class="tag high">H2</span></td><td><b>Play Store upload key not available.</b> The listing <code>com.app.clikget</code> (production 1.1.6, 28 Jul 2025) cannot be updated. Play App Signing is on, so the key can be reset.</td><td>Get the original key from whoever published, or Play Console → App integrity → Request upload key reset</td><td>Open (client)</td></tr>
+<tr><td><span class="tag high">H3</span></td><td><b>Account owner checks not possible for the developer.</b> The developer login (<code>VPD-dev</code>, PowerUser) cannot read IAM, so root MFA, root access keys and other users could not be verified.</td><td>Owner: confirm root MFA on, no root access keys, no unused users or old access keys</td><td>Open (owner)</td></tr>
+<tr><td><span class="tag med">M1</span></td><td><b>No long-term AWS activity log, no threat detection.</b> Only CloudTrail's 90-day history; GuardDuty off.</td><td>One CloudTrail trail to S3 (management events, about $0 to 1/month); GuardDuty (about $1 to 4/month at this size)</td><td>Open</td></tr>
+<tr><td><span class="tag med">M2</span></td><td><b>Bucket: no versioning, no lifecycle.</b> A deleted or overwritten product image or invoice cannot be recovered. 4,942 old exports with customer data (1.94 GB) are kept forever.</td><td>Turn on versioning with a rule to remove old versions after 30 days; expire <code>csv/</code> after 30 days</td><td>Open</td></tr>
+<tr><td><span class="tag med">M3</span></td><td><b>Admin site sent no security headers</b> (no HSTS, clickjacking or MIME protection): nginx drops site-wide headers inside locations that set their own.</td><td>Fixed in <code>deploy/aws/nginx-clikgett.conf</code>; copy it to the server and reload nginx</td><td>Fixed in repo, server pending</td></tr>
+<tr><td><span class="tag med">M4</span></td><td><b>Fixes not yet live.</b> Commits of 11 and 12 Nov (one open cart per customer, photo-order discount, delivery savings, cache header on uploads, admin Buy More price, "Sooner" buttons, past-time check) are only on the server after the deploy scripts run.</td><td>Run <code>deploy-backend.ps1</code>, then <code>deploy-admin.ps1</code>; check <code>/api/health/db</code></td><td>Open</td></tr>
+<tr><td><span class="tag med">M5</span></td><td><b>Heavy images.</b> Product images average about 280 KB for a 150-pixel card; category images about 900 KB; no <code>Cache-Control</code> header for phones. A list screen downloads about 3 to 4 MB.</td><td>Run <code>image-caching.ps1</code> (adds the header to existing images); later create small card-size copies (about 25 KB)</td><td>App side improved 12 Nov</td></tr>
+<tr><td><span class="tag med">M6</span></td><td><b>Server memory and disk not measured.</b> t3.micro has 1 GB plus 2 GB swap; nothing reports if it runs low.</td><td>Install the CloudWatch agent (memory, disk) and add alarms; move to t3.small if memory stays high</td><td>Open</td></tr>
+<tr><td><span class="tag med">M7</span></td><td><b>Database in one zone, low memory headroom.</b> A zone outage means restoring from backup (minutes to an hour). Free memory dips to 83 MB.</td><td>Fine for now; at about 3x today's orders move to db.t4g.small, and consider Multi-AZ when downtime becomes costly (about doubles database cost)</td><td>Watch</td></tr>
+<tr><td><span class="tag low">L1</span></td><td>Dependency advisories: 3 high are all <code>decode-uri-component</code> inside the <code>minio</code> storage client (decodes storage responses, not customer input); 13 moderate in <code>firebase-admin</code> libraries; admin 4 moderate.</td><td>Upgrade <code>minio</code> and <code>firebase-admin</code> in a separate tested change</td><td>Open</td></tr>
+<tr><td><span class="tag low">L2</span></td><td>API sent the HSTS header twice (nginx and backend).</td><td>Removed from nginx config</td><td>Fixed in repo</td></tr>
+<tr><td><span class="tag low">L3</span></td><td>Unused admin functions build SQL from URL values (<code>buyMoreConfig</code> and two siblings in <code>AdminProducts.js</code>). Not connected to any route, so not reachable.</td><td>Delete the dead functions</td><td>Open</td></tr>
+<tr><td><span class="tag low">L4</span></td><td>Database firewall still allows 3306 and 22 from office IP 49.207.6.163. The database is not public, so these rules do nothing today, but they would matter if it were made public by mistake.</td><td>Remove both rules</td><td>Open</td></tr>
+<tr><td><span class="tag low">L5</span></td><td>Two old server disk snapshots (32 GB, unencrypted, about $1.6/month).</td><td>Delete after a few stable weeks (from about 25 Nov)</td><td>Planned</td></tr>
+<tr><td><span class="tag low">L6</span></td><td>Database does not require TLS for connections (traffic stays inside the private network).</td><td>Optional: <code>require_secure_transport=ON</code> in a custom parameter group</td><td>Optional</td></tr>
+<tr><td><span class="tag low">L7</span></td><td>No CloudFront access logs or WAF.</td><td>Not needed at current traffic; add WAF rate limits if abuse appears</td><td>Optional</td></tr>
+<tr><td><span class="tag low">L8</span></td><td>Lint warnings: customer app 38, rider app 222. One test (<code>test_dynamic_home_sections.js</code>) only runs on port 5001.</td><td>Clean up gradually; read the URL from <code>API_URL</code></td><td>Open</td></tr>
+<tr><td><span class="tag low">L9</span></td><td>Razorpay: confirm the live webhook entry exists in the Dashboard (secret set on the server 11 Nov) and that UPI is enabled.</td><td>Razorpay Dashboard → Webhooks, Payment Methods</td><td>Confirm</td></tr>
+</table>
+
+<h2>4. Security summary</h2>
+<table>
+<tr><th>Area</th><th>Status</th></tr>
+<tr><td>Internet exposure</td><td><span class="tag ok">good</span> Only 80/443 answer on the server (tested 10 ports). Database (3306) and backend (5000) unreachable. Direct bucket access returns 403.</td></tr>
+<tr><td>HTTPS</td><td><span class="tag ok">good</span> 4 certificates valid to 25 Dec 2026, renewed automatically by certbot; HTTP redirects to HTTPS; HSTS on the API</td></tr>
+<tr><td>Customer data</td><td><span class="tag ok">good</span> Invoices, photo orders, print files and rider Aadhaar/licence photos are private with 60-minute signed links; catalog images only via CloudFront</td></tr>
+<tr><td>Logins</td><td><span class="tag ok">good</span> Hashed OTPs, lockouts, rate limits, short tokens with refresh (covered by the login and security test suites)</td></tr>
+<tr><td>Payments</td><td><span class="tag ok">good</span> Order totals computed on the server; payments verified by signature; webhook secret set; 10-minute sweep for unconfirmed payments; no live keys in the apps</td></tr>
+<tr><td>Secrets</td><td><span class="tag ok">good</span> None in git; server settings in <code>/opt/clikgett/.env</code> (mode 600); copy on the dev PC outside git</td></tr>
+<tr><td>Account security</td><td><span class="tag high">unverified</span> IAM and root account (H3); no activity trail or threat detection (M1)</td></tr>
+<tr><td>Recovery</td><td><span class="tag med">partial</span> Database: 7-day point-in-time restore plus manual snapshots. Files: no versioning (M2). Server: rebuilt from CloudFormation plus deploy scripts</td></tr>
+</table>
+
+<h2>5. Changed during this audit</h2>
+<ul>
+<li>Customer-app test updated for the new buy-more label ("Save ₹2" beside the pack size); all 46 pass.</li>
+<li><code>deploy/aws/nginx-clikgett.conf</code>: security headers now reach every admin page; the duplicate API HSTS header removed (M3, L2).</li>
+<li><code>deploy/aws-fixes/image-caching.ps1</code>: skips CloudFront behaviours that already cache (all of them do); only adds the cache header to existing images.</li>
+<li>Commit <code>112b082</code>, pushed to <code>dev/local-docker-updates</code>.</li>
+</ul>
+
+<h2>6. Action plan</h2>
+<table>
+<tr><th>When</th><th>Action</th><th>Who</th></tr>
+<tr><td>Today</td><td>Run <code>deploy-backend.ps1</code> and <code>deploy-admin.ps1</code> (M4). Copy the new nginx config to the server and reload (M3)</td><td>Developer</td></tr>
+<tr><td>This week</td><td>Uptime check, CloudWatch alarms, AWS Budget (H1). CloudWatch agent for memory and disk (M6). Owner IAM review (H3)</td><td>Developer, owner</td></tr>
+<tr><td>This week</td><td>S3 versioning and lifecycle rules (M2). CloudTrail trail and GuardDuty (M1). Remove the two office-IP rules from the database firewall (L4)</td><td>Developer, with owner approval</td></tr>
+<tr><td>This week</td><td>Run <code>image-caching.ps1</code> (M5). Confirm the Razorpay webhook and UPI (L9)</td><td>Developer, client</td></tr>
+<tr><td>When the key is ready</td><td>Build and publish the Play Store bundle (H2)</td><td>Client, developer</td></tr>
+<tr><td>Next 2 to 4 weeks</td><td>Card-size image copies (M5). Upgrade <code>minio</code> and <code>firebase-admin</code> (L1). Remove dead code (L3). Delete old disk snapshots (L5)</td><td>Developer</td></tr>
+<tr><td>As orders grow</td><td>Watch database memory; move to db.t4g.small, then Multi-AZ (M7); t3.small server if memory runs low (M6)</td><td>Developer, owner</td></tr>
+</table>
+
+<h2>Appendix: backend test suites (all pass)</h2>
+<p class="small">security regressions 28 · login security 24 · product actions 28 · order flow 22 · checkout 39 · flash sale 14 · promotions 24 · audit fixes 41 · account 12 · admin 29 · features 16 · cashback review 17 · print store 24 · stock and deals 21 · QA bug fixes 45 · refresh tokens 21 · doorstep UPI 15 · customer rewards 27 · order safety 34 · ETA sync · delivery assignment 20 · buy-more · customer requests and enquiries · delay and serviceability · demo OTP 60 · dynamic home sections 12 · four features 33 · photo orders 17 · post-delivery feedback and cashback · product requests and search · audit regressions 34 · rider sign-up 32. Suites without a number report pass/fail without a count; all exited successfully.</p>
+<p class="small">Method: AWS read with the developer login (read-only calls only; no changes made to AWS). Live site tested from the internet. Code and tests from the repository at <code>112b082</code>. Earlier reports: 19 (production readiness), 21 (what is in AWS), 22 (end-to-end test run).</p>
+
+</body>
+</html>
