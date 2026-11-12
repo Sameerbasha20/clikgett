@@ -86,7 +86,6 @@ class _CartState extends State<Cart> {
   // Long carts: the item list and the bill show the first few lines until "Show more".
   static const int _collapsedLines = 4;
   bool _showAllItems = false;
-  bool _showAllBill = false;
   String _receiverName = '';
   String _receiverMobile = '';
   bool get _receiverReady =>
@@ -1110,15 +1109,7 @@ class _CartState extends State<Cart> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _title('Bill details · ${bill.items.length + bill.printItems.length} ${bill.items.length + bill.printItems.length == 1 ? 'item' : 'items'}',
               icon: Icons.receipt_long_outlined),
-          for (final item in _visibleLines(bill.items, _showAllBill)) _billItemRow(item),
-          if (bill.items.length > _collapsedLines)
-            _moreToggle(
-              hidden: bill.items.length - _visibleLines(bill.items, false).length,
-              expanded: _showAllBill,
-              onTap: () => setState(() => _showAllBill = !_showAllBill),
-            ),
           if (bill.items.isNotEmpty) ...[
-            const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Divider(height: 1, color: cardBorder)),
             _billRow('Items total', _rs(bill.itemsTotal), strike: bill.mrpTotal > bill.itemsTotal ? _rs(bill.mrpTotal) : null),
           ],
           if (bill.printItems.isNotEmpty) _billRow('Prints', _rs(bill.printTotal)),
@@ -1155,31 +1146,6 @@ class _CartState extends State<Cart> {
               child: Text('You will get ${_rs(bill.cashbackEarned)} cashback in your ClikGett Cash after delivery.',
                   style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
             ),
-        ]),
-      );
-
-  /// One product line in the bill: name, quantity x unit price, line total (and MRP struck through).
-  Widget _billItemRow(BillItem item) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.poppins(fontSize: 12.5, color: tColor4)),
-              Text(
-                [if (item.unit.isNotEmpty) item.unit, '${item.quantity} x ${_rs(item.quantity > 0 ? item.lineTotal / item.quantity : 0)}']
-                    .join(' · '),
-                style: GoogleFonts.poppins(fontSize: 11, color: tColor3),
-              ),
-            ]),
-          ),
-          const SizedBox(width: 8),
-          if (item.originalTotal > item.lineTotal)
-            Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: Text(_rs(item.originalTotal),
-                  style: GoogleFonts.poppins(fontSize: 11.5, color: grey70, decoration: TextDecoration.lineThrough)),
-            ),
-          Text(_rs(item.lineTotal), style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: tColor)),
         ]),
       );
 

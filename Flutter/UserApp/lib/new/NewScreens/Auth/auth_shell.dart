@@ -14,8 +14,10 @@ class AuthShell extends StatelessWidget {
   final String title;
   final String subtitle;
   final List<Widget> children;
+  /// Shows a back arrow on the green header (e.g. the code screen, opened from login).
+  final bool showBack;
 
-  const AuthShell({super.key, required this.title, required this.subtitle, required this.children});
+  const AuthShell({super.key, required this.title, required this.subtitle, required this.children, this.showBack = false});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class AuthShell extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height),
           child: Column(children: [
-            _hero(top),
+            _hero(context, top),
             Container(
               width: double.infinity,
               constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height - top - 260),
@@ -52,7 +54,7 @@ class AuthShell extends StatelessWidget {
     );
   }
 
-  Widget _hero(double top) => Container(
+  Widget _hero(BuildContext context, double top) => Container(
         height: 260 + top,
         width: double.infinity,
         decoration: const BoxDecoration(
@@ -83,6 +85,15 @@ class AuthShell extends StatelessWidget {
                   style: GoogleFonts.poppins(fontSize: 13, color: white.withOpacity(0.88))),
             ]),
           ),
+          if (showBack)
+            Positioned(
+              left: 6,
+              top: top + 4,
+              child: IconButton(
+                onPressed: () => Navigator.maybePop(context),
+                icon: const Icon(Icons.arrow_back_rounded, color: white),
+              ),
+            ),
         ]),
       );
 }

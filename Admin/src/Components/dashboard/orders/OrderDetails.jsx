@@ -152,11 +152,11 @@ function Products() {
         if (!id) return;
         Services.editDeliveryTime("PUT", JSON.stringify({
             adjustmentMinutes: mins,
-            reason: `Admin increased delivery time by ${mins} mins`
+            reason: `Admin ${mins > 0 ? "increased" : "reduced"} delivery time by ${Math.abs(mins)} mins`
         }), token, id)
         .then((res) => {
             if (res.Status === 1) {
-                toast.success(`Delivery time increased by ${mins} minutes`);
+                toast.success(`Delivery time ${mins > 0 ? "increased" : "reduced"} by ${Math.abs(mins)} minutes`);
                 getorders();
             } else {
                 toast.error(res.Message || "Failed to update delivery time");
@@ -1423,14 +1423,18 @@ function Products() {
                                                         </div>
                                                     </div>
                                                     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
-                                                        <span style={{ fontSize: "0.85rem", color: "#166534", fontWeight: "600" }}>Quick Add:</span>
+                                                        <span style={{ fontSize: "0.85rem", color: "#166534", fontWeight: "600" }}>Later:</span>
                                                         <button type="button" onClick={() => handleQuickEtaAdjust(5)} className="btn btn-sm btn-outline-success font-weight-bold">+5 Mins</button>
                                                         <button type="button" onClick={() => handleQuickEtaAdjust(10)} className="btn btn-sm btn-outline-success font-weight-bold">+10 Mins</button>
                                                         <button type="button" onClick={() => handleQuickEtaAdjust(15)} className="btn btn-sm btn-outline-success font-weight-bold">+15 Mins</button>
+                                                        <span style={{ fontSize: "0.85rem", color: "#b91c1c", fontWeight: "600", marginLeft: "8px" }}>Sooner:</span>
+                                                        <button type="button" onClick={() => handleQuickEtaAdjust(-5)} className="btn btn-sm btn-outline-danger font-weight-bold">-5 Mins</button>
+                                                        <button type="button" onClick={() => handleQuickEtaAdjust(-10)} className="btn btn-sm btn-outline-danger font-weight-bold">-10 Mins</button>
+                                                        <button type="button" onClick={() => handleQuickEtaAdjust(-15)} className="btn btn-sm btn-outline-danger font-weight-bold">-15 Mins</button>
                                                         <form onSubmit={handleCustomEtaAdjust} style={{ display: "inline-flex", gap: "6px", marginLeft: "8px" }}>
                                                             <input
                                                                 type="number"
-                                                                placeholder="Mins"
+                                                                placeholder="± Mins"
                                                                 value={etaMinutes}
                                                                 onChange={(e) => setEtaMinutes(e.target.value)}
                                                                 style={{ width: "70px", padding: "4px 8px", borderRadius: "4px", border: "1px solid #86efac", fontSize: "0.85rem" }}

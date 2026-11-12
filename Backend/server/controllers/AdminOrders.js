@@ -692,6 +692,11 @@ editedeliverytime: async (req, resp, next) => {
                     formattedNewETA = moment(updatedDate).format('YYYY-MM-DD HH:mm:ss');
                 }
 
+                // Reducing the time can't move the delivery into the past.
+                if (calculatedMinutes < 0 && new Date(formattedNewETA).getTime() < Date.now() + 60000) {
+                    return resp.status(400).json({ Status: 0, Message: "Delivery time can't be earlier than now. Reduce by fewer minutes." });
+                }
+
                 const updateOrderSql = "UPDATE Orders SET EstimateDateTime = ?, TotalDelayMinutes = TotalDelayMinutes + ?, UpdatedAt = NOW() WHERE OrderID = ?";
                 pool.query(updateOrderSql, [formattedNewETA, calculatedMinutes, OrderID], (updateErr) => {
                     if (updateErr) {
