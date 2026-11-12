@@ -59,13 +59,14 @@ void main() {
 
   testWidgets('shows the bulk offer when there is no sale', (tester) async {
     await _pump(tester, _product(tiers: [BulkTier(minQuantity: 2, maxQuantity: 2, price: 356)]));
-    expect(find.text('MAX SAVER · 2 for ₹356'), findsOneWidget);
+    // Buy-more dropdown beside the pack size: 2 x ₹179 = ₹358, so 2 for ₹356 saves ₹2.
+    expect(find.text('Save ₹2'), findsOneWidget);
     expect(find.textContaining('₹179'), findsOneWidget);
   });
 
   testWidgets('ignores a bulk offer that is not cheaper', (tester) async {
     await _pump(tester, _product(tiers: [BulkTier(minQuantity: 2, maxQuantity: 2, price: 400)]));
     expect(find.textContaining('Buy 2'), findsNothing);
-    expect(find.textContaining('MAX SAVER'), findsNothing);
+    expect(find.textContaining('Save ₹'), findsNothing);
   });
 }
