@@ -26,11 +26,13 @@
 
             <ImageView
                 android:id="@+id/photo_preview"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
-                android:background="@drawable/bg_image_tile"
-                android:scaleType="centerCrop"
-                android:src="@drawable/ic_baseline_crop_original_24" />
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/bg_signup_photo_tile"
+                android:padding="18dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_baseline_crop_original_24"
+                app:tint="@color/clikgett_green_primary" />
 
             <LinearLayout
                 android:layout_width="0dp"

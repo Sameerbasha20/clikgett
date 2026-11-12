@@ -20,6 +20,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.exifinterface.media.ExifInterface;
@@ -112,7 +113,11 @@ public class RiderSignupActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
         super.onCreate(savedInstanceState);
+        // Some phones (Realme, OnePlus, Xiaomi "dark mode for all apps") repaint light apps;
+        // opt this window out as well as the theme.
+        if (android.os.Build.VERSION.SDK_INT >= 29) getWindow().getDecorView().setForceDarkAllowed(false);
         if (getSupportActionBar() != null) getSupportActionBar().hide();
         setContentView(R.layout.activity_rider_signup);
 
@@ -258,6 +263,9 @@ public class RiderSignupActivity extends AppCompatActivity {
                 String b64 = "data:image/jpeg;base64," + Base64.encodeToString(buf.toByteArray(), Base64.NO_WRAP);
                 main.post(() -> {
                     slot.base64 = b64;
+                    slot.preview.setImageTintList(null);
+                    slot.preview.setPadding(0, 0, 0, 0);
+                    slot.preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
                     slot.preview.setImageBitmap(out);
                     slot.action.setText("Change");
                     slot.setError(null);
