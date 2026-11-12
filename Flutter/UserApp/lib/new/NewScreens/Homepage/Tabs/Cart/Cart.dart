@@ -81,6 +81,10 @@ class _CartState extends State<Cart> {
 
   // Order for someone else: their name and phone; the address is chosen with the normal picker.
   bool _forOther = false;
+  // Long carts: the item list and the bill show the first few lines until "Show more".
+  static const int _collapsedLines = 4;
+  bool _showAllItems = false;
+  bool _showAllBill = false;
   String _receiverName = '';
   String _receiverMobile = '';
   bool get _receiverReady =>
@@ -416,18 +420,67 @@ class _CartState extends State<Cart> {
           ]),
         ),
       _card(
-        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-        child: Column(
-          children: [
-            for (var i = 0; i < bill.items.length; i++) ...[
-              if (i > 0) const Divider(height: 1, color: cardBorder),
-              _itemRow(bill.items[i]),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
+        child: Builder(builder: (context) {
+          final shown = _visibleLines(bill.items, _showAllItems);
+          final units = bill.items.fold<int>(0, (n, i) => n + i.quantity);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                const Icon(Icons.shopping_bag_outlined, size: 19, color: primaryDark),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${bill.items.length} ${bill.items.length == 1 ? 'item' : 'items'} in cart'
+                    '${units != bill.items.length ? ' · $units qty' : ''}',
+                    style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 4),
+              for (var i = 0; i < shown.length; i++) ...[
+                if (i > 0) const Divider(height: 1, color: cardBorder),
+                _itemRow(shown[i]),
+              ],
+              if (bill.items.length > _collapsedLines)
+                _moreToggle(
+                  hidden: bill.items.length - shown.length,
+                  expanded: _showAllItems,
+                  onTap: () => setState(() => _showAllItems = !_showAllItems),
+                ),
             ],
-          ],
-        ),
+          );
+        }),
       ),
     ]);
   }
+
+  /// The first [_collapsedLines] lines, plus any out-of-stock line (always shown so it can be
+  /// fixed), or every line when [all].
+  List<BillItem> _visibleLines(List<BillItem> items, bool all) {
+    if (all || items.length <= _collapsedLines) return items;
+    return [
+      for (var i = 0; i < items.length; i++)
+        if (i < _collapsedLines || items[i].stockProblem) items[i],
+    ];
+  }
+
+  Widget _moreToggle({required int hidden, required bool expanded, required VoidCallback onTap}) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          width: double.infinity,
+          margin: const EdgeInsets.symmetric(vertical: 6),
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(color: primaryGhost, borderRadius: BorderRadius.circular(10)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text(expanded ? 'Show less' : 'Show $hidden more ${hidden == 1 ? 'item' : 'items'}',
+                style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: primaryDark)),
+            Icon(expanded ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, size: 20, color: primaryDark),
+          ]),
+        ),
+      );
 
   static const Color _darkRed = Color(0xFFB91C1C);
 
@@ -1050,8 +1103,15 @@ class _CartState extends State<Cart> {
 
   Widget _billCard(CheckoutBill bill) => _card(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _title('Bill details', icon: Icons.receipt_long_outlined),
-          for (final item in bill.items) _billItemRow(item),
+          _title('Bill details · ${bill.items.length + bill.printItems.length} ${bill.items.length + bill.printItems.length == 1 ? 'item' : 'items'}',
+              icon: Icons.receipt_long_outlined),
+          for (final item in _visibleLines(bill.items, _showAllBill)) _billItemRow(item),
+          if (bill.items.length > _collapsedLines)
+            _moreToggle(
+              hidden: bill.items.length - _visibleLines(bill.items, false).length,
+              expanded: _showAllBill,
+              onTap: () => setState(() => _showAllBill = !_showAllBill),
+            ),
           if (bill.items.isNotEmpty) ...[
             const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: Divider(height: 1, color: cardBorder)),
             _billRow('Items total', _rs(bill.itemsTotal), strike: bill.mrpTotal > bill.itemsTotal ? _rs(bill.mrpTotal) : null),
