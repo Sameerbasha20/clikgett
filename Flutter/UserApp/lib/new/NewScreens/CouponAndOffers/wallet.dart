@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/razorpay_options.dart';
 import 'package:fav_app/new/Constants/validators.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/colors.dart';
@@ -90,6 +91,7 @@ class _WalletScreenState extends State<WalletScreen> {
         'name': 'ClikGett',
         'description': 'Add money to ClikGett Cash',
         'prefill': {'contact': profile?.mobileNumber, 'email': profile?.emailId},
+        'config': razorpayCheckoutConfig,
       });
     } catch (e) {
       setState(() => _busy = false);

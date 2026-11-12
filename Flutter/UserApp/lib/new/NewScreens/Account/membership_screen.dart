@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/razorpay_options.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Controllers/profile_controller.dart';
@@ -77,6 +78,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
         'name': 'ClikGett',
         'description': plan.name,
         'prefill': {'contact': profile?.mobileNumber, 'email': profile?.emailId},
+        'config': razorpayCheckoutConfig,
       });
     } catch (e) {
       setState(() => _buyingPlan = null);

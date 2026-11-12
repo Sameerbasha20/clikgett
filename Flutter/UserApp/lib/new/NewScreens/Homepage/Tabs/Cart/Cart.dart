@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/razorpay_options.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'dart:async';
 
@@ -1707,6 +1708,7 @@ class _CartState extends State<Cart> {
         'timeout': 300,
         'retry': {'enabled': true, 'max_count': 1},
         'prefill': {'contact': profile?.mobileNumber, 'email': profile?.emailId},
+        'config': razorpayCheckoutConfig,
       });
     } catch (e) {
       _pendingOrderBody = null;

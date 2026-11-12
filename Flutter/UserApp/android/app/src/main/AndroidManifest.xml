@@ -61,4 +61,13 @@
             android:name="flutterEmbedding"
             android:value="2" />
     </application>
+
+    <!-- Android 11+ hides other apps unless declared here. Razorpay needs to see the installed
+         UPI apps to list them (UPI Intent), so customers pick PhonePe, Google Pay, Paytm, CRED ... -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="upi" android:host="pay" />
+        </intent>
+    </queries>
 </manifest>
