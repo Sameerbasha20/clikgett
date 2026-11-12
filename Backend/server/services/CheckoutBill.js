@@ -159,7 +159,8 @@ async function computeBill(opts) {
         DeliveryFee: deliveryFee,
         FreeDeliveryApplied: !!calc.FreeDeliveryApplied,
         FreeDeliveryThreshold: cfg.freeDeliveryThreshold,
-        AmountForFreeDelivery: calc.FreeDeliveryApplied ? 0 : money(Math.max(0, cfg.freeDeliveryThreshold - itemsTotal)),
+        // Items marked "No Free Delivery" don't count towards the minimum.
+        AmountForFreeDelivery: calc.FreeDeliveryApplied ? 0 : money(Math.max(0, cfg.freeDeliveryThreshold - (calc.FreeDeliveryEligibleSubTotal ?? itemsTotal))),
         Tip: tip,
         TipPresets: cfg.tipPresets,
         WalletBalance: walletBalance,

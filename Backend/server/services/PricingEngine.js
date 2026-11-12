@@ -196,6 +196,8 @@ const PricingEngine = {
         const isMembershipExcluded = itemRestrictions.some(r => 
             r.RestrictionType === 'no_membership' || r.RestrictionType === 'membership_excluded'
         );
+        // "No Free Delivery": the item's value does not count towards the free-delivery minimum.
+        const isFreeDeliveryExcluded = itemRestrictions.some(r => r.RestrictionType === 'no_free_delivery');
 
         // Check active Membership Pricing for this item
         let memberUnitPrice = offerPrice;
@@ -374,7 +376,8 @@ const PricingEngine = {
             } : null,
             IsCashbackExcluded: isCashbackExcluded,
             IsCouponExcluded: isCouponExcluded,
-            IsMembershipExcluded: isMembershipExcluded
+            IsMembershipExcluded: isMembershipExcluded,
+            IsFreeDeliveryExcluded: isFreeDeliveryExcluded
         };
     },
 
@@ -602,7 +605,13 @@ const PricingEngine = {
         deliveryCharges = Math.ceil(baseDelivery + (distanceKm * pricePerKm)) + longDistanceFee;
         const deliveryBeforeWaiver = deliveryCharges;
 
-        if (subTotal >= freeDeliveryThreshold || offerFreeShipping || (userMembership && userMembership.FreeDelivery == 1)) {
+        // Items with a "No Free Delivery" restriction don't count towards the minimum, and a cart
+        // made only of them pays delivery even with a free-shipping offer or membership.
+        const freeDeliveryEligibleSubTotal = processedItems
+            .filter(i => !i.IsFreeDeliveryExcluded)
+            .reduce((sum, item) => sum + item.LineTotal, 0);
+        const anyFreeDeliveryEligible = processedItems.some(i => !i.IsFreeDeliveryExcluded);
+        if (anyFreeDeliveryEligible && (freeDeliveryEligibleSubTotal >= freeDeliveryThreshold || offerFreeShipping || (userMembership && userMembership.FreeDelivery == 1))) {
             deliveryCharges = longDistanceFee; // Long distance fee remains even if base delivery is free
             freeDeliveryApplied = true;
         }
@@ -790,6 +799,7 @@ const PricingEngine = {
             TotalItemQuantity: totalItemQty,
             LargeCartNotice: largeCartNotice,
             FreeDeliveryApplied: freeDeliveryApplied,
+            FreeDeliveryEligibleSubTotal: parseFloat(freeDeliveryEligibleSubTotal.toFixed(2)),
             CashbackEarned: parseFloat(cashbackEarned.toFixed(2)),
             CashbackExpiryDays: cashbackExpiryDays,
             GrandTotal: grandTotal,

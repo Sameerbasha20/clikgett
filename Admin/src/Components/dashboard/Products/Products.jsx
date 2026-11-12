@@ -55,7 +55,8 @@ function Warehouse() {
     const [restrictionsState, setRestrictionsState] = useState({
         no_cashback: false,
         no_coupon: false,
-        no_membership: false
+        no_membership: false,
+        no_free_delivery: false
     });
 
     // Flash Sale Modal State
@@ -389,7 +390,8 @@ function Warehouse() {
         setRestrictionsState({
             no_cashback: false,
             no_coupon: false,
-            no_membership: false
+            no_membership: false,
+            no_free_delivery: false
         });
 
         Services.getProductRestrictions("GET", null, token, `?ProductID=${product.ProductID}`)
@@ -405,7 +407,8 @@ function Warehouse() {
                     setRestrictionsState({
                         no_cashback: !!activeTypes.no_cashback,
                         no_coupon: !!activeTypes.no_coupon,
-                        no_membership: !!activeTypes.no_membership
+                        no_membership: !!activeTypes.no_membership,
+                        no_free_delivery: !!activeTypes.no_free_delivery
                     });
                 }
             })
@@ -1329,6 +1332,43 @@ function Warehouse() {
                                             </div>
                                             <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "#64748b", lineHeight: 1.4 }}>
                                                 Exclude this product from prime membership benefits. Active members will not receive extra member cashback or exclusive pricing on this item.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    {/* 4. No Free Delivery */}
+                                    <div
+                                        style={{
+                                            border: restrictionsState.no_free_delivery ? "1.5px solid #f59e0b" : "1px solid #e2e8f0",
+                                            background: restrictionsState.no_free_delivery ? "#fffbeb" : "#fff",
+                                            borderRadius: "10px",
+                                            padding: "14px 16px",
+                                            display: "flex",
+                                            alignItems: "flex-start",
+                                            gap: "14px",
+                                            cursor: "pointer",
+                                            transition: "all 0.15s ease"
+                                        }}
+                                        onClick={() => setRestrictionsState(prev => ({ ...prev, no_free_delivery: !prev.no_free_delivery }))}>
+                                        <input
+                                            type="checkbox"
+                                            id="cb_no_free_delivery"
+                                            checked={restrictionsState.no_free_delivery}
+                                            onChange={() => {}}
+                                            style={{ marginTop: "3px", width: "18px", height: "18px", cursor: "pointer", accentColor: "#f59e0b" }}
+                                        />
+                                        <div style={{ flex: 1 }}>
+                                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                                <label htmlFor="cb_no_free_delivery" style={{ fontWeight: 700, fontSize: "0.95rem", color: "#1e293b", margin: 0, cursor: "pointer" }}>
+                                                    No Free Delivery
+                                                </label>
+                                                {restrictionsState.no_free_delivery && (
+                                                    <span style={{ fontSize: "0.7rem", padding: "2px 6px", background: "#fef3c7", color: "#b45309", borderRadius: "4px", fontWeight: 700 }}>
+                                                        ACTIVE EXCLUSION
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "#64748b", lineHeight: 1.4 }}>
+                                                This product's value does not count towards the free-delivery minimum. A cart with only such products always pays the delivery fee.
                                             </p>
                                         </div>
                                     </div>

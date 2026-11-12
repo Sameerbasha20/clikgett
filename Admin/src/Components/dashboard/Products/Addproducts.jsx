@@ -80,7 +80,8 @@ function AddCategory(props) {
     const [restrictionsState, setRestrictionsState] = useState({
         no_cashback: false,
         no_coupon: false,
-        no_membership: false
+        no_membership: false,
+        no_free_delivery: false
     });
 
     // Flash Sale Tab State
@@ -282,18 +283,21 @@ function AddCategory(props) {
         Services.getProductRestrictions("GET", null, token, `?ProductID=${pId}`)
             .then((res) => {
                 setRestrictionsLoading(false);
-                if (res && res.Status === 1 && res.Restrictions) {
-                    const r = res.Restrictions;
+                if (res && res.Status === 1 && Array.isArray(res.Restrictions)) {
+                    // The API returns a list of rows; a type is on when its product row is active.
+                    const on = (t) => res.Restrictions.some((r) => r.RestrictionType === t && Number(r.Status) === 1 && !r.CategoryID);
                     setRestrictionsState({
-                        no_cashback: Boolean(r.no_cashback),
-                        no_coupon: Boolean(r.no_coupon),
-                        no_membership: Boolean(r.no_membership)
+                        no_cashback: on("no_cashback"),
+                        no_coupon: on("no_coupon"),
+                        no_membership: on("no_membership"),
+                        no_free_delivery: on("no_free_delivery")
                     });
                 } else {
                     setRestrictionsState({
                         no_cashback: false,
                         no_coupon: false,
-                        no_membership: false
+                        no_membership: false,
+                        no_free_delivery: false
                     });
                 }
             })
@@ -754,11 +758,13 @@ function AddCategory(props) {
             restrictions: {
                 no_cashback: restrictionsState.no_cashback ? 1 : 0,
                 no_coupon: restrictionsState.no_coupon ? 1 : 0,
-                no_membership: restrictionsState.no_membership ? 1 : 0
+                no_membership: restrictionsState.no_membership ? 1 : 0,
+                no_free_delivery: restrictionsState.no_free_delivery ? 1 : 0
             },
             no_cashback: restrictionsState.no_cashback ? 1 : 0,
             no_coupon: restrictionsState.no_coupon ? 1 : 0,
-            no_membership: restrictionsState.no_membership ? 1 : 0
+            no_membership: restrictionsState.no_membership ? 1 : 0,
+            no_free_delivery: restrictionsState.no_free_delivery ? 1 : 0
         });
 
         Services.saveProductRestrictions("POST", payload, token)
@@ -1922,6 +1928,7 @@ function AddCategory(props) {
                                             { key: "no_cashback", title: "No Cashback", desc: "Exclude this product from earning wallet cashback during checkout." },
                                             { key: "no_coupon", title: "No Coupon", desc: "Exclude this product value from coupon promo code discounts." },
                                             { key: "no_membership", title: "No Membership", desc: "Exclude this product from membership pricing, discounts, and delivery benefits." },
+                                            { key: "no_free_delivery", title: "No Free Delivery", desc: "This product's value does not count towards the free-delivery minimum. A cart with only such products always pays the delivery fee." },
                                         ].map((r) => (
                                             <label
                                                 key={r.key}
