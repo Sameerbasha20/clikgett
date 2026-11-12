@@ -128,7 +128,7 @@ class Orders {
         createdAt: serverDate(json["CreatedAt"])!,
         updatedAt: serverDate(json["UpdatedAt"])!,
         orderitems: List<Orderitem>.from(
-            json["orderitems"].map((x) => Orderitem.fromJson(x))),
+            ((json["orderitems"] as List?) ?? const []).map((x) => Orderitem.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {

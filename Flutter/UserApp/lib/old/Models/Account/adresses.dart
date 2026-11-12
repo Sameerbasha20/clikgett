@@ -25,7 +25,7 @@ class AdressesModel {
   factory AdressesModel.fromJson(Map<String, dynamic> json) => AdressesModel(
         status: json["Status"],
         address:
-            List<Address>.from(json["Address"].map((x) => Address.fromJson(x))),
+            List<Address>.from(((json["Address"] as List?) ?? const []).map((x) => Address.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {

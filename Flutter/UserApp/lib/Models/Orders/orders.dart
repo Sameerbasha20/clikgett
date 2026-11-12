@@ -26,7 +26,7 @@ class CurrentOrderModel {
   factory CurrentOrderModel.fromJson(Map<String, dynamic> json) =>
       CurrentOrderModel(
         status: json["Status"],
-        orders: List<Order>.from(json["Orders"].map((x) => Order.fromJson(x))),
+        orders: List<Order>.from(((json["Orders"] as List?) ?? const []).map((x) => Order.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {

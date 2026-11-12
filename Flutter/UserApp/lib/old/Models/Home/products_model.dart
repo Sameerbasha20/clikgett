@@ -24,10 +24,10 @@ class ProductsModel {
   List<Products> products;
 
   factory ProductsModel.fromJson(Map<String, dynamic> json) => ProductsModel(
-        status: json["Status"],
+        status: json["Status"] is int ? json["Status"] : 0,
         offset: json["offset"],
         products: List<Products>.from(
-            json["Products"].map((x) => Products.fromJson(x))),
+            ((json["Products"] as List?) ?? const []).map((x) => Products.fromJson(x))),
       );
 
   Map<String, dynamic> toJson() => {
