@@ -167,36 +167,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
   Future<void> _cancel(TrackedOrder order) async {
     final reason = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (ctx) {
-        const reasons = ['Ordered by mistake', 'Want to change items', 'Delivery is taking too long', 'Found a better price', 'Other'];
-        return SafeArea(
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Text('Why are you cancelling?', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700, color: tColor)),
-            ),
-            for (final r in reasons)
-              ListTile(
-                title: Text(r, style: GoogleFonts.poppins(fontSize: 14, color: tColor4)),
-                trailing: const Icon(Icons.chevron_right_rounded, color: grey70),
-                onTap: () => Navigator.pop(ctx, r),
-              ),
-          ]),
-        );
-      },
+      builder: (ctx) => const _CancelReasonSheet(),
     );
     if (reason == null || !mounted) return;
-    var finalReason = reason;
-    if (reason == 'Other') {
-      // "Other" needs the customer's own words.
-      final typed = await _askOtherReason();
-      if (typed == null || !mounted) return;
-      finalReason = typed;
-    }
     setState(() => _busy = true);
-    final result = await OrderTrackingServices.cancel(order.orderId, finalReason);
+    final result = await OrderTrackingServices.cancel(order.orderId, reason);
     if (!mounted) return;
     setState(() => _busy = false);
     customToast(message: result.ok ? 'Order cancelled' : result.message);
@@ -205,40 +183,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
       Get.find<OrdersController>().getcurrentorder(context: context);
       Get.find<WalletController>().getWallet(context: context);
     }
-  }
-
-  Future<String?> _askOtherReason() {
-    final controller = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    return showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text('Tell us why', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
-        content: Form(
-          key: formKey,
-          child: TextFormField(
-            controller: controller,
-            autofocus: true,
-            maxLines: 3,
-            maxLength: 200,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Your reason for cancelling', border: OutlineInputBorder()),
-            validator: (v) => V.text(v, 'the reason', min: 5, max: 200),
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Back')),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: red),
-            onPressed: () {
-              if (formKey.currentState!.validate()) Navigator.pop(ctx, controller.text.trim());
-            },
-            child: const Text('Cancel order'),
-          ),
-        ],
-      ),
-    );
   }
 
   Future<void> _reorder(TrackedOrder order) async {
@@ -943,5 +887,89 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
         ),
       ]),
     ]);
+  }
+}
+
+/// "Why are you cancelling?": pick a reason; "Other" opens a description box in the same sheet.
+class _CancelReasonSheet extends StatefulWidget {
+  const _CancelReasonSheet();
+
+  @override
+  State<_CancelReasonSheet> createState() => _CancelReasonSheetState();
+}
+
+class _CancelReasonSheetState extends State<_CancelReasonSheet> {
+  static const _reasons = ['Ordered by mistake', 'Want to change items', 'Delivery is taking too long', 'Found a better price'];
+  bool _other = false;
+  final _text = TextEditingController();
+  final _form = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      child: SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text('Why are you cancelling?', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700, color: tColor)),
+          ),
+          for (final r in _reasons)
+            ListTile(
+              title: Text(r, style: GoogleFonts.poppins(fontSize: 14, color: tColor4)),
+              trailing: const Icon(Icons.chevron_right_rounded, color: grey70),
+              onTap: () => Navigator.pop(context, r),
+            ),
+          ListTile(
+            title: Text('Other', style: GoogleFonts.poppins(fontSize: 14, color: tColor4, fontWeight: _other ? FontWeight.w600 : FontWeight.w400)),
+            trailing: Icon(_other ? Icons.keyboard_arrow_down_rounded : Icons.chevron_right_rounded, color: grey70),
+            onTap: () => setState(() => _other = true),
+          ),
+          if (_other)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Form(
+                key: _form,
+                child: Column(children: [
+                  TextFormField(
+                    controller: _text,
+                    autofocus: true,
+                    maxLines: 3,
+                    minLines: 2,
+                    maxLength: 200,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: GoogleFonts.poppins(fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: 'Tell us why you are cancelling',
+                      hintStyle: GoogleFonts.poppins(fontSize: 13, color: grey70),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: primary, width: 1.5)),
+                    ),
+                    validator: (v) => V.text(v, 'the reason', min: 5, max: 200),
+                  ),
+                  const SizedBox(height: 4),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(backgroundColor: red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                      onPressed: () {
+                        if (_form.currentState!.validate()) Navigator.pop(context, 'Other: ${_text.text.trim()}');
+                      },
+                      child: Text('Cancel order', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+        ]),
+      ),
+    );
   }
 }
