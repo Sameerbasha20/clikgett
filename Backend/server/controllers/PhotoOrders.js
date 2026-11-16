@@ -486,7 +486,7 @@ const PhotoOrdersController = {
             `, [createdOrderId, pricingResult.GrandTotal, requestId]);
 
             await OrderLifecycle.addTimeline(createdOrderId, ORDER_STATUS.RECEIVED, `Order received from photo order request #${requestId} (COD).`);
-            CommonController.sendSmsForNewOrder(createdOrderId).catch((e) => console.log('new order sms failed', e.message));
+            CommonController.sendSmsForNewOrder(createdOrderId).catch((e) => console.warn(`[order-sms] order ${createdOrderId}: request failed: ${e.message}`));
 
             // Audit timeline
             await queryAsync(`

@@ -1151,7 +1151,10 @@ CommonController.sendSms = async (number, otp) => {
 CommonController.sendSmsForNewOrder = async (orderId) => {
     // Store owner's number for new-order alerts. Local development sends none unless configured.
     const alertNumber = process.env.ADMIN_ALERT_MOBILE || (process.env.NODE_ENV === 'production' ? '9133446636' : '');
-    if (!/^[6-9][0-9]{9}$/.test(alertNumber)) return;
+    if (!/^[6-9][0-9]{9}$/.test(alertNumber)) {
+        if (process.env.NODE_ENV === 'production') console.warn(`[order-sms] order ${orderId}: skipped, ADMIN_ALERT_MOBILE is not a mobile number`);
+        return;
+    }
     const message = encodeURIComponent(
         `Hi Srikar, you've received a new order ${orderId} on your store. Please check your dashboard for details. from mTouch Labs`
     );
@@ -1159,7 +1162,8 @@ CommonController.sendSmsForNewOrder = async (orderId) => {
     const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=CLKGET&templateid=1777179228622362064&number=${alertNumber}&message=${message}`
 
     const response = await axios.post(url1, null, { timeout: 10000 });
-    console.log("balance", response.data?.description, "status", response.data?.status);
+    // console.warn stays on in production (console.log is muted there), so the provider's answer is always in the log.
+    console.warn(`[order-sms] order ${orderId}: status=${response.data?.status} reply=${JSON.stringify(response.data).slice(0, 300)}`);
     if(response.data?.status=="Success")
        await updateOTPs_sent()
 
