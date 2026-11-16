@@ -1154,6 +1154,7 @@ CommonController.sendSms = async (number, otp) => {
 // DLT template "Your order means a lot to us" in TextSpeed, used for the store owner's new-order alert.
 // Fixed text, no variables: it must be sent exactly as registered.
 const ORDER_ALERT_TEMPLATE_ID = '1777178711494080521';
+const ORDER_ALERT_SENDER = 'BSNKRM'; // this template is registered under sender BSNKRM, not CLKGET
 const ORDER_ALERT_TEXT = 'BSN KIRANAM: Your order means a lot to us. Thanks for shopping with us, and we look forward to serving you again.';
 
 CommonController.sendSmsForNewOrder = async (orderId) => {
@@ -1172,9 +1173,11 @@ CommonController.sendSmsForNewOrder = async (orderId) => {
     const customText = (process.env.ORDER_SMS_TEXT || '').trim();
     const useCustom = /^[0-9]{19}$/.test(customId) && customText.length > 0;
     const templateId = useCustom ? customId : ORDER_ALERT_TEMPLATE_ID;
+    const customSender = (process.env.ORDER_SMS_SENDER || '').trim();
+    const sender = useCustom ? (/^[A-Z]{6}$/.test(customSender) ? customSender : 'CLKGET') : ORDER_ALERT_SENDER;
     const message = encodeURIComponent(useCustom ? customText.split('{order}').join(String(orderId)) : ORDER_ALERT_TEXT);
 
-    const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=CLKGET&templateid=${templateId}&number=${alertNumber}&message=${message}`
+    const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=${sender}&templateid=${templateId}&number=${alertNumber}&message=${message}`
 
     const response = await axios.post(url1, null, { timeout: 10000 });
     // console.warn stays on in production (console.log is muted there), so the provider's answer is always in the log.
