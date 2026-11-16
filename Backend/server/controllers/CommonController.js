@@ -1151,6 +1151,11 @@ CommonController.sendSms = async (number, otp) => {
     return sent;
 };
 
+// DLT template "Your order means a lot to us" in TextSpeed, used for the store owner's new-order alert.
+// Fixed text, no variables: it must be sent exactly as registered.
+const ORDER_ALERT_TEMPLATE_ID = '1777178711494080521';
+const ORDER_ALERT_TEXT = 'BSN KIRANAM: Your order means a lot to us. Thanks for shopping with us, and we look forward to serving you again.';
+
 CommonController.sendSmsForNewOrder = async (orderId) => {
     // Store owner's number for new-order alerts. Local development sends none unless configured.
     const alertNumber = process.env.ADMIN_ALERT_MOBILE || (process.env.NODE_ENV === 'production' ? '9133446636' : '');
@@ -1160,13 +1165,14 @@ CommonController.sendSmsForNewOrder = async (orderId) => {
     }
     // The old "new order … from mTouch Labs" template (1777179228622362064) is not registered in this
     // TextSpeed account, so those messages were accepted but never delivered. At the client's request the
-    // alert uses the OTP template with the order number in the OTP slot. Once a dedicated DLT template is
-    // approved, set ORDER_SMS_TEMPLATE_ID and ORDER_SMS_TEXT (use {order} for the number) in .env; no code change.
+    // alert uses the unused "BSN KIRANAM" DLT template; its fixed text has no order number, so the SMS only
+    // signals "a new order came in". Once a dedicated DLT template is approved, set ORDER_SMS_TEMPLATE_ID and
+    // ORDER_SMS_TEXT in .env ({order} in the text becomes the order number); no code change.
     const customId = (process.env.ORDER_SMS_TEMPLATE_ID || '').trim();
     const customText = (process.env.ORDER_SMS_TEXT || '').trim();
-    const useCustom = /^[0-9]{19}$/.test(customId) && customText.includes('{order}');
-    const templateId = useCustom ? customId : OTP_TEMPLATE_ID;
-    const message = encodeURIComponent(useCustom ? customText.split('{order}').join(String(orderId)) : otpTemplateText(orderId));
+    const useCustom = /^[0-9]{19}$/.test(customId) && customText.length > 0;
+    const templateId = useCustom ? customId : ORDER_ALERT_TEMPLATE_ID;
+    const message = encodeURIComponent(useCustom ? customText.split('{order}').join(String(orderId)) : ORDER_ALERT_TEXT);
 
     const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=CLKGET&templateid=${templateId}&number=${alertNumber}&message=${message}`
 
