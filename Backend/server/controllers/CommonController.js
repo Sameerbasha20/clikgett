@@ -1133,12 +1133,15 @@ CommonController.updateWalletAmount = (query) => {
     }
 }
 
-CommonController.sendSms = async (number, otp) => {
-    const message = encodeURIComponent(
-        `welcome to Clikgett .Your Clikgett OTP to create your account is ${otp}. It is valid for 10 minutes. Never share this OTP with anyone.https://apps.apple.com/in/app/clikgett/id6746932740`
-    );
+// DLT template "Otp msg" in TextSpeed. The text must match the registered template exactly.
+const OTP_TEMPLATE_ID = '1777178973707336049';
+const otpTemplateText = (num) =>
+    `welcome to Clikgett .Your Clikgett OTP to create your account is ${num}. It is valid for 10 minutes. Never share this OTP with anyone.https://apps.apple.com/in/app/clikgett/id6746932740`;
 
-    const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=CLKGET&templateid=1777178973707336049&number=${number}&message=${message}`
+CommonController.sendSms = async (number, otp) => {
+    const message = encodeURIComponent(otpTemplateText(otp));
+
+    const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=CLKGET&templateid=${OTP_TEMPLATE_ID}&number=${number}&message=${message}`
 
     const response = await axios.post(url1, null, { timeout: 10000 });
     console.log("balance", response.data?.description, "status", response.data?.status);
@@ -1155,11 +1158,17 @@ CommonController.sendSmsForNewOrder = async (orderId) => {
         if (process.env.NODE_ENV === 'production') console.warn(`[order-sms] order ${orderId}: skipped, ADMIN_ALERT_MOBILE is not a mobile number`);
         return;
     }
-    const message = encodeURIComponent(
-        `Hi Srikar, you've received a new order ${orderId} on your store. Please check your dashboard for details. from mTouch Labs`
-    );
+    // The old "new order … from mTouch Labs" template (1777179228622362064) is not registered in this
+    // TextSpeed account, so those messages were accepted but never delivered. At the client's request the
+    // alert uses the OTP template with the order number in the OTP slot. Once a dedicated DLT template is
+    // approved, set ORDER_SMS_TEMPLATE_ID and ORDER_SMS_TEXT (use {order} for the number) in .env; no code change.
+    const customId = (process.env.ORDER_SMS_TEMPLATE_ID || '').trim();
+    const customText = (process.env.ORDER_SMS_TEXT || '').trim();
+    const useCustom = /^[0-9]{19}$/.test(customId) && customText.includes('{order}');
+    const templateId = useCustom ? customId : OTP_TEMPLATE_ID;
+    const message = encodeURIComponent(useCustom ? customText.split('{order}').join(String(orderId)) : otpTemplateText(orderId));
 
-    const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=CLKGET&templateid=1777179228622362064&number=${alertNumber}&message=${message}`
+    const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=CLKGET&templateid=${templateId}&number=${alertNumber}&message=${message}`
 
     const response = await axios.post(url1, null, { timeout: 10000 });
     // console.warn stays on in production (console.log is muted there), so the provider's answer is always in the log.
