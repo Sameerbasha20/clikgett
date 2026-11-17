@@ -65,6 +65,10 @@ async function attachDeals(products) {
         p.BulkTiers = tiers
             .filter((t) => t.ProductID == p.ProductID)
             .map((t) => ({ VariantID: t.VariantID || null, MinQuantity: t.MinQuantity, MaxQuantity: t.MaxQuantity, Price: parseFloat(t.Price) }));
+        // Max Saver packs (buy-more tiers or a "buy 2" price) are limited only by stock, not by maxQty.
+        (p.ProductVariants || []).forEach((v) => {
+            v.IsMaxSaver = isMaxSaver(v, p.BulkTiers) ? 1 : 0;
+        });
     }
     await attachMemberPrices(list, ids);
     return list;
@@ -76,7 +80,8 @@ async function attachDeals(products) {
 // Products with a no_membership restriction (product or category) get neither.
 async function attachMemberPrices(list, ids) {
     const userId = requestContext.userId();
-    const [offers, restricted, membership] = await Promise.all([
+    const catIds = [...new Set(list.map((p) => parseInt(p.CategoryID, 10)).filter((n) => n > 0))];
+    const [offers, restricted, membership, catDiscounts] = await Promise.all([
         queryAsync(
             `SELECT mpp.ProductID, mpp.PlanID, mpp.MembershipPrice, mp.PlanName
                FROM membership_product_prices mpp JOIN MembershipPlans mp ON mp.PlanID = mpp.PlanID AND mp.Status = 1
@@ -90,18 +95,65 @@ async function attachMemberPrices(list, ids) {
             [ids]
         ).catch(() => []),
         userId ? require('./PricingEngine').getUserActiveMembership(userId).catch(() => null) : null,
+        catIds.length ? queryAsync(
+            `SELECT d.PlanID, d.CategoryID, d.DiscountPercent, mp.PlanName
+               FROM membership_category_discounts d JOIN MembershipPlans mp ON mp.PlanID = d.PlanID AND mp.Status = 1
+              WHERE d.Status = 1 AND d.CategoryID IN (?)`, [catIds]).catch(() => []) : [],
     ]);
+    const pctOff = (price, pct) => Math.round((parseFloat(price) || 0) * (1 - (parseFloat(pct) || 0) / 100) * 100) / 100;
     for (const p of list) {
         const excluded = restricted.some((r) => (r.ProductID && r.ProductID == p.ProductID) || (r.CategoryID && r.CategoryID == p.CategoryID));
         const rows = excluded ? [] : offers.filter((o) => o.ProductID == p.ProductID);
-        const cheapest = rows.reduce((best, o) => (!best || parseFloat(o.MembershipPrice) < parseFloat(best.MembershipPrice) ? o : best), null);
-        p.MemberOffer = cheapest ? { PlanName: cheapest.PlanName, Price: parseFloat(cheapest.MembershipPrice) } : null;
+        const cats = excluded ? [] : catDiscounts.filter((d) => d.CategoryID == p.CategoryID);
+        // Teaser: cheapest plan price, from a product member price or a plan's category discount on the first pack.
+        const firstOffer = (p.ProductVariants && p.ProductVariants[0]) ? (p.ProductVariants[0].OfferPrice || p.ProductVariants[0].Price) : null;
+        const candidates = [
+            ...rows.map((o) => ({ PlanName: o.PlanName, Price: parseFloat(o.MembershipPrice) })),
+            ...(firstOffer ? cats.map((d) => ({ PlanName: d.PlanName, Price: pctOff(firstOffer, d.DiscountPercent) })) : []),
+        ].filter((c) => c.Price > 0);
+        const cheapest = candidates.reduce((best, c) => (!best || c.Price < best.Price ? c : best), null);
+        p.MemberOffer = cheapest || null;
         const mine = membership ? rows.find((o) => o.PlanID == membership.PlanID) : null;
+        const myCat = membership ? cats.find((d) => d.PlanID == membership.PlanID) : null;
         (p.ProductVariants || []).forEach((v) => {
-            const price = mine ? parseFloat(mine.MembershipPrice) : null;
-            v.MemberPrice = price != null && price < (parseFloat(v.OfferPrice || v.Price) || 0) ? price : null;
+            const offer = parseFloat(v.OfferPrice || v.Price) || 0;
+            // Same rule as the cart: the lower of the product member price and the plan's category discount.
+            const options = [mine ? parseFloat(mine.MembershipPrice) : null, myCat ? pctOff(offer, myCat.DiscountPercent) : null]
+                .filter((x) => x != null && x > 0);
+            const price = options.length ? Math.min(...options) : null;
+            v.MemberPrice = price != null && price < offer ? price : null;
         });
     }
+}
+
+// A pack is "Max Saver" when it has a "buy 2" price or an active buy-more tier for the pack
+// (or for the whole product). Same rule the app uses for its BUY MORE, SAVE MORE sheet.
+function isMaxSaver(variant, productTiers) {
+    if ((parseFloat(variant.Buy2Price) || 0) > 0) return true;
+    return (productTiers || []).some((t) => !t.VariantID || t.VariantID == variant.VariantID);
+}
+
+/**
+ * Per-order quantity limit for cart lines.
+ * Max Saver packs: stock only. Other packs: the admin's maxQty (when set above 0) and stock.
+ * @param {Array<{ProductID, VariantID, Buy2Price, maxQty, AvailableQty}>} items
+ * @returns {Promise<Map<string, {limit:number, isMaxSaver:boolean, maxQty:number|null}>>} keyed by VariantID
+ */
+async function quantityLimits(items) {
+    const list = (items || []).filter((i) => parseInt(i.ProductID, 10) > 0);
+    const ids = [...new Set(list.map((i) => parseInt(i.ProductID, 10)))];
+    const tiers = ids.length ? await queryAsync(
+        `SELECT ProductID, VariantID FROM buy_more_config
+          WHERE ProductID IN (?) AND Status = 1
+            AND (StartDate IS NULL OR StartDate <= NOW()) AND (EndDate IS NULL OR EndDate >= NOW())`, [ids]).catch(() => []) : [];
+    const out = new Map();
+    for (const i of list) {
+        const saver = isMaxSaver(i, tiers.filter((t) => t.ProductID == i.ProductID));
+        const stock = Math.max(0, parseInt(i.AvailableQty, 10) || 0);
+        const maxQty = parseInt(i.maxQty, 10) > 0 ? parseInt(i.maxQty, 10) : null;
+        out.set(String(i.VariantID), { isMaxSaver: saver, maxQty, limit: saver || !maxQty ? stock : Math.min(stock, maxQty) });
+    }
+    return out;
 }
 
 /** Product ids with bulk prices (buy-more slabs or a "buy 2" price). */
@@ -115,4 +167,4 @@ async function bulkDealProductIds() {
     return rows.map((r) => r.ProductID);
 }
 
-module.exports = { attachDeals, bulkDealProductIds, salePrice };
+module.exports = { attachDeals, bulkDealProductIds, salePrice, quantityLimits, isMaxSaver };

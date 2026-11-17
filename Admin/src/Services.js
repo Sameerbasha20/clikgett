@@ -727,7 +727,14 @@ export const Services = {
     getNewOrders: (after, token) => httpcall(after == null ? "adminorders/new-since" : `adminorders/new-since?after=${after}`, "GET", null, token),
     // Membership plans
     saveMembershipPlan: (body, token) => httpcall("membership/plans/save", "POST", body, token),
-    getMembers: (token) => httpcall("membership/members", "GET", null, token),
+    getMembers: (token, params = "") => httpcall(`membership/members${params ? `?${params}` : ""}`, "GET", null, token),
+    deleteMembershipPlan: (planId, token) => httpcall("membership/plans/delete", "POST", { PlanID: planId }, token),
+    grantMembership: (body, token) => httpcall("membership/members/grant", "POST", body, token),
+    extendMembership: (body, token) => httpcall("membership/members/extend", "POST", body, token),
+    cancelMembership: (body, token) => httpcall("membership/members/cancel", "POST", body, token),
+    getMembershipCategoryDiscounts: (planId, token) => httpcall(`membership/plans/${planId}/category-discounts`, "GET", null, token),
+    saveMembershipCategoryDiscount: (body, token) => httpcall("membership/category-discounts/save", "POST", body, token),
+    deleteMembershipCategoryDiscount: (id, token) => httpcall("membership/category-discounts/delete", "POST", { ID: id }, token),
     // Out of stock
     getOutOfStock: (token) => httpcall("adminproducts/out-of-stock", "GET", null, token),
     restockVariant: (id, qty, token) => httpcall(`adminproducts/restock/${id}`, "PUT", { AvailableQty: qty }, token),

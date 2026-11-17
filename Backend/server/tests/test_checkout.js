@@ -38,7 +38,7 @@ const FAR = { Latitude: 15.93, Longitude: 78.11 };
 (async () => {
     const [user] = await q("SELECT UserID, MobileNumber, WalletAmount FROM Users WHERE MobileNumber = '9999999999' LIMIT 1");
     const [variant] = await q(
-        `SELECT V.ProductID, V.VariantID, V.Price, V.OfferPrice, V.AvailableQty FROM ProductVariants V
+        `SELECT V.ProductID, V.VariantID, V.Price, V.OfferPrice, V.AvailableQty, V.maxQty FROM ProductVariants V
            JOIN Products P ON P.ProductID = V.ProductID
           WHERE V.Status = 1 AND P.Status = 1 AND V.AvailableQty >= 30 AND V.OfferPrice BETWEEN 40 AND 120
             AND V.ProductID NOT IN (SELECT ProductID FROM product_unlocks WHERE Status = 1)
@@ -50,6 +50,8 @@ const FAR = { Latitude: 15.93, Longitude: 78.11 };
         process.exit(1);
     }
     const CUSTOMER = `bearer ${sign({ UserID: user.UserID })}`;
+    // Large test carts: lift the pack's per-order maximum while the test runs (restored at the end).
+    await q('UPDATE ProductVariants SET maxQty = 0 WHERE VariantID = ?', [variant.VariantID]);
     const created = [];
     const parkedCarts = (await q('SELECT CartID FROM Carts WHERE UserID = ? AND isOrderLinked = 1', [user.UserID])).map((c) => c.CartID);
     if (parkedCarts.length) await q('UPDATE Carts SET isOrderLinked = 9 WHERE CartID IN (?)', [parkedCarts]);
@@ -257,7 +259,7 @@ const FAR = { Latitude: 15.93, Longitude: 78.11 };
         await q('DELETE FROM Carts WHERE CartID = ?', [cartId]);
         if (parkedCarts.length) await q('UPDATE Carts SET isOrderLinked = 1 WHERE CartID IN (?)', [parkedCarts]);
         await q('UPDATE Users SET WalletAmount = ? WHERE UserID = ?', [user.WalletAmount, user.UserID]);
-        await q('UPDATE ProductVariants SET AvailableQty = ? WHERE VariantID = ?', [variant.AvailableQty, variant.VariantID]);
+        await q('UPDATE ProductVariants SET AvailableQty = ?, maxQty = ? WHERE VariantID = ?', [variant.AvailableQty, variant.maxQty, variant.VariantID]);
         const passed = results.filter(Boolean).length;
         console.log(`\n${passed}/${results.length} passed against ${BASE}`);
         pool.end();

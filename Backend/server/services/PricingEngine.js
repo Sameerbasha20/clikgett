@@ -74,12 +74,14 @@ const PricingEngine = {
     getUserActiveMembership: async (userId) => {
         if (!userId) return null;
         const sql = `
-            SELECT um.*, mp.PlanName, mp.FreeDelivery, mp.ExtraCashbackPercentage, mp.ExclusiveCoupons
+            SELECT um.*, mp.PlanName, mp.FreeDelivery, mp.ExtraCashbackPercentage, mp.ExclusiveCoupons,
+                   mp.MemberFreeDeliveryMinOrder, mp.MaxCashbackPerOrder, mp.FreeDeliveriesPerCycle
             FROM UserMemberships um
             JOIN MembershipPlans mp ON um.PlanID = mp.PlanID
             WHERE um.UserID = ? 
               AND um.StartDate <= NOW() 
               AND um.EndDate >= NOW()
+              AND um.CancelledAt IS NULL
             ORDER BY um.EndDate DESC LIMIT 1
         `;
         const rows = await queryAsync(sql, [userId]);
@@ -462,6 +464,11 @@ const PricingEngine = {
         const memberPrices = (userMembership && userMembership.PlanID)
             ? await PricingEngine.getProductMembershipPrices(productIds, userMembership.PlanID)
             : [];
+        // Plan-wide % off whole categories (admin > Membership). The lower of this and a product's own
+        // member price applies; no_membership restrictions still win (checked in calculateLinePrice).
+        const categoryDiscounts = (userMembership && userMembership.PlanID)
+            ? await queryAsync('SELECT CategoryID, DiscountPercent FROM membership_category_discounts WHERE PlanID = ? AND Status = 1', [userMembership.PlanID]).catch(() => [])
+            : [];
 
         // Calculate each line item price
         const processedItems = [];
@@ -469,7 +476,16 @@ const PricingEngine = {
             const itemCatId = categoryMap[item.ProductID] || item.CategoryID;
             const tiers = await PricingEngine.getBuyMoreTiers(item.ProductID, item.VariantID);
             const itemSale = activeSales.find(s => s.ProductID == item.ProductID) || null;
-            const itemMemberPrice = memberPrices.find(m => m.ProductID == item.ProductID) || null;
+            let itemMemberPrice = memberPrices.find(m => m.ProductID == item.ProductID) || null;
+            const catDiscount = categoryDiscounts.find(c => c.CategoryID == itemCatId);
+            if (catDiscount) {
+                const offer = parseFloat(item.OfferPrice) > 0 ? parseFloat(item.OfferPrice) : parseFloat(item.Price) || 0;
+                const discounted = Math.round(offer * (1 - (parseFloat(catDiscount.DiscountPercent) || 0) / 100) * 100) / 100;
+                const own = itemMemberPrice && itemMemberPrice.Status == 1 ? parseFloat(itemMemberPrice.MembershipPrice) || 0 : 0;
+                if (discounted > 0 && (!(own > 0) || discounted < own)) {
+                    itemMemberPrice = { Status: 1, MembershipPrice: discounted, ProductID: item.ProductID, Source: 'category' };
+                }
+            }
             const line = PricingEngine.calculateLinePrice(item, tiers, userMembership, restrictions, itemSale, itemMemberPrice, itemCatId);
             processedItems.push({
                 ...item,
@@ -611,7 +627,29 @@ const PricingEngine = {
             .filter(i => !i.IsFreeDeliveryExcluded)
             .reduce((sum, item) => sum + item.LineTotal, 0);
         const freeDeliveryBlocked = processedItems.some(i => i.IsFreeDeliveryExcluded);
-        if (processedItems.length > 0 && !freeDeliveryBlocked && (freeDeliveryEligibleSubTotal >= freeDeliveryThreshold || offerFreeShipping || (userMembership && userMembership.FreeDelivery == 1))) {
+        // Membership free delivery can have a minimum order and a number of free deliveries per membership period.
+        let memberFreeDelivery = false;
+        let memberFreeDeliveriesLeft = null;
+        if (userMembership && userMembership.FreeDelivery == 1) {
+            const minOrder = parseFloat(userMembership.MemberFreeDeliveryMinOrder);
+            const perCycle = parseInt(userMembership.FreeDeliveriesPerCycle, 10);
+            let used = 0;
+            if (perCycle > 0) {
+                const [row] = await queryAsync(
+                    `SELECT COUNT(*) AS n FROM Orders WHERE UserID = ? AND MemberFreeDelivery = 1
+                        AND CreatedAt >= ? AND OrderStatus NOT IN (3, 4)`, [userId, userMembership.StartDate]).catch(() => [{ n: 0 }]);
+                used = Number(row && row.n) || 0;
+                memberFreeDeliveriesLeft = Math.max(0, perCycle - used);
+            }
+            memberFreeDelivery = (!(minOrder > 0) || freeDeliveryEligibleSubTotal >= minOrder) && (!(perCycle > 0) || used < perCycle);
+        }
+        let freeDeliveryReason = null;
+        if (processedItems.length > 0 && !freeDeliveryBlocked) {
+            if (freeDeliveryEligibleSubTotal >= freeDeliveryThreshold) freeDeliveryReason = 'threshold';
+            else if (offerFreeShipping) freeDeliveryReason = 'offer';
+            else if (memberFreeDelivery) freeDeliveryReason = 'membership';
+        }
+        if (freeDeliveryReason) {
             deliveryCharges = longDistanceFee; // Long distance fee remains even if base delivery is free
             freeDeliveryApplied = true;
         }
@@ -746,9 +784,11 @@ const PricingEngine = {
                 .filter(i => !i.IsCashbackExcluded && !i.IsMembershipExcluded)
                 .reduce((sum, item) => sum + item.LineTotal, 0);
 
-            const memberExtraEarned = (extraMemberPercent > 0 && memberEligibleSubTotal > 0)
+            let memberExtraEarned = (extraMemberPercent > 0 && memberEligibleSubTotal > 0)
                 ? (memberEligibleSubTotal * extraMemberPercent) / 100
                 : 0;
+            const memberCashbackCap = userMembership ? parseFloat(userMembership.MaxCashbackPerOrder) : NaN;
+            if (memberCashbackCap > 0 && memberExtraEarned > memberCashbackCap) memberExtraEarned = memberCashbackCap;
 
             cashbackEarned = baseEarned + memberExtraEarned;
             const maxCashback = parseFloat(shopSettings.CashbackMaxAmount || 0);
@@ -800,6 +840,8 @@ const PricingEngine = {
             LargeCartNotice: largeCartNotice,
             FreeDeliveryApplied: freeDeliveryApplied,
             FreeDeliveryBlocked: freeDeliveryBlocked,
+            FreeDeliveryReason: freeDeliveryReason,
+            MemberFreeDeliveriesLeft: memberFreeDeliveriesLeft,
             FreeDeliveryEligibleSubTotal: parseFloat(freeDeliveryEligibleSubTotal.toFixed(2)),
             CashbackEarned: parseFloat(cashbackEarned.toFixed(2)),
             CashbackExpiryDays: cashbackExpiryDays,

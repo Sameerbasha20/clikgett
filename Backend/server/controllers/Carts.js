@@ -9,6 +9,7 @@ const CommonController = require("../controllers/CommonController");
 const RetentionEngine = require('../services/RetentionEngine');
 const CheckoutBill = require('../services/CheckoutBill');
 const OpenCart = require('../services/OpenCart');
+const ProductDeals = require('../services/ProductDeals');
 
 const pool = require('../utils/db');
 
@@ -291,6 +292,18 @@ const cartcontroller = {
             console.log('getproduct_availablestock**********', getproduct_availablestock, body.Quantity)
             if (body.Quantity > getproduct_availablestock) {
                 return resp.json({ 'Status': 0, "Message": "limited Quantity available, you cant add more than " + getproduct_availablestock + " of this item" })
+            }
+            // Per-order maximum (maxQty) for normal packs; Max Saver packs only need stock.
+            if (Number(body.Type) !== 2) {
+                const [variantRow] = await new Promise((res) => pool.query(
+                    'SELECT ProductID, VariantID, Buy2Price, maxQty, AvailableQty FROM ProductVariants WHERE VariantID = ? AND ProductID = ?',
+                    [body.VariantID, body.ProductID], (e, rows) => res(e ? [] : rows)));
+                if (variantRow) {
+                    const limit = (await ProductDeals.quantityLimits([variantRow])).get(String(variantRow.VariantID));
+                    if (limit && !limit.isMaxSaver && limit.maxQty && parseInt(body.Quantity, 10) > limit.maxQty) {
+                        return resp.json({ 'Status': 0, "Message": "You can add up to " + limit.maxQty + " of this item" })
+                    }
+                }
             }
 
             cartexists = await getcurrentcart(req.UserID)

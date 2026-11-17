@@ -64,8 +64,9 @@ const SAVED_COLS = ['StoreNoticeEnabled', 'StoreNoticeType', 'StoreNoticeText', 
         check('slots follow admin settings (4 x 3-hour slots, 7 days)', t2 && t2.Slots.length === 4 && t2.Slots[0].Label === '9 AM - 12 PM' && slots.MaxDays === 7, JSON.stringify(t2 && t2.Slots.map((s) => s.Label)));
 
         // ---- Scheduled orders are checked against the slots
-        variant = (await q(`SELECT V.ProductID, V.VariantID, V.OfferPrice, V.AvailableQty FROM ProductVariants V JOIN Products P ON P.ProductID = V.ProductID
+        variant = (await q(`SELECT V.ProductID, V.VariantID, V.OfferPrice, V.AvailableQty, V.maxQty FROM ProductVariants V JOIN Products P ON P.ProductID = V.ProductID
             WHERE V.Status = 1 AND P.Status = 1 AND V.AvailableQty >= 20 AND V.OfferPrice BETWEEN 40 AND 120 ORDER BY V.VariantID LIMIT 1`))[0];
+        await q('UPDATE ProductVariants SET maxQty = 0 WHERE VariantID = ?', [variant.VariantID]); // test carts exceed the usual per-order maximum
         const cart = await q('INSERT INTO Carts (UserID, Status, isOrderLinked, CreatedAt) VALUES (?, 1, 1, NOW())', [user.UserID]);
         cartId = cart.insertId;
         const fillCart = async () => {
@@ -133,7 +134,7 @@ const SAVED_COLS = ['StoreNoticeEnabled', 'StoreNoticeType', 'StoreNoticeText', 
         if (created.length) await q('DELETE FROM OrderStatusTimeline WHERE OrderID IN (?)', [created]).catch(() => {});
         if (created.length) await q('DELETE FROM Orders WHERE OrderID IN (?)', [created]).catch(() => {});
         if (cartId) { await q('DELETE FROM CartItems WHERE CartID = ?', [cartId]); await q('DELETE FROM Carts WHERE CartID = ?', [cartId]); }
-        if (variant) await q('UPDATE ProductVariants SET AvailableQty = ? WHERE VariantID = ?', [variant.AvailableQty, variant.VariantID]);
+        if (variant) await q('UPDATE ProductVariants SET AvailableQty = ?, maxQty = ? WHERE VariantID = ?', [variant.AvailableQty, variant.maxQty, variant.VariantID]);
         await q("DELETE FROM UserNotifications WHERE UserID = ? AND CreatedAt > NOW() - INTERVAL 10 MINUTE", [user.UserID]).catch(() => {});
         if (parkedCarts.length) await q('UPDATE Carts SET isOrderLinked = 1 WHERE CartID IN (?)', [parkedCarts]);
         const restore = SAVED_COLS.map((c) => `${c} = ?`).join(', ');

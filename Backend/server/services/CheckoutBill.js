@@ -7,6 +7,7 @@ const DeliveryTime = require('./DeliveryTime');
 const PrintStore = require('./PrintStore');
 const OpenCart = require('./OpenCart');
 const WelcomeOffer = require('./WelcomeOffer');
+const ProductDeals = require('./ProductDeals');
 
 const MAX_TIP = 1000;
 const PRODUCTS_S3 = 'http://clikgett-media.local/Products/';
@@ -137,6 +138,14 @@ async function computeBill(opts) {
     const stockIssues = allItems
         .filter((i) => parseInt(i.Quantity, 10) > parseInt(i.AvailableQty, 10))
         .map((i) => ({ ProductID: i.ProductID, VariantID: i.VariantID, ProductName: i.ProductName, AvailableQty: i.AvailableQty }));
+    // Per-order maximum set by the admin (maxQty); Max Saver packs are limited by stock only.
+    const limits = await ProductDeals.quantityLimits(cart.items);
+    const limitIssues = cart.items
+        .filter((i) => {
+            const l = limits.get(String(i.VariantID));
+            return l && !l.isMaxSaver && l.maxQty && parseInt(i.Quantity, 10) > l.maxQty && parseInt(i.Quantity, 10) <= parseInt(i.AvailableQty, 10);
+        })
+        .map((i) => ({ ProductID: i.ProductID, VariantID: i.VariantID, ProductName: i.ProductName, MaxQty: limits.get(String(i.VariantID)).maxQty }));
 
     return {
         CartID: cart.cartId,
@@ -161,6 +170,8 @@ async function computeBill(opts) {
         // A product marked "No Free Delivery" in the cart means the order always pays delivery.
         // Threshold 0 makes the app hide its "Add ₹X more for FREE delivery" card.
         FreeDeliveryBlocked: !!calc.FreeDeliveryBlocked,
+        FreeDeliveryReason: calc.FreeDeliveryReason || null, // threshold | offer | membership
+        MemberFreeDeliveriesLeft: calc.MemberFreeDeliveriesLeft ?? null,
         FreeDeliveryThreshold: calc.FreeDeliveryBlocked ? 0 : cfg.freeDeliveryThreshold,
         AmountForFreeDelivery: (calc.FreeDeliveryApplied || calc.FreeDeliveryBlocked) ? 0 : money(Math.max(0, cfg.freeDeliveryThreshold - (calc.FreeDeliveryEligibleSubTotal ?? itemsTotal))),
         Tip: tip,
@@ -188,6 +199,7 @@ async function computeBill(opts) {
         Eta: eta,
         LargeCartNotice: eta.notes.length ? eta.notes.join(' · ') : null,
         StockIssues: stockIssues,
+        LimitIssues: limitIssues,
     };
 }
 

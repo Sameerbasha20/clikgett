@@ -312,6 +312,10 @@ const ordercontroller = {
                     ? `${name}: only ${item.AvailableQty} left in stock.`
                     : `${name} is out of stock. Remove it from your cart to place the order.`);
             }
+            if (bill.LimitIssues && bill.LimitIssues.length) {
+                const item = bill.LimitIssues[0];
+                return fail(400, `${String(item.ProductName || 'An item').trim()}: you can order up to ${item.MaxQty} at a time. Please reduce the quantity.`);
+            }
             if (bill.PrintItems.length && !(await PrintStore.config()).Enabled)
                 return fail(400, "Printing is turned off right now. Remove the print items from your cart to place the order.");
             if (!bill.MinOrderMet)
@@ -419,6 +423,8 @@ const ordercontroller = {
                 ? moment(body.ScheduledDateTime).format('YYYY-MM-DD HH:mm:ss')
                 : moment().add(eta.totalMinutes, 'minutes').format('YYYY-MM-DD HH:mm:ss');
 
+            // Delivery waived by membership counts toward the plan's free deliveries per period.
+            body.MemberFreeDelivery = bill.FreeDeliveryReason === 'membership' ? 1 : 0;
             body.BaseETAMinutes = eta.distanceMinutes;
             body.OrderSizeBufferMinutes = eta.itemMinutes + eta.fruitMinutes + (eta.printMinutes || 0);
             body.TotalItemQuantity = eta.itemQuantity;
@@ -785,7 +791,8 @@ function CreateOrders(body, OrderID, RazorpayOrderID, expecteddate) {
                 ReceiverMobile: body.ReceiverMobile || null,
                 WelcomeDiscount: parseFloat(body.WelcomeDiscount) || 0,
                 WelcomeStep: body.WelcomeStep || null,
-                DeliverySaved: parseFloat(body.DeliverySaved) || 0
+                DeliverySaved: parseFloat(body.DeliverySaved) || 0,
+                MemberFreeDelivery: body.MemberFreeDelivery ? 1 : 0
             }
             let sql = "INSERT INTO Orders set ?";
 

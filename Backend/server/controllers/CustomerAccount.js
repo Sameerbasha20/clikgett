@@ -58,7 +58,7 @@ async function activeMembership(userId) {
     const rows = await queryAsync(
         `SELECT um.UserMembershipID, um.PlanID, um.StartDate, um.EndDate, mp.PlanName
            FROM UserMemberships um JOIN MembershipPlans mp ON mp.PlanID = um.PlanID
-          WHERE um.UserID = ? AND um.EndDate >= NOW()
+          WHERE um.UserID = ? AND um.EndDate >= NOW() AND um.CancelledAt IS NULL
           ORDER BY um.EndDate DESC LIMIT 1`,
         [userId]
     );
@@ -141,9 +141,15 @@ const CustomerAccount = {
     membershipPlans: async (req, resp) => {
         try {
             const plans = await queryAsync(
-                `SELECT PlanID, PlanName, DurationDays, Price, FreeDelivery, ExtraCashbackPercentage, ExclusiveCoupons, PriorityCustomer
-                   FROM MembershipPlans WHERE Status = 1 ORDER BY Price ASC`
+                `SELECT PlanID, PlanName, DurationDays, Price, FreeDelivery, ExtraCashbackPercentage, ExclusiveCoupons, PriorityCustomer,
+                        Description, Benefits, Color, ImageUrl, MemberFreeDeliveryMinOrder, MaxCashbackPerOrder, FreeDeliveriesPerCycle
+                   FROM MembershipPlans WHERE Status = 1 AND Archived = 0 ORDER BY SortOrder ASC, Price ASC`
             );
+            // Display details set in admin > Membership (shown by app version 2; older apps ignore them).
+            plans.forEach((p) => {
+                try { p.Benefits = JSON.parse(p.Benefits || '[]'); } catch (e) { p.Benefits = []; }
+                if (!Array.isArray(p.Benefits)) p.Benefits = [];
+            });
             const current = req.UserID ? await activeMembership(req.UserID) : null;
             return resp.json({ Status: 1, Plans: plans, Current: current });
         } catch (err) {
@@ -155,7 +161,7 @@ const CustomerAccount = {
     // Starts a Razorpay payment for a plan; the amount always comes from the plan.
     membershipBuy: async (req, resp) => {
         try {
-            const [plan] = await queryAsync('SELECT * FROM MembershipPlans WHERE PlanID = ? AND Status = 1', [req.body && req.body.PlanID]);
+            const [plan] = await queryAsync('SELECT * FROM MembershipPlans WHERE PlanID = ? AND Status = 1 AND Archived = 0', [req.body && req.body.PlanID]);
             if (!plan) return resp.status(404).json({ Status: 0, Message: 'This plan is not available' });
             const amount = parseFloat(plan.Price);
             const order = await razorpay.orders.create({

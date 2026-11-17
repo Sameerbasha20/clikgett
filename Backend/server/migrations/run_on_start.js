@@ -28,6 +28,7 @@ const MIGRATIONS = [
     require('./rider_applications_migration'),
     require('./delivery_saved_migration'),
     require('./store_notice_and_slots_migration'),
+    require('./membership_v2_migration'),
 ];
 
 (async () => {
