@@ -313,9 +313,11 @@ function Membership() {
                                             <td className={classes.num}>{Number(p.ActiveMembers) || 0}</td>
                                             <td>{Number(p.Archived) === 1 ? "Archived" : Number(p.Status) === 1 ? "On sale" : "Hidden"}</td>
                                             <td className={classes.actions}>
-                                                <button type="button" className={classes.linkBtn} onClick={() => editPlan(p)}>Edit</button>
-                                                <button type="button" className={classes.linkBtn} onClick={() => openDiscounts(p)}>Category discounts</button>
-                                                {Number(p.Archived) !== 1 && <button type="button" className={classes.linkBtn} onClick={() => removePlan(p)}>Delete</button>}
+                                                <div style={{ display: "flex", gap: 14, justifyContent: "flex-end", flexWrap: "wrap" }}>
+                                                    <button type="button" className={classes.linkBtn} onClick={() => editPlan(p)}>Edit</button>
+                                                    <button type="button" className={classes.linkBtn} onClick={() => openDiscounts(p)}>Category discounts</button>
+                                                    {Number(p.Archived) !== 1 && <button type="button" className={classes.linkBtn} style={{ color: "#b91c1c" }} onClick={() => removePlan(p)}>Delete</button>}
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}
@@ -351,10 +353,10 @@ function Membership() {
                                             <td>{m.State || "Active"}</td>
                                             <td className={classes.actions}>
                                                 {(m.State === "Active" || m.State === "Upcoming") && (
-                                                    <>
+                                                    <div style={{ display: "flex", gap: 14, justifyContent: "flex-end" }}>
                                                         <button type="button" className={classes.linkBtn} onClick={() => extend(m)}>Extend</button>
-                                                        <button type="button" className={classes.linkBtn} onClick={() => cancel(m)}>Cancel</button>
-                                                    </>
+                                                        <button type="button" className={classes.linkBtn} style={{ color: "#b91c1c" }} onClick={() => cancel(m)}>Cancel</button>
+                                                    </div>
                                                 )}
                                             </td>
                                         </tr>
