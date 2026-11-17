@@ -13,6 +13,7 @@ import { Services } from "../../../Services";
 import { toast } from "react-toastify";
 import AddCategory from "./addsettings";
 import DeliveryETASettingsTab from "./DeliveryETASettingsTab";
+import StoreNoticeSlotsCard from "./StoreNoticeSlotsCard";
 import ReferralSettingsTab from "./ReferralSettingsTab";
 import RewardsSettingsTab from "./RewardsSettingsTab";
 import { css } from "@emotion/react";
@@ -286,6 +287,8 @@ function SettingsPage() {
                                 <ScaleLoader color={"black"} loading={true} css={override} size={150} />
                             </div>
                         ) : activeTab === "operational" ? (
+                            <>
+                            <StoreNoticeSlotsCard />
                             <form onSubmit={saveOperationalSettings} className="card p-4 shadow-sm" style={{ maxWidth: "900px" }}>
                                 <h4 style={{ borderBottom: "2px solid #e2e8f0", paddingBottom: "10px", marginBottom: "20px" }}>
                                     Operational Business & Delivery Rules
@@ -565,6 +568,7 @@ function SettingsPage() {
                                     <FaSave className="mr-2" /> {savingToggles ? "Saving Settings..." : "Save All Business Rules"}
                                 </button>
                             </form>
+                            </>
                         ) : activeTab === "delivery-eta" ? (
                             <DeliveryETASettingsTab />
                         ) : activeTab === "referrals" ? (

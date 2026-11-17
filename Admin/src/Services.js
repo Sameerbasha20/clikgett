@@ -735,4 +735,6 @@ export const Services = {
     getStockLevels: (token) => httpcall("admin-stock", "GET", null, token),
     addStock: (variantId, qty, token) => httpcall(`admin-stock/${variantId}/add`, "POST", { Quantity: qty }, token),
     getStockAlerts: (token) => httpcall("admin-stock/alerts", "GET", null, token),
+    // Delivery slots customers see at checkout (same list the app gets)
+    getDeliverySlots: (token) => httpcall("orders/delivery-slots", "GET", null, token),
 };

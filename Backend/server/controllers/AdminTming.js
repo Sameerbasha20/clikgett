@@ -7,6 +7,7 @@ const CommonController = require("../controllers/CommonController");
 
 const pool = require('../utils/db');
 const StoreHours = require('../services/StoreHours');
+const StoreSettings = require('../services/StoreSettings');
 
 const TimingController = {
   addTiming: async (req, res) => {
@@ -190,13 +191,27 @@ const TimingController = {
 // },
 
 
+// Delivery slots the customer can pick at checkout (Settings > Operational > Delivery slots).
+deliverySlots: async (req, res) => {
+  try {
+      const slots = await StoreSettings.availableSlots();
+      return res.json({ Status: 1, Enabled: slots.Enabled, Days: slots.Days,
+          SlotMinutes: slots.Config.intervalMinutes, MaxDays: slots.Config.maxDays });
+  } catch (error) {
+      console.log('Error in listing delivery slots', error);
+      return res.status(500).json({ Status: 0, Message: 'Could not load delivery slots' });
+  }
+},
+
 checkOrderTiming: async (req, res) => {
   try {
-      const state = await StoreHours.getState();
+      const [state, shop] = await Promise.all([StoreHours.getState(), StoreSettings.shopRow()]);
       return res.json({
           status: state.isOpen ? 1 : 0,
           message: StoreHours.customerMessage(state),
           OpensAt: StoreHours.opensAtText(state),
+          // Admin notice for the home screen (high demand, heavy rain, ...); null when none.
+          Notice: StoreSettings.activeNotice(shop),
       });
   } catch (error) {
       console.log(error);
@@ -260,7 +275,9 @@ updateBanner : async (req, resp, next) => {
           'CashbackMode', 'CashbackEnabled', 'CashbackPercentage', 'CashbackMaxAmount', 'CancelWindowSeconds', 'LongDistanceFeeEnabled', 'LongDistanceThresholdKm', 'LongDistanceFee',
           'LargeCartThreshold1Items', 'LargeCartThreshold1Minutes',
           'LargeCartThreshold2Items', 'LargeCartThreshold2Minutes',
-          'DeliveryAddressVisibility', 'DeliveryProductListVisibility'
+          'DeliveryAddressVisibility', 'DeliveryProductListVisibility',
+          'StoreNoticeEnabled', 'StoreNoticeType', 'StoreNoticeText', 'NoticeExtraETAMinutes',
+          'SlotsEnabled', 'SlotStartHour', 'SlotEndHour', 'SlotIntervalMinutes', 'SlotLeadMinutes', 'SlotMaxDays'
       ];
 
       if (Body.CashbackPercentage !== undefined && !(Number(Body.CashbackPercentage) >= 0 && Number(Body.CashbackPercentage) <= 100)) {
@@ -271,6 +288,33 @@ updateBanner : async (req, resp, next) => {
       }
       if (Body.CashbackMaxAmount !== undefined && !(Number(Body.CashbackMaxAmount) >= 0)) {
           return resp.status(400).json({ status: 0, Message: "Maximum cashback cannot be negative" });
+      }
+
+      // Store notice and delivery slots (version 2)
+      const bad = (msg) => resp.status(400).json({ status: 0, Message: msg });
+      if (Body.StoreNoticeType !== undefined && !StoreSettings.NOTICE_TYPES.includes(Body.StoreNoticeType)) return bad('Unknown notice type');
+      if (Body.StoreNoticeText !== undefined && Body.StoreNoticeText !== null && String(Body.StoreNoticeText).length > 300) return bad('Notice text can be at most 300 characters');
+      if (Number(Body.StoreNoticeEnabled) === 1 && !String(Body.StoreNoticeText || '').trim()) return bad('Write the notice text before turning it on');
+      const range = (name, min, max) => Body[name] !== undefined && Body[name] !== null && Body[name] !== ''
+          && !(Number.isInteger(Number(Body[name])) && Number(Body[name]) >= min && Number(Body[name]) <= max);
+      if (range('NoticeExtraETAMinutes', 0, 120)) return bad('Extra delivery minutes must be between 0 and 120');
+      if (range('SlotStartHour', 0, 23)) return bad('First slot must start between 0 and 23 hours');
+      if (range('SlotEndHour', 1, 24)) return bad('Last slot must end between 1 and 24 hours');
+      if (range('SlotIntervalMinutes', 30, 720)) return bad('Slot length must be between 30 minutes and 12 hours');
+      if (range('SlotLeadMinutes', 0, 1440)) return bad('Minimum notice must be between 0 minutes and 24 hours');
+      if (range('SlotMaxDays', 0, 60)) return bad('Scheduling can be up to 60 days ahead');
+      if (Body.SlotMaxOrders !== undefined && Body.SlotMaxOrders !== null && Body.SlotMaxOrders !== '' && range('SlotMaxOrders', 1, 1000)) return bad('Orders per slot must be between 1 and 1000 (leave empty for no limit)');
+      if (Body.SlotStartHour !== undefined && Body.SlotEndHour !== undefined && Number(Body.SlotEndHour) <= Number(Body.SlotStartHour)) return bad('Last slot must end after the first slot starts');
+      // Fields that may be cleared (sent as empty / null)
+      if (Body.StoreNoticeUntil !== undefined) {
+          const until = Body.StoreNoticeUntil ? moment(Body.StoreNoticeUntil) : null;
+          if (Body.StoreNoticeUntil && !until.isValid()) return bad('Notice end time is not valid');
+          updates.push('StoreNoticeUntil = ?');
+          values.push(until ? until.utc().format('YYYY-MM-DD HH:mm:ss') : null);
+      }
+      if (Body.SlotMaxOrders !== undefined) {
+          updates.push('SlotMaxOrders = ?');
+          values.push(Body.SlotMaxOrders === null || Body.SlotMaxOrders === '' ? null : Number(Body.SlotMaxOrders));
       }
 
       allowedFields.forEach(field => {

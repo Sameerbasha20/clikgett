@@ -27,6 +27,7 @@ const MIGRATIONS = [
     require('./home_snacks_third_migration'),
     require('./rider_applications_migration'),
     require('./delivery_saved_migration'),
+    require('./store_notice_and_slots_migration'),
 ];
 
 (async () => {

@@ -10,6 +10,7 @@
 //   fruit     : any fresh-fruit item adds FRUIT_MINUTES, at any distance
 //   prints    : prints only -> PRINT_ONLY_MINUTES flat; prints with other items -> +PRINT_EXTRA_MINUTES
 const pool = require('../utils/db');
+const { activeNotice } = require('./StoreSettings');
 
 const FRUIT_MINUTES = 10;
 const PRINT_ONLY_MINUTES = 20;
@@ -34,6 +35,7 @@ async function loadRules() {
         item2Minutes: parseInt(shop && shop.LargeCartThreshold2Minutes, 10) || 10,
         storeLat: parseFloat(shop && shop.Latitude),
         storeLng: parseFloat(shop && shop.Longitude),
+        notice: activeNotice(shop),
     };
 }
 
@@ -77,10 +79,13 @@ async function hasFreshFruit(items) {
 async function estimate({ distanceKm = null, items = [], printJobs = 0 } = {}) {
     const r = await loadRules();
     const dist = parseFloat(distanceKm);
+    // Admin notice (high demand, heavy rain, ...) can add minutes to every estimate while it is on.
+    const noticeMinutes = r.notice ? r.notice.ExtraMinutes : 0;
+    const noticeNote = noticeMinutes ? [`${r.notice.Text} · +${noticeMinutes} min`] : [];
     if (printJobs > 0 && !items.length) {
         return {
-            totalMinutes: PRINT_ONLY_MINUTES, distanceMinutes: PRINT_ONLY_MINUTES, itemMinutes: 0, fruitMinutes: 0, printMinutes: 0,
-            itemQuantity: 0, distanceKm: isNaN(dist) ? null : dist, band: 'print_only', notes: ['Prints only'],
+            totalMinutes: PRINT_ONLY_MINUTES + noticeMinutes, distanceMinutes: PRINT_ONLY_MINUTES, itemMinutes: 0, fruitMinutes: 0, printMinutes: 0,
+            noticeMinutes, itemQuantity: 0, distanceKm: isNaN(dist) ? null : dist, band: 'print_only', notes: ['Prints only', ...noticeNote],
         };
     }
     const band = isNaN(dist) || dist < r.nearKm ? 1 : dist <= r.midKm ? 2 : 3;
@@ -93,12 +98,14 @@ async function estimate({ distanceKm = null, items = [], printJobs = 0 } = {}) {
     if (fruitMinutes) notes.push(`Fresh fruit · +${fruitMinutes} min`);
     const printMinutes = printJobs > 0 ? PRINT_EXTRA_MINUTES : 0;
     if (printMinutes) notes.push(`Prints · +${printMinutes} min`);
+    notes.push(...noticeNote);
     return {
-        totalMinutes: distanceMinutes + extraForItems + fruitMinutes + printMinutes,
+        totalMinutes: distanceMinutes + extraForItems + fruitMinutes + printMinutes + noticeMinutes,
         distanceMinutes,
         itemMinutes: extraForItems,
         fruitMinutes,
         printMinutes,
+        noticeMinutes,
         itemQuantity: qty,
         distanceKm: isNaN(dist) ? null : dist,
         band: isNaN(dist) ? 'unknown_distance'

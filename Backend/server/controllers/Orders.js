@@ -18,6 +18,7 @@ const PrintStore = require('../services/PrintStore');
 const OpenCart = require('../services/OpenCart');
 const Products_s3 = 'http://clikgett-media.local/Products/';
 const StoreHours = require('../services/StoreHours');
+const StoreSettings = require('../services/StoreSettings');
 const PRODUCTS_S3 = "http://clikgett-media.local/Products/";
 const { ORDER_STATUS, STATUS_LABELS, FINAL_STATUSES } = require('../utils/orderStatus');
 
@@ -269,8 +270,15 @@ const ordercontroller = {
                 return resp.status(status).json({ Status: 0, Message: message, ...extra });
             };
 
+            // A scheduled order must use one of the admin's delivery slots; a valid one can be
+            // placed while the store is closed (it is delivered in the slot).
+            const wantsSlot = body.ScheduleStatus === 'Scheduled' && body.ScheduledDateTime;
+            if (wantsSlot) {
+                const slotProblem = await StoreSettings.checkScheduledTime(body.ScheduledDateTime);
+                if (slotProblem) return fail(400, slotProblem, { SlotUnavailable: true });
+            }
             const store = await StoreHours.getState();
-            if (!store.isOpen) {
+            if (!store.isOpen && !wantsSlot) {
                 const opens = StoreHours.opensAtText(store);
                 return fail(400, `The store is closed right now.${opens ? ` ${opens}.` : ''}`, { StoreClosed: true });
             }
