@@ -11,7 +11,25 @@ const LoginOtp = require('../services/LoginOtp');
 const pool = require('../utils/db');
 const OrderLifecycle = require('../services/OrderLifecycle');
 const DoorstepUpi = require('../services/DoorstepUpi');
+const PrintStore = require('../services/PrintStore');
 const { ORDER_STATUS } = require('../utils/orderStatus');
+
+// Print jobs (stored in PrintJobs, not OrderItems) as item lines the rider app already renders.
+// No file link: the rider only collects the printed pages from the store.
+const riderPrintLines = async (orderId) => {
+    const jobs = await PrintStore.orderJobs(orderId).catch(() => []);
+    return jobs.map((p) => ({
+        IsPrint: 1,
+        PrintJobID: p.PrintJobID,
+        ProductName: `Print: ${p.FileName} (${p.ColorMode === 'COLOR' ? 'Colour' : 'B&W'}, ${p.Copies} ${p.Copies === 1 ? 'copy' : 'copies'})`,
+        Quantity: 1,
+        Price: p.LineTotal,
+        OfferPrice: p.LineTotal,
+        metricvalue: p.PrintedPages,
+        metrictype: 'pages',
+        ProductImages: [],
+    }));
+};
 
 // Returns the order if it is assigned to this rider, otherwise null.
 const riderOrder = (orderId, riderId) => new Promise((resolve, reject) => {
@@ -320,10 +338,9 @@ const deliveryboycontroller = {
 
                 if (productsVisible) {
                     cartitems = await getorderitems(myorder.OrderID)
-                    if (cartitems == 0) {
-                        orderitems = []
-                    }
-                    myorder.orderitems = cartitems
+                    const products = Array.isArray(cartitems) ? cartitems : [];
+                    const prints = await riderPrintLines(myorder.OrderID);
+                    myorder.orderitems = [...products, ...prints];
                 } else {
                     myorder.orderitems = []
                 }
@@ -577,7 +594,7 @@ function getorderitems(OrderID) {
     var queryString = `
         SELECT oi.*, p.ProductImages
         FROM OrderItems oi
-        JOIN Products p ON oi.ProductID = p.ProductID
+        LEFT JOIN Products p ON oi.ProductID = p.ProductID
         WHERE oi.OrderID = ?`;
 
     return new Promise(function (resolve, reject) {

@@ -137,6 +137,22 @@ async function api(token, method, path, body) {
         check('file link downloads the PDF', file.status === 200 && (file.headers.get('content-type') || '').includes('pdf'), `HTTP ${file.status}`);
         const unsigned = await fetch(adminJobs.data.PrintJobs[0].FileUrl.split('?')[0]);
         check('file is private without the signed link', unsigned.status === 403, `HTTP ${unsigned.status}`);
+
+        // The rider sees the print as an item line (prints live in PrintJobs, not OrderItems).
+        const [rider] = await q('SELECT AdminID FROM AdminUsers WHERE Role = 2 LIMIT 1');
+        if (rider) {
+            await q('UPDATE Orders SET DeliveryBoyID = ? WHERE OrderID = ?', [rider.AdminID, orderId]);
+            const riderToken = jwt.sign({ AdminID: rider.AdminID }, process.env.SECRET_KEY);
+            const rd = await api(riderToken, 'GET', `/deliveryboy/orderdetail?OrderID=${orderId}`);
+            const items = (rd.data.Orders && rd.data.Orders.orderitems) || [];
+            const printLine = Array.isArray(items) && items.find((i) => i.IsPrint === 1);
+            check('rider order details list the print', !!printLine && /^Print: notes\.pdf/.test(printLine.ProductName) && printLine.Quantity === 1, JSON.stringify(rd.data).slice(0, 300));
+            check('rider order details keep the product lines', Array.isArray(items) && items.some((i) => !i.IsPrint), JSON.stringify(items).slice(0, 200));
+            check('rider gets no link to the customer file', !!printLine && !printLine.FileUrl);
+            await q('UPDATE Orders SET DeliveryBoyID = 0 WHERE OrderID = ?', [orderId]);
+        } else {
+            console.log('SKIP  rider checks (no rider account in this database)');
+        }
         // Leave the store as it was.
         await q('UPDATE Orders SET OrderStatus = 4, CancellationReason = ? WHERE OrderID = ?', ['print store test', orderId]);
     }

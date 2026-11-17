@@ -97,6 +97,30 @@ const FAR = { Latitude: 15.93, Longitude: 78.11 };
         }
         check('free-delivery gap reported', b.FreeDeliveryApplied ? b.AmountForFreeDelivery === 0 : near(b.AmountForFreeDelivery, b.FreeDeliveryThreshold - b.ItemsTotal));
 
+        // ---- "No Free Delivery" product: any order holding it pays delivery, even above the minimum
+        const [nfdItem] = await q(
+            `SELECT V.ProductID, V.VariantID, V.OfferPrice FROM ProductVariants V JOIN Products P ON P.ProductID = V.ProductID
+              WHERE V.Status = 1 AND P.Status = 1 AND V.AvailableQty >= 5 AND V.OfferPrice BETWEEN 10 AND 200 AND V.ProductID <> ?
+                AND V.ProductID NOT IN (SELECT ProductID FROM product_unlocks WHERE Status = 1)
+                AND V.ProductID NOT IN (SELECT ProductID FROM product_restrictions WHERE Status = 1)
+              ORDER BY V.VariantID LIMIT 1`, [variant.ProductID]);
+        if (nfdItem && b.FreeDeliveryThreshold > 0) {
+            await setCart(Math.ceil((b.FreeDeliveryThreshold + 50) / parseFloat(variant.OfferPrice)));
+            await q('INSERT INTO CartItems (CartID, ProductID, VariantID, Quantity, Price, Type, CreatedAt) VALUES (?, ?, ?, 1, ?, 1, NOW())',
+                [cartId, nfdItem.ProductID, nfdItem.VariantID, nfdItem.OfferPrice]);
+            const free = await bill();
+            check('above the minimum: free delivery', free.FreeDeliveryApplied === true && free.FreeDeliveryBlocked === false, JSON.stringify({ a: free.FreeDeliveryApplied, fee: free.DeliveryFee }));
+            const r = await q("INSERT INTO product_restrictions (ProductID, RestrictionType, Status) VALUES (?, 'no_free_delivery', 1)", [nfdItem.ProductID]);
+            try {
+                const blocked = await bill();
+                check('"No Free Delivery" product in the cart: delivery is charged', blocked.FreeDeliveryApplied === false && blocked.DeliveryFee > 0, JSON.stringify({ a: blocked.FreeDeliveryApplied, fee: blocked.DeliveryFee }));
+                check('"No Free Delivery": app is told not to show the free-delivery progress', blocked.FreeDeliveryBlocked === true && blocked.FreeDeliveryThreshold === 0 && blocked.AmountForFreeDelivery === 0);
+            } finally {
+                await q('DELETE FROM product_restrictions WHERE ID = ?', [r.insertId]);
+            }
+            await setCart(bigQty);
+        }
+
         // ---- Wallet rule
         const { walletUsable } = require('../services/CheckoutBill');
         const rule = { minOrderForFullWallet: 250 };

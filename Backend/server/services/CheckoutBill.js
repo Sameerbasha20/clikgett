@@ -158,9 +158,11 @@ async function computeBill(opts) {
         WelcomeStep: welcome.Step,
         DeliveryFee: deliveryFee,
         FreeDeliveryApplied: !!calc.FreeDeliveryApplied,
-        FreeDeliveryThreshold: cfg.freeDeliveryThreshold,
-        // Items marked "No Free Delivery" don't count towards the minimum.
-        AmountForFreeDelivery: calc.FreeDeliveryApplied ? 0 : money(Math.max(0, cfg.freeDeliveryThreshold - (calc.FreeDeliveryEligibleSubTotal ?? itemsTotal))),
+        // A product marked "No Free Delivery" in the cart means the order always pays delivery.
+        // Threshold 0 makes the app hide its "Add ₹X more for FREE delivery" card.
+        FreeDeliveryBlocked: !!calc.FreeDeliveryBlocked,
+        FreeDeliveryThreshold: calc.FreeDeliveryBlocked ? 0 : cfg.freeDeliveryThreshold,
+        AmountForFreeDelivery: (calc.FreeDeliveryApplied || calc.FreeDeliveryBlocked) ? 0 : money(Math.max(0, cfg.freeDeliveryThreshold - (calc.FreeDeliveryEligibleSubTotal ?? itemsTotal))),
         Tip: tip,
         TipPresets: cfg.tipPresets,
         WalletBalance: walletBalance,

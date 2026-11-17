@@ -605,13 +605,13 @@ const PricingEngine = {
         deliveryCharges = Math.ceil(baseDelivery + (distanceKm * pricePerKm)) + longDistanceFee;
         const deliveryBeforeWaiver = deliveryCharges;
 
-        // Items with a "No Free Delivery" restriction don't count towards the minimum, and a cart
-        // made only of them pays delivery even with a free-shipping offer or membership.
+        // A cart holding any product with the "No Free Delivery" restriction always pays delivery:
+        // the minimum, free-shipping offers and membership free delivery don't waive it.
         const freeDeliveryEligibleSubTotal = processedItems
             .filter(i => !i.IsFreeDeliveryExcluded)
             .reduce((sum, item) => sum + item.LineTotal, 0);
-        const anyFreeDeliveryEligible = processedItems.some(i => !i.IsFreeDeliveryExcluded);
-        if (anyFreeDeliveryEligible && (freeDeliveryEligibleSubTotal >= freeDeliveryThreshold || offerFreeShipping || (userMembership && userMembership.FreeDelivery == 1))) {
+        const freeDeliveryBlocked = processedItems.some(i => i.IsFreeDeliveryExcluded);
+        if (processedItems.length > 0 && !freeDeliveryBlocked && (freeDeliveryEligibleSubTotal >= freeDeliveryThreshold || offerFreeShipping || (userMembership && userMembership.FreeDelivery == 1))) {
             deliveryCharges = longDistanceFee; // Long distance fee remains even if base delivery is free
             freeDeliveryApplied = true;
         }
@@ -799,6 +799,7 @@ const PricingEngine = {
             TotalItemQuantity: totalItemQty,
             LargeCartNotice: largeCartNotice,
             FreeDeliveryApplied: freeDeliveryApplied,
+            FreeDeliveryBlocked: freeDeliveryBlocked,
             FreeDeliveryEligibleSubTotal: parseFloat(freeDeliveryEligibleSubTotal.toFixed(2)),
             CashbackEarned: parseFloat(cashbackEarned.toFixed(2)),
             CashbackExpiryDays: cashbackExpiryDays,

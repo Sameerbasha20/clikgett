@@ -937,9 +937,28 @@ function AddCategory(props) {
         }));
     };
 
+    // Expiry date as YYYY-MM-DD for the date input ("" when none; old 0000-00-00 placeholders count as none).
+    const expiryInputValue = (value) => {
+        const day = String(value || "").slice(0, 10);
+        return /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= "1901-01-01" ? day : "";
+    };
+    const todayIST = () => new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+
+    const handleExpiryChange = (variantId, newDate) => {
+        setVariantsList(prev => prev.map(v => (
+            v.VariantID === variantId ? { ...v, ExpiryDate: newDate || null, _expiryEdited: true } : v
+        )));
+    };
+
     const handleSaveStock = async () => {
         if (!variantsList || variantsList.length === 0) {
             toast.error("No variants available");
+            return;
+        }
+
+        const pastExpiry = variantsList.find(v => v._expiryEdited && expiryInputValue(v.ExpiryDate) && expiryInputValue(v.ExpiryDate) < todayIST());
+        if (pastExpiry) {
+            toast.error(`Expiry date for ${pastExpiry.metricvalue} ${pastExpiry.metrictype} cannot be in the past`);
             return;
         }
 
@@ -1928,7 +1947,7 @@ function AddCategory(props) {
                                             { key: "no_cashback", title: "No Cashback", desc: "Exclude this product from earning wallet cashback during checkout." },
                                             { key: "no_coupon", title: "No Coupon", desc: "Exclude this product value from coupon promo code discounts." },
                                             { key: "no_membership", title: "No Membership", desc: "Exclude this product from membership pricing, discounts, and delivery benefits." },
-                                            { key: "no_free_delivery", title: "No Free Delivery", desc: "This product's value does not count towards the free-delivery minimum. A cart with only such products always pays the delivery fee." },
+                                            { key: "no_free_delivery", title: "No Free Delivery", desc: "Any order with this product pays the delivery fee (no free delivery from the minimum order, offers or membership)." },
                                         ].map((r) => (
                                             <label
                                                 key={r.key}
@@ -2269,6 +2288,7 @@ function AddCategory(props) {
                                                 <th style={{ padding: "10px 14px", fontWeight: 700 }}>Variant ID</th>
                                                 <th style={{ padding: "10px 14px", fontWeight: 700 }}>Specification</th>
                                                 <th style={{ padding: "10px 14px", fontWeight: 700 }}>Available Units</th>
+                                                <th style={{ padding: "10px 14px", fontWeight: 700 }}>Expiry Date</th>
                                                 <th style={{ padding: "10px 14px", fontWeight: 700 }}>Inventory Status</th>
                                             </tr>
                                         </thead>
@@ -2289,6 +2309,26 @@ function AddCategory(props) {
                                                                 onChange={(e) => handleStockChange(v.VariantID, e.target.value)}
                                                                 style={{ width: "100px", padding: "6px 8px", border: "1px solid #cbd5e1", borderRadius: "6px" }}
                                                             />
+                                                        </td>
+                                                        <td style={{ padding: "10px 14px" }}>
+                                                            {(() => {
+                                                                const exp = expiryInputValue(v.ExpiryDate);
+                                                                const expired = exp && exp < todayIST();
+                                                                return (
+                                                                    <>
+                                                                        <input
+                                                                            type="date"
+                                                                            min={todayIST()}
+                                                                            value={exp}
+                                                                            onChange={(e) => handleExpiryChange(v.VariantID, e.target.value)}
+                                                                            style={{ width: "150px", padding: "5px 8px", border: `1px solid ${expired ? "#f87171" : "#cbd5e1"}`, borderRadius: "6px" }}
+                                                                        />
+                                                                        {expired && (
+                                                                            <div style={{ color: "#b91c1c", fontSize: "0.72rem", fontWeight: 600, marginTop: 2 }}>Expired</div>
+                                                                        )}
+                                                                    </>
+                                                                );
+                                                            })()}
                                                         </td>
                                                         <td style={{ padding: "10px 14px" }}>
                                                             <span style={{

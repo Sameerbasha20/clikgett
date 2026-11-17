@@ -7,6 +7,29 @@ const CommonController = require("../controllers/CommonController");
 
 const pool = require('../utils/db');
 
+// Expiry date of a pack as 'YYYY-MM-DD' (accepts a date string, an ISO string or a Date from the DB).
+// Placeholder dates (0000-00-00 in the DB reads back as 1899-11-30) count as "no expiry".
+const expiryDay = (v) => {
+    if (v === undefined || v === null || v === '') return null;
+    let day;
+    if (v instanceof Date) day = isNaN(v) ? 'invalid' : moment.utc(v).format('YYYY-MM-DD');
+    else {
+        const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(v).trim());
+        day = m && moment(m[1], 'YYYY-MM-DD', true).isValid() ? m[1] : (/^0000-00-00/.test(String(v).trim()) ? null : 'invalid');
+    }
+    return day && day !== 'invalid' && day < '1901-01-01' ? null : day;
+};
+// A new or changed expiry date can't be in the past (India time). An unchanged one is kept as it is,
+// so packs that already expired can still be edited.
+const expiryError = (value, current) => {
+    const day = expiryDay(value);
+    if (day === null) return null;
+    if (day === 'invalid') return 'Expiry date is not a valid date';
+    if (day === expiryDay(current)) return null;
+    if (day < moment().utcOffset(330).format('YYYY-MM-DD')) return 'Expiry date cannot be in the past';
+    return null;
+};
+
 const s3 = require('../utils/s3');
 
 
@@ -350,9 +373,12 @@ const adminproductcontroller={
                 updates.push("Price = ?");
                 params.push(Body.Price);
             }
-            if (Body.ExpiryDate !== undefined && Body.ExpiryDate !== null) {
+            // Empty / null leaves the saved expiry as it is (the admin forms send null when they don't show it).
+            if (expiryDay(Body.ExpiryDate) !== null) {
+                const expiryProblem = expiryError(Body.ExpiryDate, variantcheck[0] && variantcheck[0].ExpiryDate);
+                if (expiryProblem) return resp.status(400).json({ 'Status': 0, "Message": expiryProblem });
                 updates.push("ExpiryDate = ?");
-                params.push(Body.ExpiryDate);
+                params.push(expiryDay(Body.ExpiryDate));
             }
             if (Body.maxQty !== undefined && Body.maxQty !== null) {
                 updates.push("maxQty = ?");
@@ -467,7 +493,9 @@ const adminproductcontroller={
     addvariant : async (req, resp, next) => {
         try {
             const body = req.body;
-    
+            const expiryProblem = expiryError(body.ExpiryDate, null);
+            if (expiryProblem) return resp.status(400).json({ "Status": 0, "Message": expiryProblem });
+
             // Construct the data for inserting the product variant
             let InsertVariants = {
                 ProductID: body.ProductID,
@@ -478,7 +506,7 @@ const adminproductcontroller={
                 AvailableQty: body.AvailableQty,
                 OfferPrice: body.OfferPrice,
                 maxQty: body.maxQty,
-                ExpiryDate: body.ExpiryDate,
+                ExpiryDate: expiryDay(body.ExpiryDate),
                 Buy2Price: body.Buy2Price !== undefined && body.Buy2Price !== '' ? parseFloat(body.Buy2Price) : null
             };
     

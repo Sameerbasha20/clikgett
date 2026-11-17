@@ -462,8 +462,10 @@ const ordercontroller = {
             const notificationBody = await CommonController.notificationMessages(8, body.OrderSequence);
             await CommonController.Send_Notification(notificationBody, req.UserID);
             resp.status(200).json({ "Status": 1, "Message": "Order placed successfully", "OrderID": createorder.insertId });
-            await OrderLifecycle.addTimeline(createorder.insertId, ORDER_STATUS.RECEIVED, `Order received (${body.PaymentMethod || 'COD'}).`)
+            // The store's SMS alert goes first, so a later timeline error can't stop it (or send a second reply).
             CommonController.sendSmsForNewOrder(createorder.insertId).catch((e) => console.warn(`[order-sms] order ${createorder.insertId}: request failed: ${e.message}`))
+            await OrderLifecycle.addTimeline(createorder.insertId, ORDER_STATUS.RECEIVED, `Order received (${body.PaymentMethod || 'COD'}).`)
+                .catch((e) => console.warn(`order ${createorder.insertId}: timeline entry failed: ${e && e.message}`))
 
         }
         catch (err) {

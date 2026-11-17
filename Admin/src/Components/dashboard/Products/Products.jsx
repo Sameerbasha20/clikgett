@@ -1368,7 +1368,7 @@ function Warehouse() {
                                                 )}
                                             </div>
                                             <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "#64748b", lineHeight: 1.4 }}>
-                                                This product's value does not count towards the free-delivery minimum. A cart with only such products always pays the delivery fee.
+                                                Any order with this product pays the delivery fee (no free delivery from the minimum order, offers or membership).
                                             </p>
                                         </div>
                                     </div>
