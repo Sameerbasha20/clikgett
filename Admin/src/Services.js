@@ -593,6 +593,7 @@ export const Services = {
     updateAbandonedCartStatus: (method = "POST", body, token) => httpcall("carts/abandoned/status", method, body, token),
     getAbandonedCartDetails: (method = "POST", body, token) => httpcall("carts/abandoned/details", method, body, token),
     sendAbandonedCartReminders: (token) => httpcall("carts/abandoned/trigger-notifications", "POST", {}, token),
+    notifyAbandonedCartUser: (body, token) => httpcall("carts/abandoned/notify", "POST", body, token),
     // Milestones / Rewards Services
     getMilestones: (method = "GET", body = null, token) => httpcall("milestones/config", method, body, token),
     getAllRewards: (method = "GET", body = null, token) => httpcall("rewards/all", method, body, token),
@@ -705,6 +706,9 @@ export const Services = {
     // Two-Factor Authentication (2FA)
     send2FASms: (method = "POST", body) => httpcall("adminuser/send-2fa-sms", method, body),
     verify2FA: (method = "POST", body) => httpcall("adminuser/verify-2fa", method, body),
+    // Login with OTP (registered mobile number + SMS code)
+    sendAdminLoginOtp: (body) => httpcall("adminuser/login-otp/send", "POST", body),
+    verifyAdminLoginOtp: (body) => httpcall("adminuser/login-otp/verify", "POST", body),
     reset2FA: (method = "POST", body = {}, token, adminId) => httpcall(`adminuser/reset-2fa/${adminId}`, method, body, token),
     get2FAStatus: (method = "GET", body = null, token) => httpcall("adminuser/2fa-status", method, body, token),
     // Global Search

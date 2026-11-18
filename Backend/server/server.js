@@ -114,11 +114,11 @@ const limiter = (windowMinutes, max, message) => rateLimit({
 const adminPrefixes = ['/api/adminuser', '/api/adminusers', '/api/admin'];
 app.use([
     '/api/users/login/sendotp', '/api/users/signup/sendotp', '/api/deliveryboy/sendotp',
-    ...adminPrefixes.map((p) => `${p}/send-2fa-sms`)
+    ...adminPrefixes.flatMap((p) => [`${p}/send-2fa-sms`, `${p}/login-otp/send`])
 ], limiter(10, 20, 'Too many code requests from this network. Please try again in a few minutes.'));
 app.use([
     '/api/users/login/verifyotp', '/api/deliveryboy/login',
-    ...adminPrefixes.flatMap((p) => [`${p}/login`, `${p}/verify-2fa`])
+    ...adminPrefixes.flatMap((p) => [`${p}/login`, `${p}/verify-2fa`, `${p}/login-otp/verify`])
 ], limiter(10, 40, 'Too many login attempts from this network. Please try again in a few minutes.'));
 app.use('/api', limiter(1, parseInt(process.env.API_RATE_LIMIT_PER_MINUTE, 10) || 600,
     'Too many requests. Please slow down.'));
@@ -215,6 +215,8 @@ try {
             PaymentRecovery.start();
             require('./services/CustomerRewards').start();
             require('./services/Housekeeping').start();
+            // Abandoned-cart detection and reminders (active 0-4h, grace 4-6h, abandoned 6h+).
+            require('./services/RetentionEngine').startAbandonedCartRunner();
         }
         // Say in the logs why the database is unreachable (hosts hide /health until it passes).
         require('./utils/db').query('SELECT 1', (err) => {

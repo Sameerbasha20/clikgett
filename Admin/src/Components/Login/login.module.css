@@ -78,7 +78,8 @@
     font-size: 1rem;
     font-weight: inherit;
 }
-.login-form form input[type="submit"] {
+.login-form form input[type="submit"],
+.login-form form input[type="button"] {
     width: 92%;
     height: 3rem;
     background-color: rgba(14, 159, 110, 1);
@@ -90,8 +91,13 @@
     cursor: pointer;
     transition: 500ms;
 }
-.login-form form input[type="submit"]:hover {
+.login-form form input[type="submit"]:hover,
+.login-form form input[type="button"]:hover {
     background-color: #0d8b61;
+}
+.login-form form input:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
 }
 .border {
     padding-bottom: 2rem;

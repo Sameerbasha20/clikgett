@@ -15,7 +15,8 @@ const TOKEN = 'http://clikgett-media.local/';
 // Upload links (PUT) always point at this backend's own /media/, never at PUBLIC_MEDIA_BASE_URL:
 // a CDN in front of the bucket (CloudFront) serves reads only.
 const UPLOAD_TOKEN = 'http://clikgett-media-upload.local/';
-const PUBLIC_PREFIXES = ['Products/', 'Categories/', 'SubCategories/', 'Banners/', 'Sections/', 'Users/', 'deliveryboys/'];
+// Notifications/: pictures on admin push notifications (shown to every customer).
+const PUBLIC_PREFIXES = ['Products/', 'Categories/', 'SubCategories/', 'Banners/', 'Sections/', 'Users/', 'deliveryboys/', 'Notifications/'];
 const SIGNED_LINK_MINUTES = 60;
 
 const isPublicKey = (key) => PUBLIC_PREFIXES.some((p) => key.startsWith(p));
@@ -125,4 +126,25 @@ function receive(storage) {
     };
 }
 
-module.exports = { TOKEN, urlFor, uploadUrlFor, isPublicKey, rewriteResponses, serve, receive };
+/**
+ * A media URL as the outside world can fetch it, for places that are not JSON responses
+ * (e.g. push notification payloads sent to Firebase): TOKEN becomes PUBLIC_MEDIA_BASE_URL,
+ * or this server's own /media/ address for the request.
+ */
+function publicUrl(url, req) {
+    const s = String(url || '');
+    return s.startsWith(TOKEN) ? baseFor(req) + s.slice(TOKEN.length) : s;
+}
+
+/**
+ * The portable TOKEN form of a URL that points at this server's media (as the admin panel
+ * received it, already rewritten), so stored values keep working if the domain changes.
+ * Other URLs are returned unchanged.
+ */
+function toStoredUrl(url) {
+    const s = String(url || '').trim();
+    const m = s.match(/^https?:\/\/[^/]+\/media\/(.+)$/);
+    return m ? TOKEN + m[1].split('?')[0] : s;
+}
+
+module.exports = { TOKEN, urlFor, uploadUrlFor, isPublicKey, rewriteResponses, serve, receive, publicUrl, toStoredUrl };

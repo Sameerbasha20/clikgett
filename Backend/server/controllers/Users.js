@@ -871,7 +871,7 @@ const usercontroller = {
         let query; // per-request (were implicit globals)
         try {
             query = "SELECT N.NotificationID,N.UserID,N.Title,N.Status,N.Type,N.Message,N.CreatedAt,\
-            N.UpdatedAt,N.IsRead,N.OrderID FROM UserNotifications N where N.UserID=? order by N.CreatedAt desc"
+            N.UpdatedAt,N.IsRead,N.OrderID,N.ImageUrl FROM UserNotifications N where N.UserID=? order by N.CreatedAt desc"
             let results = await CommonController.commonget(query, [req.UserID]);
             // Older notifications have no OrderID: read it from the text, and only keep
             // ids of this customer's own orders.

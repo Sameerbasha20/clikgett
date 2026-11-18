@@ -25,6 +25,7 @@ router
 .get('/abandoned/:id', util.authenticate.adminAuthenticate, cartcontroller.getAbandonedCartDetails)
 .post('/abandoned/status', util.authenticate.adminAuthenticate, cartcontroller.updateAbandonedCartStatus)
 .post('/abandoned/details', util.authenticate.adminAuthenticate, cartcontroller.getAbandonedCartDetails)
+.post('/abandoned/notify', util.authenticate.adminAuthenticate, cartcontroller.notifyAbandonedCartUser)
 
 module.exports=router
 

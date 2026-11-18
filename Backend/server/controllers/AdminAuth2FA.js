@@ -66,11 +66,25 @@ const getSmsNumbers = (user) => {
 
 const maskNumber = (number) => `******${number.slice(-4)}`;
 
+// "+91 98765 43210", "09876543210" and "9876543210" all become "9876543210"; anything else null.
+const normaliseMobile = (value) => {
+    const digits = String(value || '').replace(/[\s-]/g, '').replace(/^(\+?91|0)(?=[6-9]\d{9}$)/, '');
+    return /^[6-9]\d{9}$/.test(digits) ? digits : null;
+};
+
+// Login-with-OTP (no password) settings. Its codes are hashed with a different prefix than
+// 2FA SMS codes, so a code sent for one can never be used for the other.
+const LOGIN_OTP_TTL_SECONDS = 300;
+const MAX_FAILED_ATTEMPTS = 5;
+const LOCK_MINUTES = 15;
+
 // Keyed with the server secret so a leaked hash can't be brute-forced over all 10^6 codes.
 const hashSmsCode = (adminId, code) => crypto
     .createHmac('sha256', process.env.SECRET_KEY)
     .update(`${adminId}:${code}`)
     .digest('hex');
+
+const hashLoginOtp = (adminId, code) => hashSmsCode(adminId, `login:${code}`);
 
 // TwoFactorLastUsedTimestamp holds the last TOTP time-step (30s). Older demo-OTP logins
 // stored Unix seconds there, which made every authenticator code look like a replay.
@@ -111,23 +125,28 @@ const AdminAuth2FA = {
     // Step 1: Verify primary credentials and initiate 2FA
     login: async (req, resp) => {
         try {
-            const { EmailID, Password } = req.body || {};
-            if (!EmailID || !Password) {
-                return resp.status(400).json({ Status: 0, Message: "Email and password are required" });
+            // EmailID may hold the admin's email or their registered 10-digit mobile number.
+            const body = req.body || {};
+            const { Password } = body;
+            const identifier = String(body.EmailID || body.MobileNumber || '').trim();
+            if (!identifier || !Password) {
+                return resp.status(400).json({ Status: 0, Message: "Email or mobile number, and password, are required" });
             }
 
-            const cleanEmail = String(EmailID).trim();
-            const users = await queryAsync(
-                "SELECT * FROM AdminUsers WHERE EmailID = ? AND Role = 1 AND Status = 1",
-                [cleanEmail]
-            );
+            const mobile = normaliseMobile(identifier);
+            const users = mobile
+                ? await queryAsync("SELECT * FROM AdminUsers WHERE MobileNumber = ? AND Role = 1 AND Status = 1", [mobile])
+                : await queryAsync("SELECT * FROM AdminUsers WHERE EmailID = ? AND Role = 1 AND Status = 1", [identifier]);
 
-            if (users.length === 0) {
-                await auditLog(null, cleanEmail, 'LOGIN_FAILED', 'FAILURE', 'Admin email not found', req);
-                return resp.status(400).json({ Status: 0, Message: "Invalid email or password" });
+            // A mobile number shared by two admin accounts can't say which one is logging in.
+            if (users.length !== 1) {
+                const why = users.length ? 'Mobile number matches more than one admin' : 'Admin not found';
+                await auditLog(null, identifier.slice(0, 100), 'LOGIN_FAILED', 'FAILURE', why, req);
+                return resp.status(400).json({ Status: 0, Message: "Invalid login details or password" });
             }
 
             const user = users[0];
+            const cleanEmail = user.EmailID;
 
             // Hashed passwords (scrypt); older plain/MD5 rows are upgraded on a successful login.
             const check = passwords.verify(Password, user.Password);
@@ -136,7 +155,7 @@ const AdminAuth2FA = {
             }
             if (!check.ok) {
                 await auditLog(user.AdminID, cleanEmail, 'LOGIN_FAILED', 'FAILURE', 'Incorrect password', req);
-                return resp.status(400).json({ Status: 0, Message: "Invalid email or password" });
+                return resp.status(400).json({ Status: 0, Message: "Invalid login details or password" });
             }
 
             // Check if account is temporarily locked due to failed 2FA attempts
@@ -228,6 +247,145 @@ const AdminAuth2FA = {
             }
         } catch (err) {
             console.error("Exception in 2FA login:", err);
+            return resp.status(500).json({ Status: 0, Message: "Internal server error during login" });
+        }
+    },
+
+    // ── Login with OTP (no password) ─────────────────────────────────────────────
+    // Second way in, chosen by the store: the admin enters their registered mobile number and
+    // gets a 6-digit SMS code. The code goes only to the admin's own MobileNumber. Failed codes
+    // count towards the same 5-attempt / 15-minute lock as 2FA, and every step is audited.
+
+    // Step 1: send the code. The reply never says whether the number is registered.
+    sendLoginOtp: async (req, resp) => {
+        const generic = { Status: 1, Message: "If this number belongs to an admin account, a login code has been sent to it.", resendAfterSeconds: SMS_RESEND_SECONDS };
+        try {
+            const mobile = normaliseMobile((req.body || {}).MobileNumber);
+            if (!mobile) {
+                return resp.status(400).json({ Status: 0, Message: "Please enter a valid 10-digit mobile number" });
+            }
+
+            const users = await queryAsync("SELECT * FROM AdminUsers WHERE MobileNumber = ? AND Role = 1 AND Status = 1", [mobile]);
+            if (users.length !== 1) {
+                const why = users.length ? 'Mobile number matches more than one admin' : 'No admin with this mobile number';
+                await auditLog(null, maskNumber(mobile), 'LOGIN_OTP_REQUEST', 'FAILURE', why, req);
+                return resp.status(200).json(generic);
+            }
+            const user = users[0];
+
+            if (user.TwoFactorLockedUntil && new Date(user.TwoFactorLockedUntil) > new Date()) {
+                const remainingMins = Math.ceil((new Date(user.TwoFactorLockedUntil) - new Date()) / 60000);
+                return resp.status(403).json({ Status: 0, Message: `Account locked due to failed attempts. Please try again in ${remainingMins} minute(s).` });
+            }
+
+            const sinceLastSend = user.TwoFactorSmsSentAt ? Date.now() - new Date(user.TwoFactorSmsSentAt).getTime() : Infinity;
+            if (sinceLastSend < SMS_RESEND_SECONDS * 1000) {
+                const waitSecs = Math.ceil((SMS_RESEND_SECONDS * 1000 - sinceLastSend) / 1000);
+                return resp.status(429).json({ Status: 0, Message: `Please wait ${waitSecs} seconds before requesting another code.` });
+            }
+
+            // Local development only (NODE_ENV=development + ADMIN_2FA_DEMO_OTP): fixed demo code, no SMS.
+            const demo = isDemoOtpEnabled();
+            const code = demo ? getDemoOtpValue() : String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+            await queryAsync(
+                "UPDATE AdminUsers SET TwoFactorSmsCodeHash = ?, TwoFactorSmsExpiresAt = ?, TwoFactorSmsSentAt = ? WHERE AdminID = ?",
+                [hashLoginOtp(user.AdminID, code), new Date(Date.now() + LOGIN_OTP_TTL_SECONDS * 1000), new Date(), user.AdminID]
+            );
+
+            if (!demo) {
+                const CommonController = require('./CommonController');
+                const sent = await CommonController.sendSms(mobile, code).catch((e) => {
+                    console.error(`[AdminAuth2FA] login OTP SMS to ${maskNumber(mobile)} failed:`, e.message);
+                    return false;
+                });
+                if (!sent) {
+                    await queryAsync("UPDATE AdminUsers SET TwoFactorSmsSentAt = NULL, TwoFactorSmsCodeHash = NULL WHERE AdminID = ?", [user.AdminID]);
+                    await auditLog(user.AdminID, user.EmailID, 'LOGIN_OTP_SEND_FAILED', 'FAILURE', `SMS provider rejected ${maskNumber(mobile)}`, req);
+                    return resp.status(502).json({ Status: 0, Message: "Could not send the login code. Please try again or log in with your password." });
+                }
+            } else {
+                console.log(`[AdminAuth2FA:DevMode] Login OTP for ${maskNumber(mobile)}: ${code}`);
+            }
+
+            await auditLog(user.AdminID, user.EmailID, 'LOGIN_OTP_SENT', 'SUCCESS', `Sent to ${maskNumber(mobile)}`, req);
+            return resp.status(200).json(demo ? { ...generic, isDemoOtp: true, demoOtp: code } : generic);
+        } catch (err) {
+            console.error("Exception in sendLoginOtp:", err);
+            return resp.status(500).json({ Status: 0, Message: "Internal server error sending login code" });
+        }
+    },
+
+    // Step 2: check the code and start the admin session.
+    verifyLoginOtp: async (req, resp) => {
+        try {
+            const body = req.body || {};
+            const mobile = normaliseMobile(body.MobileNumber);
+            const otp = String(body.OTP || body.otp || '').trim();
+            if (!mobile || !/^\d{6}$/.test(otp)) {
+                return resp.status(400).json({ Status: 0, Message: "Enter your mobile number and the 6-digit code" });
+            }
+
+            const users = await queryAsync("SELECT * FROM AdminUsers WHERE MobileNumber = ? AND Role = 1 AND Status = 1", [mobile]);
+            if (users.length !== 1) {
+                return resp.status(400).json({ Status: 0, Message: "This code is not valid. Please request a new one." });
+            }
+            const user = users[0];
+
+            if (user.TwoFactorLockedUntil && new Date(user.TwoFactorLockedUntil) > new Date()) {
+                const remainingMins = Math.ceil((new Date(user.TwoFactorLockedUntil) - new Date()) / 60000);
+                return resp.status(403).json({ Status: 0, Message: `Account locked due to failed attempts. Please try again in ${remainingMins} minute(s).` });
+            }
+
+            const expired = !user.TwoFactorSmsCodeHash || !user.TwoFactorSmsExpiresAt || new Date(user.TwoFactorSmsExpiresAt) <= new Date();
+            if (expired) {
+                return resp.status(400).json({ Status: 0, Message: "This code has expired or was already used. Please request a new one." });
+            }
+
+            const expected = Buffer.from(user.TwoFactorSmsCodeHash, 'hex');
+            const actual = Buffer.from(hashLoginOtp(user.AdminID, otp), 'hex');
+            const ok = expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+
+            if (!ok) {
+                const attempts = (user.TwoFactorFailedAttempts || 0) + 1;
+                const lockUntil = attempts >= MAX_FAILED_ATTEMPTS ? new Date(Date.now() + LOCK_MINUTES * 60 * 1000) : null;
+                await queryAsync("UPDATE AdminUsers SET TwoFactorFailedAttempts = ?, TwoFactorLockedUntil = ? WHERE AdminID = ?", [attempts, lockUntil, user.AdminID]);
+                await auditLog(user.AdminID, user.EmailID, 'LOGIN_OTP_FAILED', 'FAILURE', `Attempt ${attempts}${lockUntil ? ' - account locked' : ''}`, req);
+                if (lockUntil) {
+                    return resp.status(403).json({ Status: 0, Message: `Too many wrong codes. Account locked for ${LOCK_MINUTES} minutes.` });
+                }
+                return resp.status(400).json({ Status: 0, Message: `Wrong code. ${MAX_FAILED_ATTEMPTS - attempts} attempt(s) left before a temporary lock.` });
+            }
+
+            // One use only: clear the code and the failure counter in the same statement, and only if
+            // the stored code is still this one (so two parallel requests can't both log in).
+            const used = await queryAsync(
+                `UPDATE AdminUsers SET TwoFactorSmsCodeHash = NULL, TwoFactorSmsExpiresAt = NULL,
+                        TwoFactorFailedAttempts = 0, TwoFactorLockedUntil = NULL
+                  WHERE AdminID = ? AND TwoFactorSmsCodeHash = ?`,
+                [user.AdminID, user.TwoFactorSmsCodeHash]
+            );
+            if (!used || used.affectedRows !== 1) {
+                return resp.status(400).json({ Status: 0, Message: "This code was already used. Please request a new one." });
+            }
+
+            await auditLog(user.AdminID, user.EmailID, 'LOGIN_OTP_SUCCESS', 'SUCCESS', `Logged in with SMS code to ${maskNumber(mobile)}`, req);
+
+            const authToken = jwt.sign({ AdminID: user.AdminID, Role: user.Role }, process.env.SECRET_KEY, { expiresIn: 7200 });
+            return resp.status(200).json({
+                Status: 1,
+                Message: "Admin authentication successful",
+                token: authToken,
+                userDetails: {
+                    AdminID: user.AdminID,
+                    FirstName: user.FirstName,
+                    LastName: user.LastName,
+                    EmailID: user.EmailID,
+                    Role: user.Role,
+                    AdminRole: adminRoles.normaliseRole(user.AdminRole)
+                }
+            });
+        } catch (err) {
+            console.error("Exception in verifyLoginOtp:", err);
             return resp.status(500).json({ Status: 0, Message: "Internal server error during login" });
         }
     },

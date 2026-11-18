@@ -29,6 +29,7 @@ const MIGRATIONS = [
     require('./delivery_saved_migration'),
     require('./store_notice_and_slots_migration'),
     require('./membership_v2_migration'),
+    require('./notification_images_and_milestones_migration'),
 ];
 
 (async () => {

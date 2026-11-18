@@ -55,11 +55,80 @@ function Login() {
     const [sendingSms, setSendingSms] = useState(false);
     const [resendIn, setResendIn] = useState(0);
 
+    // First step: "password" (email or mobile + password, then 2FA) or "otp" (mobile + SMS code).
+    const [loginMode, setLoginMode] = useState("password");
+    const [otpMobile, setOtpMobile] = useState("");
+    const [otpCode, setOtpCode] = useState("");
+    const [otpSent, setOtpSent] = useState(false);
+    const [otpDemo, setOtpDemo] = useState("");
+    const [otpBusy, setOtpBusy] = useState(false);
+    const [otpResendIn, setOtpResendIn] = useState(0);
+
     useEffect(() => {
         if (resendIn <= 0) return undefined;
         const timer = setTimeout(() => setResendIn(resendIn - 1), 1000);
         return () => clearTimeout(timer);
     }, [resendIn]);
+
+    useEffect(() => {
+        if (otpResendIn <= 0) return undefined;
+        const timer = setTimeout(() => setOtpResendIn(otpResendIn - 1), 1000);
+        return () => clearTimeout(timer);
+    }, [otpResendIn]);
+
+    const startSession = (res) => {
+        sessionStorage.setItem("admindata", JSON.stringify(res.userDetails));
+        sessionStorage.setItem("token", res.token);
+        toast.success("Welcome to the Admin Portal.", { position: "top-center", autoClose: 1500 });
+        Navigate("/dashboard");
+    };
+
+    const handleSendLoginOtp = () => {
+        const mobile = otpMobile.replace(/\D/g, "").slice(-10);
+        if (!/^[6-9]\d{9}$/.test(mobile)) {
+            toast.error("Please enter your registered 10-digit mobile number");
+            return;
+        }
+        setOtpBusy(true);
+        Services.sendAdminLoginOtp({ MobileNumber: mobile })
+            .then((res) => {
+                setOtpBusy(false);
+                if (res.Status === 1) {
+                    setOtpSent(true);
+                    setOtpDemo(res.demoOtp || "");
+                    setOtpResendIn(res.resendAfterSeconds || 30);
+                    toast.success(res.Message, { position: "top-center", autoClose: 3000 });
+                } else {
+                    toast.error(res.Message || "Could not send the login code");
+                }
+            })
+            .catch(() => {
+                setOtpBusy(false);
+                toast.error("Error sending the login code. Please try again.");
+            });
+    };
+
+    const handleVerifyLoginOtp = (e) => {
+        e.preventDefault();
+        if (!/^\d{6}$/.test(otpCode)) {
+            toast.error("Please enter the 6-digit code");
+            return;
+        }
+        setOtpBusy(true);
+        Services.verifyAdminLoginOtp({ MobileNumber: otpMobile.replace(/\D/g, "").slice(-10), OTP: otpCode })
+            .then((res) => {
+                setOtpBusy(false);
+                if (res.Status === 1 && res.token) {
+                    startSession(res);
+                } else {
+                    toast.error(res.Message || "Login failed. Please try again.");
+                }
+            })
+            .catch(() => {
+                setOtpBusy(false);
+                toast.error("Error verifying the code. Please try again.");
+            });
+    };
 
     const onSubmit = (data) => {
         const body = JSON.stringify(data);
@@ -207,15 +276,91 @@ function Login() {
                     {!is2FAStep ? (
                         <>
                             <h3>Admin Login</h3>
+                            <div role="tablist" style={{ display: "flex", gap: "0.3rem", backgroundColor: "#f3f4f6", padding: "0.25rem", borderRadius: "8px", margin: "0 2.5rem 0.5rem" }}>
+                                <button type="button" role="tab" aria-selected={loginMode === "password"} onClick={() => setLoginMode("password")} style={methodTabStyle(loginMode === "password")}>
+                                    <FaKey size={12} /> Password
+                                </button>
+                                <button type="button" role="tab" aria-selected={loginMode === "otp"} onClick={() => setLoginMode("otp")} style={methodTabStyle(loginMode === "otp")}>
+                                    <FaSms size={14} /> Login with OTP
+                                </button>
+                            </div>
+                            {loginMode === "otp" ? (
+                                <form onSubmit={handleVerifyLoginOtp}>
+                                    <div className={LoginClasses["form-control"]}>
+                                        <label htmlFor="otp-mobile">Registered Mobile Number</label>
+                                        <input
+                                            id="otp-mobile"
+                                            type="tel"
+                                            inputMode="numeric"
+                                            autoComplete="tel-national"
+                                            placeholder="98765 43210"
+                                            value={otpMobile}
+                                            disabled={otpSent}
+                                            onChange={(e) => setOtpMobile(e.target.value.replace(/[^\d+\s]/g, "").slice(0, 14))}
+                                        />
+                                    </div>
+                                    {otpSent && (
+                                        <div className={LoginClasses["form-control"]}>
+                                            <label htmlFor="otp-code">6-Digit Code</label>
+                                            <input
+                                                id="otp-code"
+                                                type="text"
+                                                inputMode="numeric"
+                                                autoComplete="one-time-code"
+                                                maxLength={6}
+                                                autoFocus
+                                                placeholder="123456"
+                                                value={otpCode}
+                                                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                                                style={{ letterSpacing: "6px", textAlign: "center", fontWeight: 700 }}
+                                            />
+                                            {otpDemo && (
+                                                <p style={{ fontSize: "0.8rem", color: "#92400e", margin: "0.3rem 0 0" }}>
+                                                    Development demo code: <strong>{otpDemo}</strong>
+                                                </p>
+                                            )}
+                                            <p style={{ fontSize: "0.78rem", color: "#6b7280", margin: "0.3rem 0 0" }}>
+                                                The code is valid for 5 minutes.
+                                            </p>
+                                        </div>
+                                    )}
+                                    {otpSent ? (
+                                        <input type="submit" value={otpBusy ? "Verifying..." : "Verify & Log In"} disabled={otpBusy} />
+                                    ) : (
+                                        <input type="button" value={otpBusy ? "Sending..." : "Send Code"} disabled={otpBusy} onClick={handleSendLoginOtp} />
+                                    )}
+                                    {otpSent && (
+                                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%", fontSize: "0.85rem" }}>
+                                            <button
+                                                type="button"
+                                                onClick={() => { setOtpSent(false); setOtpCode(""); setOtpDemo(""); }}
+                                                style={{ background: "none", border: "none", color: "#6b7280", cursor: "pointer", padding: 0 }}
+                                            >
+                                                Change number
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={handleSendLoginOtp}
+                                                disabled={otpBusy || otpResendIn > 0}
+                                                style={{ background: "none", border: "none", color: "#0e9f6e", cursor: otpResendIn > 0 ? "not-allowed" : "pointer", padding: 0, opacity: otpResendIn > 0 ? 0.6 : 1 }}
+                                            >
+                                                {otpResendIn > 0 ? `Resend in ${otpResendIn}s` : "Resend code"}
+                                            </button>
+                                        </div>
+                                    )}
+                                    <span className={LoginClasses.border}></span>
+                                </form>
+                            ) : (
                             <form onSubmit={handleSubmit(onSubmit)}>
                                 <div className={LoginClasses["form-control"]}>
-                                    <label htmlFor="email">Email Address</label>
+                                    <label htmlFor="email">Email or Mobile Number</label>
                                     <input
                                         id="email"
-                                        type="email"
-                                        placeholder="admin@clikgett.com"
+                                        type="text"
+                                        autoComplete="username"
+                                        placeholder="admin@clikgett.com or 98765 43210"
                                         {...register("EmailID", {
-                                            required: "Email is required!",
+                                            required: "Email or mobile number is required!",
                                         })}
                                     />
                                     {errors?.EmailID && (
@@ -243,7 +388,7 @@ function Login() {
                                 <input type="submit" value="Log In" />
                                 <span className={LoginClasses.border}></span>
                             </form>
-
+                            )}
                         </>
                     ) : (
                         <div style={{ padding: "0 2.5rem" }}>

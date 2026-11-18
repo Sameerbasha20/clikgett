@@ -22,8 +22,6 @@ function Milestones() {
     // Form State
     const [rewardId, setRewardId] = useState(null);
     const [rewardName, setRewardName] = useState("");
-    const [rewardType, setRewardType] = useState("wallet_credit");
-    const [triggerType, setTriggerType] = useState("order_count");
     const [triggerValue, setTriggerValue] = useState("");
     const [rewardValue, setRewardValue] = useState("");
     const [description, setDescription] = useState("");
@@ -61,8 +59,6 @@ function Milestones() {
     const resetForm = () => {
         setRewardId(null);
         setRewardName("");
-        setRewardType("wallet_credit");
-        setTriggerType("order_count");
         setTriggerValue("");
         setRewardValue("");
         setDescription("");
@@ -72,8 +68,6 @@ function Milestones() {
     const handleOpenEdit = (reward) => {
         setRewardId(reward.RewardID);
         setRewardName(reward.RewardName);
-        setRewardType(reward.RewardType);
-        setTriggerType(reward.TriggerType);
         setTriggerValue(reward.TriggerValue);
         setRewardValue(reward.RewardValue);
         setDescription(reward.Description || "");
@@ -91,8 +85,8 @@ function Milestones() {
         const payload = {
             RewardID: rewardId,
             RewardName: rewardName,
-            RewardType: rewardType,
-            TriggerType: triggerType,
+            RewardType: "wallet_credit",
+            TriggerType: "order_count",
             TriggerValue: parseFloat(triggerValue),
             RewardValue: parseFloat(rewardValue),
             Description: description,
@@ -153,49 +147,16 @@ function Milestones() {
                         </div>
                     ) : (
                         <>
-                            {/* Standard Milestone Tiers (10, 50, 100 orders) */}
-                            <div className="row g-3 mb-4">
-                                <div className="col-md-4">
-                                    <div className="card border-primary h-100 shadow-sm">
-                                        <div className="card-body">
-                                            <div className="d-flex justify-content-between align-items-center mb-2">
-                                                <h5 className="card-title text-primary mb-0">Tier 1: Bronze</h5>
-                                                <FaAward className="text-primary fs-4" />
-                                            </div>
-                                            <p className="card-text text-muted">Threshold: <strong>10 Completed Orders</strong></p>
-                                            <div className="alert alert-light border mb-0">
-                                                Reward: <strong>₹50 ClikGett Cash Credit</strong> on reaching 10 orders
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="col-md-4">
-                                    <div className="card border-info h-100 shadow-sm">
-                                        <div className="card-body">
-                                            <div className="d-flex justify-content-between align-items-center mb-2">
-                                                <h5 className="card-title text-info mb-0">Tier 2: Silver</h5>
-                                                <FaAward className="text-info fs-4" />
-                                            </div>
-                                            <p className="card-text text-muted">Threshold: <strong>50 Completed Orders</strong></p>
-                                            <div className="alert alert-light border mb-0">
-                                                Reward: <strong>₹250 ClikGett Cash Credit</strong> on reaching 50 orders
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="col-md-4">
-                                    <div className="card border-warning h-100 shadow-sm">
-                                        <div className="card-body">
-                                            <div className="d-flex justify-content-between align-items-center mb-2">
-                                                <h5 className="card-title text-warning mb-0">Tier 3: Gold</h5>
-                                                <FaAward className="text-warning fs-4" />
-                                            </div>
-                                            <p className="card-text text-muted">Threshold: <strong>100 Completed Orders</strong></p>
-                                            <div className="alert alert-light border mb-0">
-                                                Reward: <strong>₹500 ClikGett Cash Credit</strong> on reaching 100 orders
-                                            </div>
-                                        </div>
-                                    </div>
+                            {/* How milestones work (the old Bronze/Silver/Gold cards were fixed examples, not real settings) */}
+                            <div className="alert alert-success d-flex gap-3 align-items-start mb-4" role="note">
+                                <FaAward className="fs-3 flex-shrink-0 mt-1" />
+                                <div>
+                                    <strong>How milestone rewards work</strong>
+                                    <ul className="mb-0 mt-1 ps-3" style={{ fontSize: "0.9rem" }}>
+                                        <li>When a customer's delivered orders reach a milestone, the ClikGett Cash is added to their wallet automatically and they get a notification.</li>
+                                        <li>Each milestone is paid once per customer. Customers already past a milestone are paid on their next delivered order.</li>
+                                        <li>Active milestones show in the customer app (e.g. "4 orders to Silver Saver"). With no active milestones, the app hides the milestone card.</li>
+                                    </ul>
                                 </div>
                             </div>
 
@@ -219,7 +180,7 @@ function Milestones() {
                                             {rewardsList.length === 0 ? (
                                                 <tr>
                                                     <td colSpan="7" className="text-center py-4 text-muted">
-                                                        No custom milestone rules configured yet.
+                                                        No milestones yet. Customers see no milestone card until you add one.
                                                     </td>
                                                 </tr>
                                             ) : (
@@ -234,7 +195,9 @@ function Milestones() {
                                                         </td>
                                                         <td>
                                                             <span className="badge bg-success">
-                                                                {r.RewardType === 'wallet_credit' ? `₹${r.RewardValue} Wallet` : `${r.RewardType}: ${r.RewardValue}`}
+                                                                {r.RewardType === "wallet_credit"
+                                                                    ? `₹${Number(r.RewardValue)} ClikGett Cash`
+                                                                    : `${r.RewardType}: ${r.RewardValue} (not paid; edit and save to switch to ClikGett Cash)`}
                                                             </span>
                                                         </td>
                                                         <td><small className="text-muted">{r.Description || "N/A"}</small></td>
@@ -269,6 +232,40 @@ function Milestones() {
                                     {paged.pager}
                                 </div>
                             </div>
+
+                            {/* Customers who have been paid a milestone reward */}
+                            <div className="bg-white rounded shadow-sm p-3 mb-4">
+                                <h5 style={{ fontWeight: 600 }} className="mb-3">Recent milestone payouts</h5>
+                                {userProgress.length === 0 ? (
+                                    <p className="text-muted mb-0">No milestone rewards have been paid yet.</p>
+                                ) : (
+                                    <div className="table-responsive">
+                                        <table className="table table-sm align-middle mb-0">
+                                            <thead className="table-light">
+                                                <tr>
+                                                    <th>Customer</th>
+                                                    <th>Milestone</th>
+                                                    <th>Reward</th>
+                                                    <th>Paid on</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {userProgress.slice(0, 50).map((p) => (
+                                                    <tr key={p.UserRewardID}>
+                                                        <td>
+                                                            {[p.FirstName, p.LastName].filter((x) => x && x !== "NA").join(" ") || `Customer #${p.UserID}`}
+                                                            {p.MobileNumber && <small className="text-muted d-block">{p.MobileNumber}</small>}
+                                                        </td>
+                                                        <td>{p.RewardName || `#${p.RewardID}`}{p.TriggerValue ? ` (${p.TriggerValue} orders)` : ""}</td>
+                                                        <td>{p.RewardValue ? `₹${Number(p.RewardValue)}` : "-"}</td>
+                                                        <td>{p.ClaimedAt || p.CompletedAt ? new Date(p.ClaimedAt || p.CompletedAt).toLocaleString("en-IN") : "-"}</td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
                         </>
                     )}
                 </div>
@@ -297,50 +294,33 @@ function Milestones() {
                                         />
                                     </div>
                                     <div className="mb-3">
-                                        <label className="form-label">Trigger Condition</label>
-                                        <select 
-                                            className="form-select" 
-                                            value={triggerType} 
-                                            onChange={(e) => setTriggerType(e.target.value)}
-                                        >
-                                            <option value="order_count">Delivered Order Count</option>
-                                            <option value="total_spend">Total Lifetime Spend (₹)</option>
-                                        </select>
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Threshold Value *</label>
-                                        <input 
-                                            type="number" 
-                                            className="form-control" 
-                                            required 
-                                            value={triggerValue} 
-                                            onChange={(e) => setTriggerValue(e.target.value)} 
+                                        <label className="form-label">Delivered orders needed *</label>
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            step="1"
+                                            className="form-control"
+                                            required
+                                            value={triggerValue}
+                                            onChange={(e) => setTriggerValue(e.target.value)}
                                             placeholder="e.g. 10"
                                         />
+                                        <small className="text-muted">Counted from the customer's delivered orders.</small>
                                     </div>
                                     <div className="mb-3">
-                                        <label className="form-label">Reward Type</label>
-                                        <select 
-                                            className="form-select" 
-                                            value={rewardType} 
-                                            onChange={(e) => setRewardType(e.target.value)}
-                                        >
-                                            <option value="wallet_credit">ClikGett Cash Credit (₹)</option>
-                                            <option value="coupon">Discount Coupon</option>
-                                            <option value="badge">Loyalty Badge</option>
-                                        </select>
-                                    </div>
-                                    <div className="mb-3">
-                                        <label className="form-label">Reward Amount / Value *</label>
-                                        <input 
-                                            type="number" 
-                                            step="0.01" 
-                                            className="form-control" 
-                                            required 
-                                            value={rewardValue} 
-                                            onChange={(e) => setRewardValue(e.target.value)} 
-                                            placeholder="e.g. 50"
+                                        <label className="form-label">ClikGett Cash reward (₹) *</label>
+                                        <input
+                                            type="number"
+                                            min="1"
+                                            max="5000"
+                                            step="0.01"
+                                            className="form-control"
+                                            required
+                                            value={rewardValue}
+                                            onChange={(e) => setRewardValue(e.target.value)}
+                                            placeholder="e.g. 100"
                                         />
+                                        <small className="text-muted">Added to the customer's wallet once, when they reach the milestone. Up to ₹5000.</small>
                                     </div>
                                     <div className="mb-3">
                                         <label className="form-label">Description</label>

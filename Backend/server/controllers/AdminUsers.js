@@ -1069,15 +1069,25 @@ const usercontroller = {
     adminnotification: async (req, resp, next) => {
         let addnoti, results; // per-request (were implicit globals)
         try {
-
+            // Optional picture (uploaded to the Notifications folder, or any https image URL).
+            // Stored in its portable form; the push carries the full public address.
+            const media = require('../utils/media');
+            const rawImage = String((req.body || {}).ImageUrl || '').trim();
+            if (rawImage && !/^https?:\/\/\S+\.(png|jpe?g|webp|gif)(\?\S*)?$/i.test(rawImage)) {
+                return resp.status(400).json({ "status": 0, "Message": "The picture must be a PNG, JPG, WebP or GIF image link" });
+            }
+            const storedImage = rawImage ? media.toStoredUrl(rawImage).slice(0, 500) : null;
+            const body = {
+                Title: req.body.Title,
+                Message: req.body.Message,
+                ImageUrl: storedImage,
+                PushImageUrl: storedImage ? media.publicUrl(storedImage, req) : null,
+            };
 
             results = await getusers()
-            console.log(results, 'results')
             resp.json({ "status": 1, "Message": "Notification send successfully" });
             for (let iterator of results) {
-                addnoti = await CommonController.Send_Notification(req.body, iterator['UserID'], 'admin')
-                console.log(addnoti)
-                // await sendnotifications(body,results[0]['FCMToken'])
+                addnoti = await CommonController.Send_Notification(body, iterator['UserID'], 'admin')
             }
 
             // return resp.json({ "status": 1, "Message": "Notification send successfully" });

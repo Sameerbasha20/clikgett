@@ -857,7 +857,7 @@ function getDistance_googleAPIDistanceMatrix(storelatitude, storeLongitude, body
 cartcontroller.getAbandonedCarts = async (req, resp) => {
     try {
         // Run background sync runner for notifications and logs
-        RetentionEngine.processAbandonedCarts(8).catch(e => console.error('[RetentionEngine] Background sync notice:', e.message));
+        RetentionEngine.processAbandonedCarts(RetentionEngine.ABANDONED_AFTER_HOURS).catch(e => console.error('[RetentionEngine] Background sync notice:', e.message));
 
         const query = `
             SELECT 
@@ -873,7 +873,7 @@ cartcontroller.getAbandonedCarts = async (req, resp) => {
                 acl.ReminderCount,
                 cart_calc.LastActivity,
                 ROUND(TIMESTAMPDIFF(SECOND, cart_calc.LastActivity, NOW()) / 3600.0, 1) AS HoursSinceActivity,
-                DATE_ADD(cart_calc.LastActivity, INTERVAL 8 HOUR) AS AbandonedAt
+                DATE_ADD(cart_calc.LastActivity, INTERVAL ${RetentionEngine.ABANDONED_AFTER_HOURS} HOUR) AS AbandonedAt
             FROM Carts c
             JOIN (
                 SELECT 
@@ -887,7 +887,7 @@ cartcontroller.getAbandonedCarts = async (req, resp) => {
                 WHERE c_sub.isOrderLinked = 1
                 GROUP BY ci.CartID, c_sub.UpdatedAt, c_sub.created_at
                 HAVING ItemCount > 0
-                   AND LastActivity < DATE_SUB(NOW(), INTERVAL 8 HOUR)
+                   AND LastActivity < DATE_SUB(NOW(), INTERVAL ${RetentionEngine.ABANDONED_AFTER_HOURS} HOUR)
             ) cart_calc ON c.CartID = cart_calc.CartID
             LEFT JOIN AbandonedCartLogs acl ON c.CartID = acl.CartID AND acl.Status = 'active'
             LEFT JOIN Users u ON c.UserID = u.UserID
@@ -949,7 +949,7 @@ cartcontroller.getAbandonedCartDetails = (req, resp) => {
             acl.ReminderCount,
             cart_calc.LastActivity,
             ROUND(TIMESTAMPDIFF(SECOND, cart_calc.LastActivity, NOW()) / 3600.0, 1) AS HoursSinceActivity,
-            DATE_ADD(cart_calc.LastActivity, INTERVAL 8 HOUR) AS AbandonedAt
+            DATE_ADD(cart_calc.LastActivity, INTERVAL ${RetentionEngine.ABANDONED_AFTER_HOURS} HOUR) AS AbandonedAt
         FROM Carts c
         JOIN (
             SELECT 
@@ -999,12 +999,74 @@ cartcontroller.getAbandonedCartDetails = (req, resp) => {
 
 cartcontroller.triggerAbandonedCartNotifications = async (req, resp) => {
     try {
-        const thresholdHours = (req.query && req.query.hours) || (req.body && req.body.hours) || 8;
+        const thresholdHours = (req.query && req.query.hours) || (req.body && req.body.hours) || RetentionEngine.ABANDONED_AFTER_HOURS;
         const result = await RetentionEngine.processAbandonedCarts(parseInt(thresholdHours, 10));
         return resp.json({ Status: 1, ...result });
     } catch (err) {
         console.error('Error triggering abandoned cart notifications:', err);
         return resp.status(500).json({ Status: 0, Message: 'Error triggering notifications' });
+    }
+};
+
+// Admin → one customer: a push notification about the products in their own cart.
+// Body: { CartID, Title?, Message? }. Without Title/Message a reminder naming their items is sent.
+// Respects the customer's "Offers" notification setting; the message is always added to their
+// in-app notification list.
+cartcontroller.notifyAbandonedCartUser = async (req, resp) => {
+    const q = (sql, params = []) => new Promise((resolve, reject) =>
+        pool.query(sql, params, (err, rows) => (err ? reject(err) : resolve(rows))));
+    try {
+        const cartId = parseInt((req.body || {}).CartID, 10);
+        if (!cartId) {
+            return resp.status(400).json({ Status: 0, Message: 'CartID is required' });
+        }
+
+        const [cart] = await q(
+            `SELECT c.CartID, c.UserID, u.FirstName
+               FROM Carts c LEFT JOIN Users u ON u.UserID = c.UserID
+              WHERE c.CartID = ? AND c.isOrderLinked = 1`, [cartId]);
+        if (!cart || !cart.UserID) {
+            return resp.status(404).json({ Status: 0, Message: 'This cart has already been ordered or no longer exists' });
+        }
+
+        const items = await RetentionEngine.getCartItemSnapshot(cartId);
+        if (!items.length) {
+            return resp.status(400).json({ Status: 0, Message: 'This cart is empty' });
+        }
+
+        const names = items.map((i) => i.ProductName).filter(Boolean);
+        const listed = names.length <= 2 ? names.join(' and ') : `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`;
+        const title = String((req.body || {}).Title || '').trim().slice(0, 100)
+            || 'Your cart is waiting';
+        const message = String((req.body || {}).Message || '').trim().slice(0, 500)
+            || `Hi${cart.FirstName ? ` ${cart.FirstName}` : ''}, ${listed} ${names.length === 1 ? 'is' : 'are'} still in your cart. Order now before stock runs out!`;
+
+        // In-app notification list, then the phone notification.
+        await q(`INSERT INTO UserNotifications (UserID, Title, Message, Status, Type, CreatedAt) VALUES (?, ?, ?, 1, 1, NOW())`,
+            [cart.UserID, title, message]);
+        const pushed = await CommonController.send_push_notifications({ Title: title, Message: message }, cart.UserID, 'offers');
+
+        // Count it as a reminder on the cart's abandoned-cart log (creating the log if needed).
+        const totalAmount = items.reduce((sum, i) => sum + (parseFloat(i.Price || 0) * parseInt(i.Quantity || 1, 10)), 0);
+        const updated = await q(
+            `UPDATE AbandonedCartLogs SET ReminderSentAt = NOW(), ReminderCount = ReminderCount + 1, UpdatedAt = NOW()
+              WHERE CartID = ? AND Status = 'active'`, [cartId]);
+        if (!updated.affectedRows) {
+            await q(`INSERT INTO AbandonedCartLogs (UserID, CartID, CartSnapshot, TotalAmount, ItemCount, Status, ReminderSentAt, ReminderCount, CreatedAt, UpdatedAt)
+                     VALUES (?, ?, ?, ?, ?, 'active', NOW(), 1, NOW(), NOW())`,
+                [cart.UserID, cartId, JSON.stringify(items), totalAmount, items.length]);
+        }
+
+        return resp.json({
+            Status: 1,
+            Pushed: pushed === 1,
+            Message: pushed === 1
+                ? 'Notification sent to the customer'
+                : 'Added to the customer\'s in-app notifications. No phone notification: offers are turned off or the app is not registered for notifications.',
+        });
+    } catch (err) {
+        console.error('Error sending abandoned cart notification:', err);
+        return resp.status(500).json({ Status: 0, Message: 'Error sending the notification' });
     }
 };
 

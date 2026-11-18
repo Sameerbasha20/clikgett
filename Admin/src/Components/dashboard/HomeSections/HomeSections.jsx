@@ -108,6 +108,8 @@ const THEME_OPTIONS = [
 function HomeSections() {
     const [sections, setSections] = useState([]);
     const [loading, setLoading] = useState(true);
+    // Why the list failed to load (shown on the page so it can be reported).
+    const [loadError, setLoadError] = useState("");
     const [stats, setStats] = useState({ total: 0, published: 0, draft: 0, scheduled: 0, inactive: 0 });
 
     // Filters and Search
@@ -177,15 +179,24 @@ function HomeSections() {
             .then((res) => {
                 setLoading(false);
                 if (res && (res.status === 1 || res.Status === 1)) {
-                    setSections(res.data || res.Sections || []);
+                    setLoadError("");
+                    setSections(Array.isArray(res.data || res.Sections) ? (res.data || res.Sections) : []);
                     if (res.counts) setStats(res.counts);
+                    if (Array.isArray(res.Warnings) && res.Warnings.length) {
+                        console.warn("Home sections loaded with warnings:", res.Warnings);
+                        toast.warning(`Some section details could not be loaded: ${res.Warnings[0]}`, { autoClose: 8000 });
+                    }
                 } else {
-                    toast.error((res && (res.message || res.Message)) || "Failed to load home sections");
+                    // Keep the reason on the page (not only in a toast) so it can be reported.
+                    const reason = (res && (res.message || res.Message)) || "Failed to load home sections";
+                    setLoadError(reason);
+                    toast.error(reason);
                 }
             })
             .catch((err) => {
                 setLoading(false);
                 console.error(err);
+                setLoadError(`Could not reach the server: ${err && err.message ? err.message : err}`);
                 toast.error("Error loading home sections");
             });
     };
@@ -669,6 +680,16 @@ function HomeSections() {
                             </button>
                         </div>
                     </div>
+
+                    {loadError && !loading && (
+                        <div className="alert alert-danger d-flex justify-content-between align-items-start gap-3" role="alert">
+                            <div>
+                                <strong>Home sections could not be loaded.</strong>
+                                <div style={{ fontSize: "0.85rem", marginTop: "4px", wordBreak: "break-word" }}>{loadError}</div>
+                            </div>
+                            <button className="btn btn-sm btn-outline-danger" onClick={fetchSections}>Try again</button>
+                        </div>
+                    )}
 
                     {/* Table View */}
                     {loading ? (
