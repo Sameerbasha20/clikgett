@@ -143,6 +143,17 @@ const AdminHomeSectionsController = {
 
             const sections = await queryAsync(sectionsSql, queryParams);
 
+            const warnings = [];
+            const loadList = async (label, sectionId, sql) => {
+                try {
+                    return await queryAsync(sql, [sectionId]);
+                } catch (e) {
+                    console.error(`Home section ${sectionId}: could not load its ${label}:`, e.message);
+                    warnings.push(`Section #${sectionId}: could not load its ${label} (${e.sqlMessage || e.message})`);
+                    return [];
+                }
+            };
+
             // Fetch associated products and categories for each section
             for (const section of sections) {
                 // Compatibility aliases
@@ -178,8 +189,10 @@ const AdminHomeSectionsController = {
                     section.computedStatus = 'inactive';
                 }
 
-                // Associated products
-                const products = await queryAsync(`
+                // Associated products, categories and subcategories. If one list can't be loaded
+                // (e.g. a column missing on an older database), the section is still returned with
+                // that list empty and the reason in Warnings, instead of the whole page failing.
+                const products = await loadList('products', section.HomeSectionID, `
                     SELECT p.ProductID, p.ProductName, p.ImageUrl, p.ProductImages, p.Status as ProductStatus,
                            MIN(pv.Price) as Price, MIN(pv.OfferPrice) as OfferPrice, SUM(COALESCE(pv.AvailableQty, 0)) as AvailableQty,
                            hsp.DisplayOrder as ItemOrder
@@ -189,31 +202,29 @@ const AdminHomeSectionsController = {
                     WHERE hsp.HomeSectionID = ?
                     GROUP BY p.ProductID, p.ProductName, p.ImageUrl, p.ProductImages, p.Status, hsp.id, hsp.DisplayOrder
                     ORDER BY hsp.DisplayOrder ASC, hsp.id ASC
-                `, [section.HomeSectionID]);
+                `);
                 section.Products = products || [];
                 section.ProductIds = (products || []).map(p => p.ProductID);
 
-                // Associated categories
-                const categories = await queryAsync(`
+                const categories = await loadList('categories', section.HomeSectionID, `
                     SELECT c.CategoryID, c.CategoryName, c.CategoryImage, c.ImageUrl, c.Status as CategoryStatus,
                            hsc.DisplayOrder as ItemOrder
                     FROM HomeSectionCategories hsc
                     JOIN Categories c ON hsc.CategoryID = c.CategoryID
                     WHERE hsc.HomeSectionID = ?
                     ORDER BY hsc.DisplayOrder ASC, hsc.id ASC
-                `, [section.HomeSectionID]);
+                `);
                 section.Categories = categories || [];
                 section.CategoryIds = (categories || []).map(c => c.CategoryID);
 
-                // Associated subcategories
-                const subcategories = await queryAsync(`
+                const subcategories = await loadList('subcategories', section.HomeSectionID, `
                     SELECT s.SubCategoryID, s.SubCategoryName, s.CategoryID, s.Status as SubCategoryStatus,
                            hss.DisplayOrder as ItemOrder
                     FROM HomeSectionSubcategories hss
                     JOIN SubCategories s ON hss.SubCategoryID = s.SubCategoryID
                     WHERE hss.HomeSectionID = ?
                     ORDER BY hss.DisplayOrder ASC, hss.id ASC
-                `, [section.HomeSectionID]);
+                `);
                 section.Subcategories = subcategories || [];
                 section.SubCategoryIds = (subcategories || []).map(s => s.SubCategoryID);
             }
@@ -224,7 +235,8 @@ const AdminHomeSectionsController = {
                 counts,
                 Sections: sections,
                 data: sections,
-                total: counts.total
+                total: counts.total,
+                Warnings: warnings
             });
         } catch (err) {
             console.error("Error fetching home sections:", err);

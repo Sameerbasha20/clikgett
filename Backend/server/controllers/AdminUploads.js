@@ -3,6 +3,8 @@ const s3 = require('../utils/s3');
 // Upload destinations the admin panel may write to, and the content types allowed in each.
 const FOLDERS = {
     Products: ['image/png', 'image/jpeg', 'image/jpg', 'image/webp'],
+    // Pictures on admin push notifications; GIFs animate in the app's notification list and on iPhone.
+    Notifications: ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'],
     productscsv: ['text/csv', 'application/vnd.ms-excel']
 };
 

@@ -109,6 +109,8 @@ CommonController.Send_Notification = (Body, UserID, Type) => {
                 // Lets the app open the order when the notification is tapped.
                 OrderID: CommonController.orderIdFromNotification(Body),
             }
+            // Optional picture (admin notifications), stored in its portable media form.
+            if (Body.ImageUrl) Insert_Notifications.ImageUrl = String(Body.ImageUrl).slice(0, 500);
 
             console.log('Insert_Notifications', Insert_Notifications)
             let sql = "INSERT INTO UserNotifications  set ?";
@@ -153,6 +155,8 @@ CommonController.send_push_notifications = (Body, UserID, category = 'orders') =
                 data: {
                     title: String(Body.Title || 'ClikGett Notification'),
                     body: String(Body.Message || ''),
+                    // Full public picture address; the app downloads it and shows it in the notification.
+                    ...(Body.PushImageUrl ? { image: String(Body.PushImageUrl) } : {}),
                 },
                 apns: {
                     payload: {

@@ -2,6 +2,7 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import Login from "./Components/Login/login";
+import PageErrorBoundary from "./Components/PageErrorBoundary";
 import Dashboard from "./Components/dashboard/Dashboard/Dashboard";
 import Category from "./Components/dashboard/Category/Category";
 import Customers from "./Components/dashboard/Customers/Customers";
@@ -105,7 +106,16 @@ function App() {
             <Routes>
                 <Route path="/" element={isLoggedIn() ? <Navigate to="/dashboard" replace /> : <Login />} />
                 {pages.map(([path, element]) => (
-                    <Route key={path} path={path} element={<RequireAuth>{element}</RequireAuth>} />
+                    <Route
+                        key={path}
+                        path={path}
+                        element={
+                            <RequireAuth>
+                                {/* A crash shows the error and a Reload button instead of a blank page. */}
+                                <PageErrorBoundary page={path} key={path}>{element}</PageErrorBoundary>
+                            </RequireAuth>
+                        }
+                    />
                 ))}
                 {/* Old links */}
                 <Route path="/buymore" element={<Navigate to="/products" replace />} />

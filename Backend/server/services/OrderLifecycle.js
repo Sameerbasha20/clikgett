@@ -80,11 +80,20 @@ const notifyRider = async (riderId, title, message, data = {}) => {
         const token = rows[0] && rows[0].FCMToken;
         const messaging = getRiderMessaging();
         if (!token || !messaging) return;
+        // New assignments ring with the rider app's own alert sound (res/raw/new_order_alert) on
+        // its "new_order_alert" channel. Older rider apps without that channel still show the
+        // notification, with the phone's default sound.
+        const newOrder = data.type === 'assigned';
         await messaging.send({
             token,
             notification: { title, body: message },
             data: Object.fromEntries(Object.entries({ title, body: message, ...data }).map(([k, v]) => [k, String(v)])),
-            android: { priority: 'high', notification: { channelId: 'orders', sound: 'default' } },
+            android: {
+                priority: 'high',
+                notification: newOrder
+                    ? { channelId: 'new_order_alert', sound: 'new_order_alert', defaultVibrateTimings: false, vibrateTimingsMillis: [0, 400, 200, 400, 200, 600] }
+                    : { channelId: 'orders', sound: 'default' },
+            },
         });
     } catch (err) {
         console.error('rider push failed', err && err.message);
@@ -175,6 +184,12 @@ const runDeliveredRewards = async (order) => {
         if (CommonController.ProcessOrderCashback) await CommonController.ProcessOrderCashback(order.OrderID, order.UserID);
     } catch (err) {
         console.error('cashback failed', err && err.message);
+    }
+    try {
+        // Milestone rewards (e.g. "10 delivered orders → ₹100 ClikGett Cash"), paid once each.
+        await require('./MilestoneRewards').awardForUser(order.UserID);
+    } catch (err) {
+        console.error('milestone reward failed', err && err.message);
     }
 };
 

@@ -1,5 +1,17 @@
 const pool = require('../utils/db');
 
+// Abandoned-cart timings, measured from the cart's last change (adding, removing or changing items):
+//   0-4 hours:  active cart
+//   4-6 hours:  grace period (shown in the admin, no reminder yet)
+//   6+ hours:   abandoned: a reminder is sent and the cart shows in Abandoned Carts
+// (Was 0-6 / 6-8 / 8+; each period was shortened by 2 hours in Nov 2026.)
+const ABANDONED_AFTER_HOURS = 6;
+const GRACE_FROM_HOURS = 4;
+// How often the background check runs, so a cart is picked up soon after it passes 6 hours.
+const SCAN_EVERY_MINUTES = 15;
+// Automatic reminders only for carts idle less than this (older carts still show in the admin).
+const AUTO_REMINDER_MAX_HOURS = 72;
+
 class RetentionEngine {
     /**
      * Query helper with Promise
@@ -36,14 +48,11 @@ class RetentionEngine {
     }
 
     /**
-     * Step 4: Detect carts abandoned for more than 8 hours and sync AbandonedCartLogs
-     * Intended lifecycle:
-     *   0-6h: ACTIVE
-     *   >6-8h: GRACE / MONITORING
-     *   >8h: ABANDONED (last_activity < NOW() - INTERVAL 8 HOUR)
-     * @param {number} thresholdHours default 8
+     * Step 4: Detect abandoned carts and sync AbandonedCartLogs.
+     * Lifecycle (constants at the top of this file): active 0-4h, grace 4-6h, abandoned after 6h.
+     * @param {number} thresholdHours default ABANDONED_AFTER_HOURS
      */
-    static async processAbandonedCarts(thresholdHours = 8) {
+    static async processAbandonedCarts(thresholdHours = ABANDONED_AFTER_HOURS) {
         console.log(`[RetentionEngine] Scanning for carts abandoned > ${thresholdHours} hours...`);
         try {
             // 1. Auto-recover any active logs for carts that have since been ordered (isOrderLinked = 0) or emptied
@@ -144,7 +153,13 @@ class RetentionEngine {
                     LIMIT 1
                 `, [cart.UserID, thresholdHours]);
 
-                if (recentNotif.length === 0) {
+                // One automatic reminder per abandoned cart (a new one only after the customer comes
+                // back, the log is recovered, and the cart is abandoned again), and none for carts
+                // idle longer than AUTO_REMINDER_MAX_HOURS. Admins can still send more by hand.
+                const alreadyReminded = log.length > 0 && Number(log[0].ReminderCount) > 0;
+                const tooOld = Number(cart.HoursSinceActivity) > AUTO_REMINDER_MAX_HOURS;
+
+                if (recentNotif.length === 0 && !alreadyReminded && !tooOld) {
                     const customerName = cart.FirstName ? ` ${cart.FirstName}` : '';
                     const title = '🛒 Items waiting in your cart!';
                     const message = `Hi${customerName}, you left ${cart.ItemCount} item(s) in your cart. Complete your order today before stock runs out!`;
@@ -188,7 +203,11 @@ class RetentionEngine {
                         ItemCount: cart.ItemCount,
                         TotalAmount: totalAmount,
                         Notified: false,
-                        Reason: 'Already notified within interval'
+                        Reason: alreadyReminded
+                            ? 'Already reminded for this cart'
+                            : tooOld
+                                ? `Idle more than ${AUTO_REMINDER_MAX_HOURS} hours`
+                                : 'Already notified within interval'
                     });
                 }
             }
@@ -292,29 +311,49 @@ class RetentionEngine {
     }
 
     /**
-     * Start background automation interval (hourly check for 8-hour abandoned carts)
+     * Abandoned carts only: first check 30 seconds after start, then every SCAN_EVERY_MINUTES.
+     * Started by server.js. (Before Nov 2026 nothing started a runner, so carts were only
+     * picked up when an admin opened Abandoned Carts.)
+     */
+    static startAbandonedCartRunner() {
+        // Automatic reminders message real customers, so they are off unless switched on.
+        // Admins can still remind one customer, or press "Send reminders now".
+        if (String(process.env.ABANDONED_CART_AUTO_REMINDERS || '').toLowerCase() !== 'true') {
+            console.log('[RetentionEngine] Automatic abandoned-cart reminders are off (set ABANDONED_CART_AUTO_REMINDERS=true to turn on)');
+            return;
+        }
+        console.log(`[RetentionEngine] Abandoned carts: ${ABANDONED_AFTER_HOURS}h policy, checked every ${SCAN_EVERY_MINUTES} min`);
+        const run = () => this.processAbandonedCarts(ABANDONED_AFTER_HOURS)
+            .catch((err) => console.error('[RetentionEngine] Error in abandoned carts runner:', err.message));
+        setTimeout(run, 30 * 1000).unref();
+        setInterval(run, SCAN_EVERY_MINUTES * 60 * 1000).unref();
+    }
+
+    /**
+     * Abandoned carts plus win-back coupons. Not started anywhere: win-back coupons are
+     * sent only when triggered (POST /api/promocodes/winback/trigger).
      */
     static startBackgroundRunner() {
-        console.log('[RetentionEngine] Initializing background retention automation (8h abandoned cart policy)...');
+        console.log(`[RetentionEngine] Initializing background retention automation (${ABANDONED_AFTER_HOURS}h abandoned cart policy, checked every ${SCAN_EVERY_MINUTES} min)...`);
         
         // Initial run delayed by 15 seconds to let server finish boot
         setTimeout(async () => {
             try {
-                await this.processAbandonedCarts(8);
+                await this.processAbandonedCarts(ABANDONED_AFTER_HOURS);
                 await this.processWinBackCoupons(14, 'COMEBACK20');
             } catch (err) {
                 console.error('[RetentionEngine] Error during initial background run:', err.message);
             }
         }, 15000);
 
-        // Periodic run every 1 hour for abandoned carts, 6 hours for coupons
+        // Abandoned carts every SCAN_EVERY_MINUTES; win-back coupons every 6 hours
         setInterval(async () => {
             try {
-                await this.processAbandonedCarts(8);
+                await this.processAbandonedCarts(ABANDONED_AFTER_HOURS);
             } catch (err) {
-                console.error('[RetentionEngine] Error in hourly abandoned carts runner:', err.message);
+                console.error('[RetentionEngine] Error in abandoned carts runner:', err.message);
             }
-        }, 60 * 60 * 1000);
+        }, SCAN_EVERY_MINUTES * 60 * 1000);
 
         setInterval(async () => {
             try {
@@ -325,5 +364,8 @@ class RetentionEngine {
         }, 6 * 60 * 60 * 1000);
     }
 }
+
+RetentionEngine.ABANDONED_AFTER_HOURS = ABANDONED_AFTER_HOURS;
+RetentionEngine.GRACE_FROM_HOURS = GRACE_FROM_HOURS;
 
 module.exports = RetentionEngine;
