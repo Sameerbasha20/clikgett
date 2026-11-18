@@ -1143,11 +1143,19 @@ CommonController.sendSms = async (number, otp) => {
 
     const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=CLKGET&templateid=${OTP_TEMPLATE_ID}&number=${number}&message=${message}`
 
-    const response = await axios.post(url1, null, { timeout: 10000 });
-    console.log("balance", response.data?.description, "status", response.data?.status);
+    let response;
+    try {
+        response = await axios.post(url1, null, { timeout: 10000 });
+    } catch (e) {
+        console.warn(`[otp-sms] ****${String(number).slice(-4)}: request failed: ${e.message}`);
+        throw e;
+    }
     const sent = response.data?.status == "Success";
+    // console.warn stays on in production; logs the provider's answer, never the code.
+    console.warn(`[otp-sms] ****${String(number).slice(-4)}: status=${response.data?.status} reply=${JSON.stringify(response.data).slice(0, 300)}`);
+    // A failed counter update must not turn a delivered OTP into an error for the customer.
     if (sent)
-       await updateOTPs_sent()
+       await updateOTPs_sent().catch(() => console.warn('[otp-sms] OTP counter update failed'))
     return sent;
 };
 
