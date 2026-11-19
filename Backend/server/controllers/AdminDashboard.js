@@ -104,12 +104,28 @@ const AdminDashboard = {
     },
 
     // GET /adminorders/new-since?after=<OrderID>: orders placed after the given order id.
+    // Also reports photo-order requests submitted after ?afterPhoto=<RequestID> (PhotoOrders / LatestPhotoID).
     newSince: async (req, resp) => {
         try {
             const after = parseInt(req.query.after, 10);
+            const afterPhoto = parseInt(req.query.afterPhoto, 10);
+            let photo = {};
+            if (req.query.afterPhoto !== undefined) {
+                if (isNaN(afterPhoto)) {
+                    const [lp] = await queryAsync('SELECT COALESCE(MAX(RequestID), 0) AS id FROM PhotoOrderRequests').catch(() => [{ id: 0 }]);
+                    photo = { LatestPhotoID: Number(lp.id), PhotoOrders: [] };
+                } else {
+                    const photos = await queryAsync(
+                        `SELECT R.RequestID, R.RequestCode, R.CreatedAt,
+                                TRIM(CONCAT(IFNULL(U.FirstName, ''), ' ', IFNULL(U.LastName, ''))) AS CustomerName
+                           FROM PhotoOrderRequests R LEFT JOIN Users U ON U.UserID = R.UserID
+                          WHERE R.RequestID > ? ORDER BY R.RequestID ASC LIMIT 20`, [afterPhoto]).catch(() => []);
+                    photo = { LatestPhotoID: photos.length ? photos[photos.length - 1].RequestID : afterPhoto, PhotoOrders: photos };
+                }
+            }
             if (isNaN(after)) {
                 const [latest] = await queryAsync('SELECT COALESCE(MAX(OrderID), 0) AS id FROM Orders');
-                return resp.json({ Status: 1, LatestOrderID: Number(latest.id), Orders: [] });
+                return resp.json({ Status: 1, LatestOrderID: Number(latest.id), Orders: [], ...photo });
             }
             const rows = await queryAsync(
                 `SELECT O.OrderID, LPAD(O.OrderID, 4, '0') AS OrderSequence, O.GrandTotal, O.PaymentMethod, O.CreatedAt,
@@ -119,7 +135,7 @@ const AdminDashboard = {
                 [after]
             );
             const latest = rows.length ? rows[rows.length - 1].OrderID : after;
-            return resp.json({ Status: 1, LatestOrderID: latest, Orders: rows });
+            return resp.json({ Status: 1, LatestOrderID: latest, Orders: rows, ...photo });
         } catch (err) {
             console.log('new-since failed', err);
             return resp.status(500).json({ Status: 0, Message: 'Could not check for new orders' });

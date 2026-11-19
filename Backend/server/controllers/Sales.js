@@ -337,9 +337,10 @@ const SalesController = {
             `SELECT p.ProductID, p.ProductName, p.ProductImages, v.VariantID, v.Price AS MRP, v.OfferPrice,
                     CONCAT(v.metricvalue, ' ', v.metrictype) AS Unit, v.AvailableQty
                FROM Products p
-               JOIN ProductVariants v ON v.VariantID = (SELECT MIN(v2.VariantID) FROM ProductVariants v2 WHERE v2.ProductID = p.ProductID AND v2.status = 1)
+               JOIN ProductVariants v ON v.VariantID = (SELECT MIN(v2.VariantID) FROM ProductVariants v2
+                                                         WHERE v2.ProductID = p.ProductID AND v2.status = 1 AND v2.AvailableQty > 0)
               WHERE p.Status = 1
-              ORDER BY p.ProductName`,
+              ORDER BY p.ProductName`, // out-of-stock products can't be picked for a flash sale
             (err, rows) => {
                 if (err) {
                     console.error('Error loading sale catalogue:', err);

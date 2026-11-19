@@ -129,6 +129,9 @@ const PhotoOrdersController = {
                 VALUES (?, NULL, 'PENDING', 'CUSTOMER', ?, 'Photo order request submitted by customer', NOW())
             `, [requestId, userId]);
 
+            // Tell the store a photo order is waiting to be priced (same SMS alert as a new order).
+            CommonController.sendSmsForNewOrder(`photo ${requestCode}`).catch((e) => console.warn(`[order-sms] photo ${requestCode}: request failed: ${e.message}`));
+
             // Notify user of receipt
             try {
                 await CommonController.Send_Notification({

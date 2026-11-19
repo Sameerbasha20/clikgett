@@ -200,8 +200,8 @@ const AdminHomeSectionsController = {
                     JOIN Products p ON hsp.ProductID = p.ProductID
                     LEFT JOIN ProductVariants pv ON p.ProductID = pv.ProductID AND pv.status = 1
                     WHERE hsp.HomeSectionID = ?
-                    GROUP BY p.ProductID, p.ProductName, p.ImageUrl, p.ProductImages, p.Status, hsp.id, hsp.DisplayOrder
-                    ORDER BY hsp.DisplayOrder ASC, hsp.id ASC
+                    GROUP BY p.ProductID, p.ProductName, p.ImageUrl, p.ProductImages, p.Status, hsp.DisplayOrder
+                    ORDER BY hsp.DisplayOrder ASC, p.ProductID ASC
                 `);
                 section.Products = products || [];
                 section.ProductIds = (products || []).map(p => p.ProductID);
@@ -282,8 +282,8 @@ const AdminHomeSectionsController = {
                 JOIN Products p ON hsp.ProductID = p.ProductID
                 LEFT JOIN ProductVariants pv ON p.ProductID = pv.ProductID AND pv.status = 1
                 WHERE hsp.HomeSectionID = ?
-                GROUP BY p.ProductID, p.ProductName, p.ImageUrl, p.ProductImages, p.Status, hsp.id, hsp.DisplayOrder
-                ORDER BY hsp.DisplayOrder ASC, hsp.id ASC
+                GROUP BY p.ProductID, p.ProductName, p.ImageUrl, p.ProductImages, p.Status, hsp.DisplayOrder
+                ORDER BY hsp.DisplayOrder ASC, p.ProductID ASC
             `, [sectionId]);
             section.Products = products || [];
             section.ProductIds = (products || []).map(p => p.ProductID);

@@ -728,7 +728,8 @@ export const Services = {
     getOrderEffectiveETA: (method = "GET", body = null, token, orderId) => httpcall(`adminuser/delivery-eta/order/${orderId}`, method, body, token),
     // Dashboard and new-order alert
     getDashboard: (token) => httpcall("adminorders/dashboard", "GET", null, token),
-    getNewOrders: (after, token) => httpcall(after == null ? "adminorders/new-since" : `adminorders/new-since?after=${after}`, "GET", null, token),
+    getNewOrders: (after, token, afterPhoto) => httpcall(
+        `adminorders/new-since?${after == null ? "" : `after=${after}&`}afterPhoto=${afterPhoto == null ? "" : afterPhoto}`, "GET", null, token),
     // Membership plans
     saveMembershipPlan: (body, token) => httpcall("membership/plans/save", "POST", body, token),
     getMembers: (token, params = "") => httpcall(`membership/members${params ? `?${params}` : ""}`, "GET", null, token),

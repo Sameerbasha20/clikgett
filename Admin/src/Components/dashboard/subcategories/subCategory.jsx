@@ -48,12 +48,12 @@ function Warehouse() {
 
         Services.reorderSubcategories("POST", JSON.stringify({ items }), token)
             .then(res => {
-                if (res.status === 1) {
+                if (res.Status === 1 || res.status === 1) {
                     toast.success("Subcategory display order updated successfully");
                     setOrderChanges({});
                     getcategories(categoryId);
                 } else {
-                    toast.error(res.message || "Failed to update order");
+                    toast.error(res.Message || res.message || "Failed to update order");
                 }
             })
             .catch(console.error);
@@ -240,6 +240,27 @@ function Warehouse() {
             dataField: "SubCategoryName",
             text: "SUB CATEGORY NAME",
             sort: false,
+            headerStyle: (colum, colIndex) => {
+                return { ...headerstyles };
+            },
+        },
+
+        {
+            dataField: "DisplayOrder",
+            text: "DISPLAY ORDER",
+            sort: true,
+            // Lower numbers show first in the app; type new numbers, then "Save Display Order".
+            formatter: (cell, row) => (
+                <input
+                    key={`${row.SubCategoryID}-${cell}`}
+                    type="number"
+                    min="0"
+                    defaultValue={cell ?? 0}
+                    onChange={(e) => handleOrderChange(row.SubCategoryID, e.target.value)}
+                    style={{ width: "80px", padding: "4px 6px", border: "1px solid #cbd5e1", borderRadius: "6px" }}
+                    aria-label={`Display order for ${row.SubCategoryName}`}
+                />
+            ),
             headerStyle: (colum, colIndex) => {
                 return { ...headerstyles };
             },

@@ -24,6 +24,18 @@ public class ClikGettApp extends Application {
     /** Channel for order pushes; the backend sends with channelId "orders". */
     public static final String ORDERS_CHANNEL_ID = "orders";
 
+    /**
+     * Channel for newly assigned orders, with its own alert sound (res/raw/new_order_alert).
+     * The backend sends "assigned" pushes with this channelId. Android fixes a channel's sound
+     * when the channel is created, so a different sound needs a new channel id.
+     */
+    public static final String NEW_ORDER_CHANNEL_ID = "new_order_alert";
+
+    /** The new-order alert sound. */
+    public static android.net.Uri newOrderSound(android.content.Context context) {
+        return android.net.Uri.parse("android.resource://" + context.getPackageName() + "/" + R.raw.new_order_alert);
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -88,5 +100,16 @@ public class ClikGettApp extends Application {
                 new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build());
         NotificationManager manager = getSystemService(NotificationManager.class);
         if (manager != null) manager.createNotificationChannel(channel);
+
+        NotificationChannel newOrders = new NotificationChannel(NEW_ORDER_CHANNEL_ID, "New order alerts", NotificationManager.IMPORTANCE_HIGH);
+        newOrders.setDescription("Plays an alert sound when a new order is assigned to you");
+        newOrders.enableVibration(true);
+        newOrders.setVibrationPattern(new long[]{0, 400, 200, 400, 200, 600});
+        newOrders.setSound(newOrderSound(this),
+                new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
+        if (manager != null) manager.createNotificationChannel(newOrders);
     }
 }

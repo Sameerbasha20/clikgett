@@ -7,6 +7,7 @@ import topnavclasses from "./navbar.module.css";
 
 const POLL_MS = 20000;
 const LAST_KEY = "lastSeenOrderId";
+const LAST_PHOTO_KEY = "lastSeenPhotoOrderId";
 const UNSEEN_KEY = "unseenNewOrders";
 const SOUND_KEY = "orderAlertSound";
 
@@ -65,23 +66,33 @@ function NewOrderAlert() {
         let cancelled = false;
         const check = async () => {
             const last = readNumber(sessionStorage, LAST_KEY);
+            const lastPhoto = readNumber(sessionStorage, LAST_PHOTO_KEY);
             try {
-                const res = await Services.getNewOrders(last);
+                const res = await Services.getNewOrders(last, undefined, lastPhoto);
                 if (cancelled || !res || res.Status !== 1) return;
+                // Photo-order requests (waiting to be priced) have their own cursor.
+                const photos = lastPhoto == null ? [] : (res.PhotoOrders || []);
+                if (res.LatestPhotoID != null) sessionStorage.setItem(LAST_PHOTO_KEY, String(res.LatestPhotoID));
                 if (last == null) {
                     // First check of the session: remember where we are, don't alert old orders.
                     sessionStorage.setItem(LAST_KEY, String(res.LatestOrderID || 0));
                     return;
                 }
                 const orders = res.Orders || [];
-                if (!orders.length) return;
+                if (!orders.length && !photos.length) return;
                 sessionStorage.setItem(LAST_KEY, String(res.LatestOrderID));
                 setUnseen((n) => {
-                    const next = n + orders.length;
+                    const next = n + orders.length + photos.length;
                     sessionStorage.setItem(UNSEEN_KEY, String(next));
                     return next;
                 });
                 if (soundRef.current) playChime();
+                photos.forEach((ph) => {
+                    toast.warning(
+                        `New photo order ${ph.RequestCode}${ph.CustomerName ? ` · ${ph.CustomerName}` : ""} · tap to price it`,
+                        { position: "top-right", autoClose: 20000, onClick: () => navigate(`/photo-orders/${ph.RequestID}`) }
+                    );
+                });
                 orders.forEach((o) => {
                     const amount = Math.round(parseFloat(o.GrandTotal) || 0);
                     toast.info(

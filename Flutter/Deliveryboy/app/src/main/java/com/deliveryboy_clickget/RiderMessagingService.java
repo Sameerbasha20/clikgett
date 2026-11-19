@@ -57,7 +57,10 @@ public class RiderMessagingService extends FirebaseMessagingService {
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
         PendingIntent pending = PendingIntent.getActivity(this, orderId != null ? orderId.hashCode() : 0, open, flags);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, ClikGettApp.ORDERS_CHANNEL_ID)
+        // New assignments use their own channel and alert sound; other updates stay on "orders".
+        boolean newOrder = "assigned".equals(type);
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this,
+                newOrder ? ClikGettApp.NEW_ORDER_CHANNEL_ID : ClikGettApp.ORDERS_CHANNEL_ID)
                 .setSmallIcon(R.mipmap.app_icon)
                 .setContentTitle(title != null ? title : "Order update")
                 .setContentText(body != null ? body : "Open the app to see your orders.")
@@ -65,6 +68,11 @@ public class RiderMessagingService extends FirebaseMessagingService {
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setAutoCancel(true)
                 .setContentIntent(pending);
+        if (newOrder) {
+            // Android 7 and older have no channels: put the sound and vibration on the notification.
+            builder.setSound(ClikGettApp.newOrderSound(this))
+                    .setVibrate(new long[]{0, 400, 200, 400, 200, 600});
+        }
         try {
             NotificationManagerCompat.from(this).notify(orderId != null ? orderId.hashCode() : (int) System.currentTimeMillis(), builder.build());
         } catch (SecurityException ignored) {
