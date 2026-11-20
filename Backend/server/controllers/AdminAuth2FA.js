@@ -118,6 +118,45 @@ const auditLog = async (adminId, email, action, status, details, req) => {
 };
 
 const AdminAuth2FA = {
+    // ── The admin's own login mobile (used by "Login with OTP") ─────────────────────
+    // GET: the signed-in admin's number, masked.
+    getMyLoginMobile: async (req, resp) => {
+        try {
+            const [me] = await queryAsync("SELECT MobileNumber FROM AdminUsers WHERE AdminID = ?", [req.AdminID]);
+            const mobile = normaliseMobile(me && me.MobileNumber);
+            return resp.json({ Status: 1, HasMobile: !!mobile, Mobile: mobile ? maskNumber(mobile) : null });
+        } catch (err) {
+            console.error("Exception in getMyLoginMobile:", err);
+            return resp.status(500).json({ Status: 0, Message: "Could not load your login mobile" });
+        }
+    },
+
+    // PUT { MobileNumber, Password }: sets the signed-in admin's number after checking their password.
+    setMyLoginMobile: async (req, resp) => {
+        try {
+            const b = req.body || {};
+            const mobile = normaliseMobile(b.MobileNumber);
+            if (!mobile) return resp.status(400).json({ Status: 0, Message: "Please enter a valid 10-digit mobile number" });
+            if (!b.Password) return resp.status(400).json({ Status: 0, Message: "Enter your current password to confirm" });
+            const [me] = await queryAsync("SELECT AdminID, EmailID, Password, Role FROM AdminUsers WHERE AdminID = ? AND Status = 1", [req.AdminID]);
+            if (!me || Number(me.Role) !== 1) return resp.status(403).json({ Status: 0, Message: "Only admin accounts can set a login mobile" });
+            if (!passwords.verify(String(b.Password), me.Password).ok) {
+                await auditLog(me.AdminID, me.EmailID, 'LOGIN_MOBILE_CHANGE', 'FAILURE', 'Wrong password', req);
+                return resp.status(400).json({ Status: 0, Message: "Your current password is not correct" });
+            }
+            const taken = await queryAsync(
+                "SELECT AdminID FROM AdminUsers WHERE AdminID <> ? AND Role = 1 AND RIGHT(REPLACE(REPLACE(REPLACE(MobileNumber, ' ', ''), '-', ''), '+', ''), 10) = ?",
+                [me.AdminID, mobile]);
+            if (taken.length) return resp.status(400).json({ Status: 0, Message: "This number is already used by another admin account" });
+            await queryAsync("UPDATE AdminUsers SET MobileNumber = ? WHERE AdminID = ?", [mobile, me.AdminID]);
+            await auditLog(me.AdminID, me.EmailID, 'LOGIN_MOBILE_CHANGE', 'SUCCESS', `Set to ${maskNumber(mobile)}`, req);
+            return resp.json({ Status: 1, Message: `Login mobile saved (${maskNumber(mobile)}). You can now use "Login with OTP".`, Mobile: maskNumber(mobile) });
+        } catch (err) {
+            console.error("Exception in setMyLoginMobile:", err);
+            return resp.status(500).json({ Status: 0, Message: "Could not save your login mobile" });
+        }
+    },
+
     // Expose helper for test verification
     _isDemoOtpEnabled: isDemoOtpEnabled,
     _getDemoOtpValue: getDemoOtpValue,
@@ -135,7 +174,7 @@ const AdminAuth2FA = {
 
             const mobile = normaliseMobile(identifier);
             const users = mobile
-                ? await queryAsync("SELECT * FROM AdminUsers WHERE MobileNumber = ? AND Role = 1 AND Status = 1", [mobile])
+                ? await queryAsync("SELECT * FROM AdminUsers WHERE RIGHT(REPLACE(REPLACE(REPLACE(MobileNumber, ' ', ''), '-', ''), '+', ''), 10) = ? AND Role = 1 AND Status = 1", [mobile])
                 : await queryAsync("SELECT * FROM AdminUsers WHERE EmailID = ? AND Role = 1 AND Status = 1", [identifier]);
 
             // A mobile number shared by two admin accounts can't say which one is logging in.
@@ -265,7 +304,7 @@ const AdminAuth2FA = {
                 return resp.status(400).json({ Status: 0, Message: "Please enter a valid 10-digit mobile number" });
             }
 
-            const users = await queryAsync("SELECT * FROM AdminUsers WHERE MobileNumber = ? AND Role = 1 AND Status = 1", [mobile]);
+            const users = await queryAsync("SELECT * FROM AdminUsers WHERE RIGHT(REPLACE(REPLACE(REPLACE(MobileNumber, ' ', ''), '-', ''), '+', ''), 10) = ? AND Role = 1 AND Status = 1", [mobile]);
             if (users.length !== 1) {
                 const why = users.length ? 'Mobile number matches more than one admin' : 'No admin with this mobile number';
                 await auditLog(null, maskNumber(mobile), 'LOGIN_OTP_REQUEST', 'FAILURE', why, req);
@@ -325,7 +364,7 @@ const AdminAuth2FA = {
                 return resp.status(400).json({ Status: 0, Message: "Enter your mobile number and the 6-digit code" });
             }
 
-            const users = await queryAsync("SELECT * FROM AdminUsers WHERE MobileNumber = ? AND Role = 1 AND Status = 1", [mobile]);
+            const users = await queryAsync("SELECT * FROM AdminUsers WHERE RIGHT(REPLACE(REPLACE(REPLACE(MobileNumber, ' ', ''), '-', ''), '+', ''), 10) = ? AND Role = 1 AND Status = 1", [mobile]);
             if (users.length !== 1) {
                 return resp.status(400).json({ Status: 0, Message: "This code is not valid. Please request a new one." });
             }

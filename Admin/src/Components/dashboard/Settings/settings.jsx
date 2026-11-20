@@ -14,6 +14,7 @@ import { toast } from "react-toastify";
 import AddCategory from "./addsettings";
 import DeliveryETASettingsTab from "./DeliveryETASettingsTab";
 import StoreNoticeSlotsCard from "./StoreNoticeSlotsCard";
+import MyLoginMobileCard from "./MyLoginMobileCard";
 import ReferralSettingsTab from "./ReferralSettingsTab";
 import RewardsSettingsTab from "./RewardsSettingsTab";
 import { css } from "@emotion/react";
@@ -288,6 +289,7 @@ function SettingsPage() {
                             </div>
                         ) : activeTab === "operational" ? (
                             <>
+                            <MyLoginMobileCard />
                             <StoreNoticeSlotsCard />
                             <form onSubmit={saveOperationalSettings} className="card p-4 shadow-sm" style={{ maxWidth: "900px" }}>
                                 <h4 style={{ borderBottom: "2px solid #e2e8f0", paddingBottom: "10px", marginBottom: "20px" }}>

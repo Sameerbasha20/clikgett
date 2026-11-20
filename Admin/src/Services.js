@@ -749,4 +749,7 @@ export const Services = {
     getStockAlerts: (token) => httpcall("admin-stock/alerts", "GET", null, token),
     // Delivery slots customers see at checkout (same list the app gets)
     getDeliverySlots: (token) => httpcall("orders/delivery-slots", "GET", null, token),
+    // The signed-in admin's own number for "Login with OTP"
+    getMyLoginMobile: (token) => httpcall("adminuser/my-login-mobile", "GET", null, token),
+    setMyLoginMobile: (body, token) => httpcall("adminuser/my-login-mobile", "PUT", body, token),
 };

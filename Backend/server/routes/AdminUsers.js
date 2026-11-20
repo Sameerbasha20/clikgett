@@ -16,6 +16,8 @@ router
   // Login with OTP (mobile number + SMS code, no password)
   .post('/login-otp/send', AdminAuth2FA.sendLoginOtp)
   .post('/login-otp/verify', AdminAuth2FA.verifyLoginOtp)
+  .get('/my-login-mobile', util.authenticate.adminAuthenticate, AdminAuth2FA.getMyLoginMobile)
+  .put('/my-login-mobile', util.authenticate.adminAuthenticate, AdminAuth2FA.setMyLoginMobile)
   .post('/send-2fa-sms', AdminAuth2FA.sendSmsCode)
   .post('/verify-2fa', AdminAuth2FA.verify2FA)
   .post('/reset-2fa/:AdminID', util.authenticate.adminAuthenticate, AdminAuth2FA.reset2FA)
