@@ -13,7 +13,8 @@ import "../../../App.css";
 // import img from "../../../Assets/login/createaccount.jpeg";
 import { Services } from "../../../Services";
 import { toast } from "react-toastify";
-import AddCategory from "./AddVarient";
+// Same editor as the Products list edit button, opened on the Packs tab.
+import ProductEditor from "./Addproducts";
 import { css } from "@emotion/react";
 import ScaleLoader from "react-spinners/ScaleLoader";
 import { useNavigate, useParams } from "react-router-dom";
@@ -304,13 +305,14 @@ function Warehouse() {
     return (
         <>
             {category && (
-                <AddCategory
+                <ProductEditor
                     setmodal={setCategory}
-                    editable={editable}
-                    id={id}
+                    editable={true}
+                    id={prodid}
+                    editVariantId={id}
+                    initialTab="variants"
                     setEditable={setEditable}
-                    getCategories={getcategories}
-                    prodid={prodid}
+                    getCategories={() => getcategories()}
                 />
             )}
 

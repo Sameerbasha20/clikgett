@@ -409,7 +409,9 @@ const adminproductcontroller={
                 updates.push("ShelfLife = ?");
                 params.push(shelfLifeValue(Body.ShelfLife));
             }
-            if (Body.maxQty !== undefined && Body.maxQty !== null) {
+            if (Body.maxQty === '') {
+                updates.push("maxQty = NULL"); // the pack form sends empty for "no limit"
+            } else if (Body.maxQty !== undefined && Body.maxQty !== null) {
                 updates.push("maxQty = ?");
                 params.push(Body.maxQty);
             }

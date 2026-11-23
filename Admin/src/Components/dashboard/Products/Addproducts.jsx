@@ -19,6 +19,22 @@ import { FaRegEdit, FaPlus, FaTrash, FaCheck, FaBoxes } from "react-icons/fa";
 
 window.Buffer = window.Buffer || require("buffer").Buffer;
 
+// Empty "add pack" form on the Packs tab.
+const EMPTY_PACK = {
+    metrictype: "gm",
+    metricvalue: "",
+    Price: "",
+    OfferPrice: "",
+    AvailableQty: "10",
+    ExpiryDate: "",
+    NoExpiry: true,
+    ShelfLife: "",
+    Buy2Price: "",
+    maxQty: "",
+    status: "1",
+    _savedExpiry: ""
+};
+
 function AddCategory(props) {
     const Navigate = useNavigate();
     const token = { Authorization: `token ${sessionStorage.getItem("token")}` };
@@ -27,7 +43,9 @@ function AddCategory(props) {
     const [productId, setProductId] = useState(props.id || null);
     const isEditing = Boolean(props.editable || productId);
     const [justCreated, setJustCreated] = useState(false);
-    const [activeTab, setActiveTab] = useState("basic");
+    // initialTab / editVariantId: opened from a product's details page to edit one pack.
+    const [activeTab, setActiveTab] = useState(props.initialTab || "basic");
+    const autoEditDone = useRef(false);
 
     // Master Product Data
     const [productDetails, setProductDetails] = useState(null);
@@ -56,15 +74,7 @@ function AddCategory(props) {
     const [variantsList, setVariantsList] = useState([]);
     const [savingPricing, setSavingPricing] = useState(false);
     const [editingVariantId, setEditingVariantId] = useState(null);
-    const [variantFormData, setVariantFormData] = useState({
-        metrictype: "gm",
-        metricvalue: "",
-        Price: "",
-        OfferPrice: "",
-        AvailableQty: "10",
-        ExpiryDate: "",
-        ShelfLife: ""
-    });
+    const [variantFormData, setVariantFormData] = useState(EMPTY_PACK);
     const [savingVariant, setSavingVariant] = useState(false);
 
     // Buy More Tab State
@@ -585,25 +595,53 @@ function AddCategory(props) {
     // -------------------------------------------------------------
     const handleAddOrUpdateVariant = (e) => {
         e.preventDefault();
-        if (!variantFormData.metricvalue || !variantFormData.Price) {
-            toast.error("Metric value and Price are required");
+        const f = variantFormData;
+        if (!f.metricvalue || !f.Price) {
+            toast.error("Pack size and price are required");
             return;
         }
-        if (variantFormData._expiryEdited && variantFormData.ExpiryDate && variantFormData.ExpiryDate < todayIST()) {
-            toast.error("Expiry date cannot be in the past (leave it empty if not needed)");
+        const price = parseFloat(f.Price);
+        const offer = parseFloat(f.OfferPrice || f.Price);
+        if (!(price > 0) || !(offer > 0)) {
+            toast.error("Price and offer price must be more than 0");
+            return;
+        }
+        if (offer > price) {
+            toast.error("Offer price cannot be more than the price (MRP)");
+            return;
+        }
+        if (f.Buy2Price !== "" && !(parseFloat(f.Buy2Price) > 0)) {
+            toast.error("Buy 2 price must be more than 0 (leave it empty if not needed)");
+            return;
+        }
+        if (f.maxQty !== "" && !(parseInt(f.maxQty, 10) > 0)) {
+            toast.error("Max per order must be 1 or more (leave it empty for no limit)");
+            return;
+        }
+        const expiry = f.NoExpiry ? "" : f.ExpiryDate;
+        if (!f.NoExpiry && !expiry) {
+            toast.error("Pick an expiry date or tick \"No expiry\"");
+            return;
+        }
+        if (expiry && expiry !== f._savedExpiry && expiry < todayIST()) {
+            toast.error("Expiry date cannot be in the past");
             return;
         }
 
-        const payload = JSON.stringify({
+        const body = {
             ProductID: productId,
-            metrictype: variantFormData.metrictype,
-            metricvalue: variantFormData.metricvalue,
-            Price: parseFloat(variantFormData.Price),
-            OfferPrice: parseFloat(variantFormData.OfferPrice || variantFormData.Price),
-            AvailableQty: parseInt(variantFormData.AvailableQty, 10) || 10,
-            ExpiryDate: variantFormData.ExpiryDate || null,
-            ShelfLife: (variantFormData.ShelfLife || "").trim()
-        });
+            metrictype: f.metrictype,
+            metricvalue: f.metricvalue,
+            Price: price,
+            OfferPrice: offer,
+            AvailableQty: f.AvailableQty === "" ? 0 : (parseInt(f.AvailableQty, 10) || 0),
+            ShelfLife: (f.ShelfLife || "").trim(),
+            Buy2Price: f.Buy2Price === "" ? "" : parseFloat(f.Buy2Price),
+            ...(f.maxQty !== "" ? { maxQty: parseInt(f.maxQty, 10) } : (editingVariantId ? { maxQty: "" } : {})),
+            ...(expiry ? { ExpiryDate: expiry } : (editingVariantId && f._savedExpiry ? { ClearExpiry: true } : {})),
+            ...(editingVariantId ? { status: f.status === "0" ? 0 : 1 } : {})
+        };
+        const payload = JSON.stringify(body);
 
         setSavingVariant(true);
         const action = editingVariantId
@@ -614,27 +652,20 @@ function AddCategory(props) {
             .then((res) => {
                 setSavingVariant(false);
                 if (res.Status === 1) {
-                    toast.success(editingVariantId ? "Variant updated" : "Variant added successfully");
+                    toast.success(editingVariantId ? "Pack updated" : "Pack added");
                     setEditingVariantId(null);
-                    setVariantFormData({
-                        metrictype: "gm",
-                        metricvalue: "",
-                        Price: "",
-                        OfferPrice: "",
-                        AvailableQty: "10",
-                        ExpiryDate: "",
-                        ShelfLife: ""
-                    });
+                    setVariantFormData(EMPTY_PACK);
                     loadFullProductData(productId);
                     if (props.getCategories) props.getCategories(props.categoryId);
                 } else {
-                    toast.error(res.Message || "Failed to save variant");
+                    toast.error(res.Message || "Could not save the pack");
+                    if (res.Message === "Token expired") Navigate("/");
                 }
             })
             .catch((err) => {
                 setSavingVariant(false);
                 console.error("Error saving variant:", err);
-                toast.error("Error saving variant");
+                toast.error("Could not save the pack");
             });
     };
 
@@ -657,17 +688,34 @@ function AddCategory(props) {
     };
 
     const handleStartEditVariant = (v) => {
+        const expiry = expiryInputValue(v.ExpiryDate);
         setEditingVariantId(v.VariantID);
         setVariantFormData({
             metrictype: v.metrictype || "gm",
-            metricvalue: String(v.metricvalue || ""),
-            Price: String(v.Price || ""),
-            OfferPrice: String(v.OfferPrice || ""),
-            AvailableQty: String(v.AvailableQty || "10"),
-            ExpiryDate: expiryInputValue(v.ExpiryDate),
-            ShelfLife: v.ShelfLife || ""
+            metricvalue: String(v.metricvalue ?? ""),
+            Price: String(v.Price ?? ""),
+            OfferPrice: String(v.OfferPrice ?? ""),
+            AvailableQty: String(v.AvailableQty ?? 0),
+            ExpiryDate: expiry,
+            NoExpiry: !expiry,
+            ShelfLife: v.ShelfLife || "",
+            Buy2Price: v.Buy2Price === null || v.Buy2Price === undefined ? "" : String(v.Buy2Price),
+            maxQty: v.maxQty === null || v.maxQty === undefined ? "" : String(v.maxQty),
+            status: v.status === 1 ? "1" : "0",
+            _savedExpiry: expiry
         });
     };
+
+    // Opened from the details page's pack edit icon: load that pack into the form once.
+    useEffect(() => {
+        if (!props.editVariantId || autoEditDone.current) return;
+        const v = variantsList.find((x) => String(x.VariantID) === String(props.editVariantId));
+        if (v) {
+            autoEditDone.current = true;
+            handleStartEditVariant(v);
+        }
+        // eslint-disable-next-line
+    }, [variantsList, props.editVariantId]);
 
     // -------------------------------------------------------------
     // TAB 5: Buy More Handlers
@@ -1600,72 +1648,108 @@ function AddCategory(props) {
                             {/* Variant Form */}
                             <form onSubmit={handleAddOrUpdateVariant} style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "8px", padding: "16px", marginBottom: "20px" }}>
                                 <h6 style={{ margin: "0 0 12px 0", color: "#0f172a", fontWeight: 700, fontSize: "0.9rem" }}>
-                                    {editingVariantId ? "Edit Variant" : "Add New Variant"}
+                                    {editingVariantId ? `Edit pack #${editingVariantId}` : "Add a new pack"}
                                 </h6>
-                                <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr) auto", gap: "10px", alignItems: "flex-end" }}>
+                                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "10px", alignItems: "flex-end" }}>
                                     <div>
-                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Metric Type</label>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Unit</label>
                                         <select
                                             value={variantFormData.metrictype}
                                             onChange={(e) => setVariantFormData({ ...variantFormData, metrictype: e.target.value })}
                                             style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}>
-                                            <option value="gm">gm</option>
-                                            <option value="kg">kg</option>
-                                            <option value="ml">ml</option>
-                                            <option value="ltr">ltr</option>
-                                            <option value="pcs">pcs</option>
+                                            {["gm", "kg", "ml", "ltr", "pcs"].concat(["gm", "kg", "ml", "ltr", "pcs"].includes(variantFormData.metrictype) ? [] : [variantFormData.metrictype]).map((u) => (
+                                                <option key={u} value={u}>{u}</option>
+                                            ))}
                                         </select>
                                     </div>
                                     <div>
-                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Metric Value</label>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Pack size</label>
                                         <input
                                             type="text"
-                                            placeholder="e.g. 1"
+                                            placeholder="e.g. 500"
                                             value={variantFormData.metricvalue}
+                                            onWheel={(e) => e.currentTarget.blur()}
                                             onChange={(e) => setVariantFormData({ ...variantFormData, metricvalue: e.target.value })}
                                             style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
                                         />
                                     </div>
                                     <div>
-                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Base Price (₹)</label>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Price / MRP (₹)</label>
                                         <input
                                             type="number"
                                             step="0.01"
                                             placeholder="100.00"
                                             value={variantFormData.Price}
+                                            onWheel={(e) => e.currentTarget.blur()}
                                             onChange={(e) => setVariantFormData({ ...variantFormData, Price: e.target.value })}
                                             style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
                                         />
                                     </div>
                                     <div>
-                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Offer Price (₹)</label>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Offer price (₹)</label>
                                         <input
                                             type="number"
                                             step="0.01"
                                             placeholder="90.00"
                                             value={variantFormData.OfferPrice}
+                                            onWheel={(e) => e.currentTarget.blur()}
                                             onChange={(e) => setVariantFormData({ ...variantFormData, OfferPrice: e.target.value })}
                                             style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
                                         />
                                     </div>
                                     <div>
-                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Available Qty</label>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>In stock</label>
                                         <input
                                             type="number"
+                                            min="0"
                                             placeholder="10"
                                             value={variantFormData.AvailableQty}
+                                            onWheel={(e) => e.currentTarget.blur()}
                                             onChange={(e) => setVariantFormData({ ...variantFormData, AvailableQty: e.target.value })}
                                             style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
                                         />
                                     </div>
                                     <div>
-                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Expiry date (optional)</label>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Max per order (optional)</label>
                                         <input
-                                            type="date"
-                                            value={variantFormData.ExpiryDate}
-                                            onChange={(e) => setVariantFormData({ ...variantFormData, ExpiryDate: e.target.value, _expiryEdited: true })}
+                                            type="number"
+                                            min="1"
+                                            placeholder="No limit"
+                                            value={variantFormData.maxQty}
+                                            onWheel={(e) => e.currentTarget.blur()}
+                                            onChange={(e) => setVariantFormData({ ...variantFormData, maxQty: e.target.value })}
                                             style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
                                         />
+                                    </div>
+                                    <div>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Buy 2 price (optional)</label>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            placeholder="Price for 2"
+                                            value={variantFormData.Buy2Price}
+                                            onWheel={(e) => e.currentTarget.blur()}
+                                            onChange={(e) => setVariantFormData({ ...variantFormData, Buy2Price: e.target.value })}
+                                            style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Expiry date</label>
+                                        <input
+                                            type="date"
+                                            disabled={variantFormData.NoExpiry}
+                                            value={variantFormData.NoExpiry ? "" : variantFormData.ExpiryDate}
+                                            onChange={(e) => setVariantFormData({ ...variantFormData, ExpiryDate: e.target.value })}
+                                            style={{ ...{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }, opacity: variantFormData.NoExpiry ? 0.5 : 1 }}
+                                        />
+                                        <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.78rem", color: "#475569", marginTop: 4, cursor: "pointer" }}>
+                                            <input
+                                                type="checkbox"
+                                                checked={!!variantFormData.NoExpiry}
+                                                onChange={(e) => setVariantFormData({ ...variantFormData, NoExpiry: e.target.checked, ExpiryDate: e.target.checked ? "" : variantFormData.ExpiryDate })}
+                                            />
+                                            No expiry
+                                        </label>
                                     </div>
                                     <div>
                                         <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Shelf life (optional)</label>
@@ -1674,10 +1758,23 @@ function AddCategory(props) {
                                             maxLength={40}
                                             placeholder="e.g. 6 months"
                                             value={variantFormData.ShelfLife}
+                                            onWheel={(e) => e.currentTarget.blur()}
                                             onChange={(e) => setVariantFormData({ ...variantFormData, ShelfLife: e.target.value })}
                                             style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
                                         />
                                     </div>
+                                    {editingVariantId && (
+                                        <div>
+                                            <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Status</label>
+                                            <select
+                                                value={variantFormData.status}
+                                                onChange={(e) => setVariantFormData({ ...variantFormData, status: e.target.value })}
+                                                style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}>
+                                                <option value="1">Active (customers can buy)</option>
+                                                <option value="0">Hidden</option>
+                                            </select>
+                                        </div>
+                                    )}
                                     <div>
                                         <button
                                             type="submit"
@@ -1692,14 +1789,14 @@ function AddCategory(props) {
                                                 fontSize: "0.82rem",
                                                 cursor: "pointer"
                                             }}>
-                                            {editingVariantId ? "Update" : "+ Add"}
+                                            {savingVariant ? "Saving…" : editingVariantId ? "Save pack" : "+ Add pack"}
                                         </button>
                                         {editingVariantId && (
                                             <button
                                                 type="button"
                                                 onClick={() => {
                                                     setEditingVariantId(null);
-                                                    setVariantFormData({ metrictype: "gm", metricvalue: "", Price: "", OfferPrice: "", AvailableQty: "10", ExpiryDate: "", ShelfLife: "" });
+                                                    setVariantFormData(EMPTY_PACK);
                                                 }}
                                                 style={{ marginLeft: "6px", padding: "7px 10px", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.82rem", cursor: "pointer" }}>
                                                 Cancel
@@ -1718,18 +1815,30 @@ function AddCategory(props) {
                                             <th style={{ padding: "10px 14px", fontWeight: 700 }}>Specification</th>
                                             <th style={{ padding: "10px 14px", fontWeight: 700 }}>Price</th>
                                             <th style={{ padding: "10px 14px", fontWeight: 700 }}>Offer Price</th>
-                                            <th style={{ padding: "10px 14px", fontWeight: 700 }}>Stock Qty</th>
+                                            <th style={{ padding: "10px 14px", fontWeight: 700 }}>Buy 2</th>
+                                            <th style={{ padding: "10px 14px", fontWeight: 700 }}>In stock</th>
+                                            <th style={{ padding: "10px 14px", fontWeight: 700 }}>Max / order</th>
+                                            <th style={{ padding: "10px 14px", fontWeight: 700 }}>Expiry</th>
+                                            <th style={{ padding: "10px 14px", fontWeight: 700 }}>Status</th>
                                             <th style={{ padding: "10px 14px", fontWeight: 700 }}>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {variantsList.map((v) => (
-                                            <tr key={v.VariantID} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                                            <tr key={v.VariantID} style={{ borderBottom: "1px solid #f1f5f9", background: editingVariantId === v.VariantID ? "#eff6ff" : undefined }}>
                                                 <td style={{ padding: "10px 14px", color: "#64748b" }}>#{v.VariantID}</td>
                                                 <td style={{ padding: "10px 14px", fontWeight: 600 }}>{v.metricvalue} {v.metrictype}</td>
                                                 <td style={{ padding: "10px 14px" }}>₹{parseFloat(v.Price || 0).toFixed(2)}</td>
                                                 <td style={{ padding: "10px 14px", color: "#10b981", fontWeight: 700 }}>₹{parseFloat(v.OfferPrice || v.Price || 0).toFixed(2)}</td>
+                                                <td style={{ padding: "10px 14px" }}>{v.Buy2Price ? `₹${parseFloat(v.Buy2Price).toFixed(2)}` : "—"}</td>
                                                 <td style={{ padding: "10px 14px" }}>{v.AvailableQty} units</td>
+                                                <td style={{ padding: "10px 14px" }}>{v.maxQty || "No limit"}</td>
+                                                <td style={{ padding: "10px 14px" }}>{expiryInputValue(v.ExpiryDate) ? expiryInputValue(v.ExpiryDate).split("-").reverse().join("-") : "No expiry"}</td>
+                                                <td style={{ padding: "10px 14px" }}>
+                                                    <span style={{ background: v.status === 1 ? "#dcfce7" : "#fee2e2", color: v.status === 1 ? "#15803d" : "#b91c1c", fontSize: "0.72rem", fontWeight: 700, padding: "2px 8px", borderRadius: "4px" }}>
+                                                        {v.status === 1 ? "Active" : "Hidden"}
+                                                    </span>
+                                                </td>
                                                 <td style={{ padding: "10px 14px" }}>
                                                     <button
                                                         type="button"
