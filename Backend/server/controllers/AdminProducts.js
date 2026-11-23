@@ -19,6 +19,12 @@ const expiryDay = (v) => {
     }
     return day && day !== 'invalid' && day < '1901-01-01' ? null : day;
 };
+// Optional shelf life text of a pack (e.g. "6 months"); empty means none.
+const shelfLifeValue = (v) => {
+    const t = String(v === undefined || v === null ? '' : v).trim().slice(0, 40);
+    return t || null;
+};
+
 // A new or changed expiry date can't be in the past (India time). An unchanged one is kept as it is,
 // so packs that already expired can still be edited.
 const expiryError = (value, current) => {
@@ -148,6 +154,10 @@ const adminproductcontroller={
         try {
 
             body=req.body 
+            for (const v of (Array.isArray(body.ProductVariants) ? body.ProductVariants : [])) {
+                const expiryProblem = expiryError(v.ExpiryDate, null);
+                if (expiryProblem) return resp.status(400).json({ "Status": 0, "Message": expiryProblem });
+            }
             
             product=await createproduct(body)
             if(product == 2)
@@ -380,6 +390,10 @@ const adminproductcontroller={
                 updates.push("ExpiryDate = ?");
                 params.push(expiryDay(Body.ExpiryDate));
             }
+            if (Body.ShelfLife !== undefined) {
+                updates.push("ShelfLife = ?");
+                params.push(shelfLifeValue(Body.ShelfLife));
+            }
             if (Body.maxQty !== undefined && Body.maxQty !== null) {
                 updates.push("maxQty = ?");
                 params.push(Body.maxQty);
@@ -507,6 +521,7 @@ const adminproductcontroller={
                 OfferPrice: body.OfferPrice,
                 maxQty: body.maxQty,
                 ExpiryDate: expiryDay(body.ExpiryDate),
+                ShelfLife: shelfLifeValue(body.ShelfLife),
                 Buy2Price: body.Buy2Price !== undefined && body.Buy2Price !== '' ? parseFloat(body.Buy2Price) : null
             };
     
@@ -987,41 +1002,27 @@ function createproduct(body) {
     }
 }
 
-function addvariantsfromproducts(product,ProductVariants) {
-    let variants; // per-request (were implicit globals)
-    try {
-        return new Promise(function (resolve, reject) {
-            console.log('add variants from product ***************************')
-            for (var j = 0; j < ProductVariants.length; j++){
-                    variants=ProductVariants
-                    if (variants[j].OfferPrice == null || variants[j].OfferPrice == undefined){
-                            variants[j].OfferPrice = 0}
-                    
-                            
-                    let InsertVariants = {ProductID: product['ID'],metrictype: variants[j].metrictype,status:1,metricvalue:variants[j].metricvalue,Price:variants[j].Price,OfferPrice:variants[j].OfferPrice,AvailableQty:variants[j].AvailableQty}
-                    let sql = "INSERT INTO ProductVariants set ?";
-
-                    pool.query(sql, InsertVariants, (err, results) => {
-                        if(err){
-                                    console.log(err)
-                                    return reject(-1)}
-                        if (results.affectedRows === 1) {
-                                    console.log('variant added')}
-                        else {
-                                    console.log("error in adding Variant", results.affectedRows);
-                                    return reject(-1)}
-                    }) 
-            }
-                                    
-            return resolve(1)
-
-            
-        });
+// Inserts the packs sent with a new product, one after another, and resolves when all are saved.
+async function addvariantsfromproducts(product, ProductVariants) {
+    for (const v of ProductVariants) {
+        const row = {
+            ProductID: product['ID'],
+            metrictype: v.metrictype,
+            status: 1,
+            metricvalue: v.metricvalue,
+            Price: v.Price,
+            OfferPrice: v.OfferPrice == null ? 0 : v.OfferPrice,
+            AvailableQty: v.AvailableQty,
+            ExpiryDate: expiryDay(v.ExpiryDate),
+            ShelfLife: shelfLifeValue(v.ShelfLife),
+        };
+        await new Promise((resolve, reject) => pool.query('INSERT INTO ProductVariants SET ?', row, (err, results) => {
+            if (err) { console.log('error in adding Variant', err); return reject(-1); }
+            if (results.affectedRows !== 1) { console.log('error in adding Variant', results.affectedRows); return reject(-1); }
+            return resolve();
+        }));
     }
-    catch (err) {
-        console.log("error in adding Variant", err);
-        reject(-1)
-    }
+    return 1;
 }
 
 function deleteproduct(ProductID) {

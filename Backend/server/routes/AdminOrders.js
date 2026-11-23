@@ -23,6 +23,8 @@ router
     .post('/adjustorder', util.authenticate.adminAuthenticate, adminordercontroller.adjustorder)
     .put('/adjustorder/:OrderID', util.authenticate.adminAuthenticate, adminordercontroller.adjustorder)
     .post('/remove-item', util.authenticate.adminAuthenticate, adminordercontroller.removeItemFromOrder)
+    .post('/edit-preview', util.authenticate.adminAuthenticate, adminordercontroller.editPreview)
+    .post('/edit-item-price', util.authenticate.adminAuthenticate, adminordercontroller.editItemPrice)
     .get('/removed-items/:OrderID', util.authenticate.adminAuthenticate, adminordercontroller.getRemovedItems)
     .get('/adjustments/:OrderID', util.authenticate.adminAuthenticate, adminordercontroller.getorderadjustments)
     .get('/adjustorder/:OrderID', util.authenticate.adminAuthenticate, adminordercontroller.getorderadjustments)

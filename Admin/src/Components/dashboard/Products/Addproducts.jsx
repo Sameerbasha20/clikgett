@@ -47,7 +47,9 @@ function AddCategory(props) {
         metricvalue: "500",
         Price: "",
         OfferPrice: "",
-        AvailableQty: "10"
+        AvailableQty: "10",
+        ExpiryDate: "",
+        ShelfLife: ""
     });
 
     // Pricing & Variants Tab State
@@ -59,7 +61,9 @@ function AddCategory(props) {
         metricvalue: "",
         Price: "",
         OfferPrice: "",
-        AvailableQty: "10"
+        AvailableQty: "10",
+        ExpiryDate: "",
+        ShelfLife: ""
     });
     const [savingVariant, setSavingVariant] = useState(false);
 
@@ -437,6 +441,11 @@ function AddCategory(props) {
                 return;
             }
 
+            if (initialVariant.ExpiryDate && initialVariant.ExpiryDate < todayIST()) {
+                toast.error("Expiry date cannot be in the past (leave it empty if not needed)");
+                setSavingBasic(false);
+                return;
+            }
             const offerP = initialVariant.OfferPrice ? parseFloat(initialVariant.OfferPrice) : parseFloat(initialVariant.Price);
             const baseP = parseFloat(initialVariant.Price);
             if (offerP > baseP) {
@@ -463,6 +472,8 @@ function AddCategory(props) {
                         AvailableQty: parseInt(initialVariant.AvailableQty, 10) || 10,
                         Price: baseP,
                         OfferPrice: offerP,
+                        ExpiryDate: initialVariant.ExpiryDate || null,
+                        ShelfLife: (initialVariant.ShelfLife || "").trim() || null,
                     }
                 ],
                 ProductImages: paths.map((item) => item.path),
@@ -578,6 +589,10 @@ function AddCategory(props) {
             toast.error("Metric value and Price are required");
             return;
         }
+        if (variantFormData._expiryEdited && variantFormData.ExpiryDate && variantFormData.ExpiryDate < todayIST()) {
+            toast.error("Expiry date cannot be in the past (leave it empty if not needed)");
+            return;
+        }
 
         const payload = JSON.stringify({
             ProductID: productId,
@@ -585,7 +600,9 @@ function AddCategory(props) {
             metricvalue: variantFormData.metricvalue,
             Price: parseFloat(variantFormData.Price),
             OfferPrice: parseFloat(variantFormData.OfferPrice || variantFormData.Price),
-            AvailableQty: parseInt(variantFormData.AvailableQty, 10) || 10
+            AvailableQty: parseInt(variantFormData.AvailableQty, 10) || 10,
+            ExpiryDate: variantFormData.ExpiryDate || null,
+            ShelfLife: (variantFormData.ShelfLife || "").trim()
         });
 
         setSavingVariant(true);
@@ -604,7 +621,9 @@ function AddCategory(props) {
                         metricvalue: "",
                         Price: "",
                         OfferPrice: "",
-                        AvailableQty: "10"
+                        AvailableQty: "10",
+                        ExpiryDate: "",
+                        ShelfLife: ""
                     });
                     loadFullProductData(productId);
                     if (props.getCategories) props.getCategories(props.categoryId);
@@ -644,7 +663,9 @@ function AddCategory(props) {
             metricvalue: String(v.metricvalue || ""),
             Price: String(v.Price || ""),
             OfferPrice: String(v.OfferPrice || ""),
-            AvailableQty: String(v.AvailableQty || "10")
+            AvailableQty: String(v.AvailableQty || "10"),
+            ExpiryDate: expiryInputValue(v.ExpiryDate),
+            ShelfLife: v.ShelfLife || ""
         });
     };
 
@@ -972,7 +993,8 @@ function AddCategory(props) {
                     Price: parseFloat(v.Price),
                     OfferPrice: parseFloat(v.OfferPrice || v.Price),
                     AvailableQty: parseInt(v.AvailableQty, 10) || 0,
-                    ExpiryDate: v.ExpiryDate || null
+                    ExpiryDate: v.ExpiryDate || null,
+                    ...(v._shelfEdited ? { ShelfLife: (v.ShelfLife || "").trim() } : {})
                 });
                 await Services.updateProductVarient("PUT", payload, token, v.VariantID);
             }
@@ -1362,6 +1384,27 @@ function AddCategory(props) {
                                                 style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
                                             />
                                         </div>
+                                        <div>
+                                            <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Expiry date (optional)</label>
+                                            <input
+                                                type="date"
+                                                min={todayIST()}
+                                                value={initialVariant.ExpiryDate}
+                                                onChange={(e) => setInitialVariant({ ...initialVariant, ExpiryDate: e.target.value })}
+                                                style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
+                                            />
+                                        </div>
+                                        <div>
+                                            <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Shelf life (optional)</label>
+                                            <input
+                                                type="text"
+                                                maxLength={40}
+                                                placeholder="e.g. 6 months"
+                                                value={initialVariant.ShelfLife}
+                                                onChange={(e) => setInitialVariant({ ...initialVariant, ShelfLife: e.target.value })}
+                                                style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
+                                            />
+                                        </div>
                                     </div>
                                 </div>
                             )}
@@ -1616,6 +1659,26 @@ function AddCategory(props) {
                                         />
                                     </div>
                                     <div>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Expiry date (optional)</label>
+                                        <input
+                                            type="date"
+                                            value={variantFormData.ExpiryDate}
+                                            onChange={(e) => setVariantFormData({ ...variantFormData, ExpiryDate: e.target.value, _expiryEdited: true })}
+                                            style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
+                                        />
+                                    </div>
+                                    <div>
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Shelf life (optional)</label>
+                                        <input
+                                            type="text"
+                                            maxLength={40}
+                                            placeholder="e.g. 6 months"
+                                            value={variantFormData.ShelfLife}
+                                            onChange={(e) => setVariantFormData({ ...variantFormData, ShelfLife: e.target.value })}
+                                            style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
+                                        />
+                                    </div>
+                                    <div>
                                         <button
                                             type="submit"
                                             disabled={savingVariant}
@@ -1636,7 +1699,7 @@ function AddCategory(props) {
                                                 type="button"
                                                 onClick={() => {
                                                     setEditingVariantId(null);
-                                                    setVariantFormData({ metrictype: "gm", metricvalue: "", Price: "", OfferPrice: "", AvailableQty: "10" });
+                                                    setVariantFormData({ metrictype: "gm", metricvalue: "", Price: "", OfferPrice: "", AvailableQty: "10", ExpiryDate: "", ShelfLife: "" });
                                                 }}
                                                 style={{ marginLeft: "6px", padding: "7px 10px", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.82rem", cursor: "pointer" }}>
                                                 Cancel
@@ -2289,6 +2352,7 @@ function AddCategory(props) {
                                                 <th style={{ padding: "10px 14px", fontWeight: 700 }}>Specification</th>
                                                 <th style={{ padding: "10px 14px", fontWeight: 700 }}>Available Units</th>
                                                 <th style={{ padding: "10px 14px", fontWeight: 700 }}>Expiry Date</th>
+                                                <th style={{ padding: "10px 14px", fontWeight: 700 }}>Shelf Life</th>
                                                 <th style={{ padding: "10px 14px", fontWeight: 700 }}>Inventory Status</th>
                                             </tr>
                                         </thead>
@@ -2329,6 +2393,16 @@ function AddCategory(props) {
                                                                     </>
                                                                 );
                                                             })()}
+                                                        </td>
+                                                        <td style={{ padding: "10px 14px" }}>
+                                                            <input
+                                                                type="text"
+                                                                maxLength={40}
+                                                                placeholder="e.g. 6 months"
+                                                                value={v.ShelfLife || ""}
+                                                                onChange={(e) => setVariantsList(prev => prev.map(x => (x.VariantID === v.VariantID ? { ...x, ShelfLife: e.target.value, _shelfEdited: true } : x)))}
+                                                                style={{ width: "130px", padding: "5px 8px", border: "1px solid #cbd5e1", borderRadius: "6px" }}
+                                                            />
                                                         </td>
                                                         <td style={{ padding: "10px 14px" }}>
                                                             <span style={{

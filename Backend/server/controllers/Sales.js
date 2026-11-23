@@ -257,6 +257,18 @@ const SalesController = {
         if (!SaleID) {
             return res.status(400).json({ Status: 0, Message: 'SaleID is required' });
         }
+        if (DiscountValue !== undefined && DiscountValue !== null && DiscountValue !== '') {
+            const discVal = parseFloat(DiscountValue);
+            if (isNaN(discVal) || discVal <= 0) {
+                return res.status(400).json({ Status: 0, Message: 'Discount value must be a positive number' });
+            }
+            if (DiscountType === 'percentage' && discVal > 100) {
+                return res.status(400).json({ Status: 0, Message: 'Percentage discount cannot exceed 100%' });
+            }
+        }
+        if (StartDate && EndDate && moment(EndDate).isSameOrBefore(moment(StartDate))) {
+            return res.status(400).json({ Status: 0, Message: 'End date must be after start date' });
+        }
 
         const updateQuery = `
             UPDATE Sales 

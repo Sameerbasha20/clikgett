@@ -6,6 +6,7 @@ const CommonController = require("../controllers/CommonController");
 const PricingEngine = require('../services/PricingEngine');
 const createCsvStringifier = require('csv-writer').createObjectCsvStringifier;
 const s3 = require('../utils/s3');
+const OrderEdits = require('../services/OrderEdits');
 const pool = require('../utils/db');
 const OrderLifecycle = require('../services/OrderLifecycle');
 const { ORDER_STATUS } = require('../utils/orderStatus');
@@ -1023,91 +1024,44 @@ ordercontrollerExtensions.removeItemFromOrder = async (req, resp, next) => {
             await new Promise(r => pool.query("UPDATE OrderItems SET Quantity = Quantity - ? WHERE OrderItemID = ?", [qtyToRemove, OrderItemID], r));
         }
 
-        // 4. Recalculate order using existing PricingEngine
+        // 4. Money: only the removed items' value comes off. The delivery fee, tip and discounts stay as
+        //    they were (services/OrderEdits.js), so removing a product never changes the delivery fee.
+        const unitPrice = parseFloat(oi.OfferPrice || oi.Price || 0);
+        const removedValue = Math.round(unitPrice * qtyToRemove * 100) / 100;
+        const change = await OrderEdits.applyChange({
+            order,
+            delta: -removedValue,
+            resolution: resolution === 'Pending Manual Refund' ? 'Pending Manual Refund' : 'Wallet Credit',
+            reason: `Item Removed: ${qtyToRemove}x ${oi.ProductName}. Reason: ${reason}. ${description}`,
+            adminId: AdminID,
+            adjustmentType: 'deduction',
+        });
+        const newSubTotal = change.newSubTotal;
+        const newGrandTotal = change.newGrandTotal;
+        const previousGrandTotal = change.previousGrandTotal;
+        const differenceAmount = Math.round((newGrandTotal - previousGrandTotal) * 100) / 100;
+        const refundAmount = change.refundAmount;
+        const refundStatus = change.refundStatus;
+        const newDeliverCharges = change.deliveryFee;
+
+        // 5. Item count and ETA for the remaining items (services/DeliveryTime.js)
         const remainingItems = await new Promise(r => pool.query(
-            "SELECT OI.ProductID, OI.VariantID, OI.Quantity, OI.Price, OI.OfferPrice, PV.Buy2Price FROM OrderItems OI LEFT JOIN ProductVariants PV ON OI.VariantID = PV.VariantID WHERE OI.OrderID = ?",
-            [OrderID],
-            (e, rows) => r(rows || [])
-        ));
-
-        const calculation = await PricingEngine.calculateCart(
-            remainingItems,
-            order.PromoCode,
-            order.UserID,
-            { distanceKm: order.Distance }
-        );
-
-        const newSubTotal = calculation.SubTotal;
-        const newCouponDiscount = calculation.CouponDiscount;
-        const newCartOfferDiscount = calculation.CartOfferDiscount;
-        const newDeliverCharges = calculation.DeliveryCharges;
-        const totalDiscounts = newCouponDiscount + newCartOfferDiscount;
-        const tipAmount = parseFloat(order.TipAmount || 0);
-        const walletAmount = parseFloat(order.WalletAmount || 0);
-        const newGrandTotal = Math.max(0, parseFloat((newSubTotal - totalDiscounts + newDeliverCharges + tipAmount - walletAmount).toFixed(2)));
-        const previousGrandTotal = parseFloat(order.GrandTotal || 0);
-        const differenceAmount = parseFloat((newGrandTotal - previousGrandTotal).toFixed(2));
-        const refundAmount = differenceAmount < 0 ? Math.abs(differenceAmount) : 0;
-
-        // 5. ETA for the remaining items (services/DeliveryTime.js)
-        const newTotalItems = calculation.TotalItemQuantity;
-        const eta = await require('../services/DeliveryTime').estimate({ distanceKm: order.Distance, items: calculation.Items || [] });
+            `SELECT OI.Quantity, P.SubCategoryID FROM OrderItems OI LEFT JOIN Products P ON P.ProductID = OI.ProductID WHERE OI.OrderID = ?`,
+            [OrderID], (e, rows) => r(rows || [])));
+        const newTotalItems = remainingItems.reduce((n, i) => n + (parseInt(i.Quantity, 10) || 0), 0);
+        const eta = await require('../services/DeliveryTime').estimate({ distanceKm: order.Distance, items: remainingItems });
         const newOrderSizeBuffer = eta.itemMinutes + eta.fruitMinutes;
         const baseDeliveryMinutes = parseInt(order.BaseETAMinutes, 10) || eta.distanceMinutes;
         const operationalDelayMinutes = parseInt(order.TotalDelayMinutes || 0, 10);
         const newTotalETAMinutes = baseDeliveryMinutes + newOrderSizeBuffer + operationalDelayMinutes;
-        const newEstimateDateTime = moment(order.CreatedAt).add(newTotalETAMinutes, 'minutes').format('YYYY-MM-DD HH:mm:ss');
-
-        // 6. Update Orders Table
-        await new Promise(r => pool.query(`
-            UPDATE Orders 
-            SET SubTotal = ?,
-                GrandTotal = ?,
-                PromoAmount = ?,
-                Discount = ?,
-                DeliverCharges = ?,
-                TotalItemQuantity = ?,
-                OrderSizeBufferMinutes = ?,
-                EstimateDateTime = ?,
-                UpdatedAt = NOW()
-            WHERE OrderID = ?
-        `, [
-            newSubTotal,
-            newGrandTotal,
-            newCouponDiscount,
-            newCartOfferDiscount,
-            newDeliverCharges,
-            newTotalItems,
-            newOrderSizeBuffer,
-            newEstimateDateTime,
-            OrderID
-        ], r));
-
-        // 7. Payment & Refund Safety Handling
-        let refundStatus = 'NOT_APPLICABLE';
-        if (refundAmount > 0) {
-            if (order.PaymentMethod === 'COD') {
-                refundStatus = 'COD_ADJUSTED';
-            } else if (resolution === 'Wallet Credit') {
-                refundStatus = 'WALLET_REFUNDED';
-                const walletSql = `
-                    INSERT INTO Wallets (UserID, Amount, Credited_Debited, ContentType, ContentID, Description, CreatedAt)
-                    VALUES (?, ?, 1, 5, ?, ?, NOW())
-                `;
-                await new Promise(r => pool.query(walletSql, [
-                    order.UserID,
-                    refundAmount,
-                    OrderID,
-                    `Wallet refund for item removal in order #${OrderID} (${oi.ProductName} x${qtyToRemove}): ${reason}`
-                ], r));
-                await new Promise(r => pool.query("UPDATE Users SET WalletAmount = COALESCE(WalletAmount, 0) + ? WHERE UserID = ?", [refundAmount, order.UserID], r));
-            } else {
-                refundStatus = 'PENDING_MANUAL_REFUND';
-            }
-        }
+        const newEstimateDateTime = order.ScheduleStatus === 'Scheduled'
+            ? moment(order.EstimateDateTime).format('YYYY-MM-DD HH:mm:ss')
+            : moment(order.CreatedAt).add(newTotalETAMinutes, 'minutes').format('YYYY-MM-DD HH:mm:ss');
+        await new Promise(r => pool.query(
+            'UPDATE Orders SET TotalItemQuantity = ?, OrderSizeBufferMinutes = ?, EstimateDateTime = ? WHERE OrderID = ?',
+            [newTotalItems, newOrderSizeBuffer, newEstimateDateTime, OrderID], r));
 
         // 8. Removal Audit Logging in order_item_removals
-        const unitPrice = parseFloat(oi.OfferPrice || oi.Price || 0);
         const removalResult = await new Promise(r => pool.query(`
             INSERT INTO order_item_removals
             (OrderID, OrderItemID, ProductID, VariantID, ProductName, Quantity, UnitPrice, RefundAmount, RefundStatus, Reason, Description, AdminID, CreatedAt)
@@ -1127,20 +1081,6 @@ ordercontrollerExtensions.removeItemFromOrder = async (req, resp, next) => {
             AdminID
         ], (e, res) => r(res)));
 
-        // 9. Adjustment Logging in order_adjustments
-        await new Promise(r => pool.query(`
-            INSERT INTO order_adjustments 
-            (OrderID, PreviousAmount, NewAmount, DifferenceAmount, AdjustmentType, Reason, AdminID, CreatedAt)
-            VALUES (?, ?, ?, ?, 'deduction', ?, ?, NOW())
-        `, [
-            OrderID,
-            previousGrandTotal,
-            newGrandTotal,
-            differenceAmount,
-            `Item Removed: ${qtyToRemove}x ${oi.ProductName}. Reason: ${reason}. ${description}`,
-            AdminID
-        ], r));
-
         // 10. Audit Logging in OrderStatusTimeline
         const physicalNotice = (order.OrderStatus === 5 || order.OrderStatus === 7) 
             ? " [NOTICE: Item removed while driver is in transit/arrived]" 
@@ -1153,7 +1093,7 @@ ordercontrollerExtensions.removeItemFromOrder = async (req, resp, next) => {
 
         return resp.status(200).json({
             Status: 1,
-            Message: "Item removed successfully and order recalculated.",
+            Message: "Item removed. The delivery fee is unchanged.",
             RemovalID: removalResult ? removalResult.insertId : null,
             OrderID: OrderID,
             RemovedItem: {
@@ -1171,9 +1111,8 @@ ordercontrollerExtensions.removeItemFromOrder = async (req, resp, next) => {
             RecalculatedOrder: {
                 SubTotal: newSubTotal,
                 GrandTotal: newGrandTotal,
-                CouponDiscount: newCouponDiscount,
-                CartOfferDiscount: newCartOfferDiscount,
                 DeliverCharges: newDeliverCharges,
+                WalletCredit: change.walletCredit,
                 TotalItemQuantity: newTotalItems,
                 OrderSizeBufferMinutes: newOrderSizeBuffer,
                 TotalDeliveryMinutes: newTotalETAMinutes,
@@ -1185,6 +1124,80 @@ ordercontrollerExtensions.removeItemFromOrder = async (req, resp, next) => {
     } catch (err) {
         console.error("Error removing item from order:", err);
         return resp.status(500).json({ Status: 0, Message: "Error removing item from order: " + err.message });
+    }
+};
+
+// POST /adminorders/edit-preview { OrderID, OrderItemID, RemoveQuantity | OfferPrice, Resolution }
+// What removing items or changing a price would do to the totals (nothing is saved).
+ordercontrollerExtensions.editPreview = async (req, resp) => {
+    try {
+        const b = req.body || {};
+        const [order] = await new Promise(r => pool.query('SELECT * FROM Orders WHERE OrderID = ?', [parseInt(b.OrderID, 10)], (e, rows) => r(rows || [])));
+        if (!order) return resp.status(404).json({ Status: 0, Message: 'Order not found' });
+        const [oi] = await new Promise(r => pool.query('SELECT * FROM OrderItems WHERE OrderItemID = ? AND OrderID = ?', [parseInt(b.OrderItemID, 10), order.OrderID], (e, rows) => r(rows || [])));
+        if (!oi) return resp.status(404).json({ Status: 0, Message: 'Product does not belong to this order.' });
+        const unit = parseFloat(oi.OfferPrice || oi.Price || 0);
+        const qty = parseInt(oi.Quantity, 10) || 1;
+        let delta = 0;
+        if (b.RemoveQuantity !== undefined) {
+            const rq = Math.min(qty, Math.max(0, parseInt(b.RemoveQuantity, 10) || 0));
+            delta = -Math.round(unit * rq * 100) / 100;
+        } else if (b.OfferPrice !== undefined) {
+            delta = Math.round((parseFloat(b.OfferPrice) - unit) * qty * 100) / 100;
+        }
+        const p = OrderEdits.plan(order, delta, b.Resolution === 'Pending Manual Refund' ? 'Pending Manual Refund' : 'Wallet Credit');
+        return resp.json({ Status: 1, Preview: { ...p, unitPrice: unit, quantity: qty, paymentMethod: order.PaymentMethod } });
+    } catch (err) {
+        console.error('Error previewing order edit:', err);
+        return resp.status(500).json({ Status: 0, Message: 'Could not preview the change' });
+    }
+};
+
+// POST /adminorders/edit-item-price { OrderID, OrderItemID, Price (MRP), OfferPrice (selling), reason, resolution }
+// Changes the MRP and/or selling price of one product line in a placed order.
+ordercontrollerExtensions.editItemPrice = async (req, resp) => {
+    try {
+        const b = req.body || {};
+        const AdminID = req.AdminID || null;
+        const OrderID = parseInt(b.OrderID, 10);
+        const OrderItemID = parseInt(b.OrderItemID, 10);
+        const reason = String(b.reason || '').trim();
+        if (!OrderID || !OrderItemID) return resp.status(400).json({ Status: 0, Message: 'OrderID and OrderItemID are required' });
+        if (!reason) return resp.status(400).json({ Status: 0, Message: 'Please give a reason for the price change' });
+
+        const [order] = await new Promise(r => pool.query('SELECT * FROM Orders WHERE OrderID = ?', [OrderID], (e, rows) => r(rows || [])));
+        if (!order) return resp.status(404).json({ Status: 0, Message: 'Order not found' });
+        if (OrderEdits.FINAL_STATUSES.includes(Number(order.OrderStatus))) {
+            return resp.status(400).json({ Status: 0, Message: 'This order can no longer be modified.' });
+        }
+        const [oi] = await new Promise(r => pool.query('SELECT * FROM OrderItems WHERE OrderItemID = ? AND OrderID = ?', [OrderItemID, OrderID], (e, rows) => r(rows || [])));
+        if (!oi) return resp.status(404).json({ Status: 0, Message: 'Product does not belong to this order.' });
+
+        const oldOffer = parseFloat(oi.OfferPrice || oi.Price || 0);
+        const oldMrp = parseFloat(oi.Price || oi.OfferPrice || 0);
+        const newOffer = b.OfferPrice === undefined || b.OfferPrice === '' ? oldOffer : Math.round(parseFloat(b.OfferPrice) * 100) / 100;
+        const newMrp = b.Price === undefined || b.Price === '' ? oldMrp : Math.round(parseFloat(b.Price) * 100) / 100;
+        if (!(newOffer > 0) || !(newMrp > 0)) return resp.status(400).json({ Status: 0, Message: 'Prices must be more than 0' });
+        if (newOffer > newMrp) return resp.status(400).json({ Status: 0, Message: 'Selling price cannot be more than the MRP' });
+        if (newOffer === oldOffer && newMrp === oldMrp) return resp.status(400).json({ Status: 0, Message: 'Nothing changed' });
+
+        const qty = parseInt(oi.Quantity, 10) || 1;
+        const delta = Math.round((newOffer - oldOffer) * qty * 100) / 100;
+        const check = OrderEdits.plan(order, delta, b.resolution);
+        if (!check.ok) return resp.status(400).json({ Status: 0, Message: check.message });
+
+        await new Promise((r, j) => pool.query('UPDATE OrderItems SET Price = ?, OfferPrice = ? WHERE OrderItemID = ?', [newMrp, newOffer, OrderItemID], (e) => (e ? j(e) : r())));
+        const note = `Price changed: ${oi.ProductName} (x${qty}) MRP ₹${oldMrp} → ₹${newMrp}, selling ₹${oldOffer} → ₹${newOffer}. Reason: ${reason}`;
+        const change = await OrderEdits.applyChange({
+            order, delta, resolution: b.resolution === 'Pending Manual Refund' ? 'Pending Manual Refund' : 'Wallet Credit',
+            reason: note, adminId: AdminID, adjustmentType: delta < 0 ? 'deduction' : delta > 0 ? 'addition' : 'correction',
+        });
+        await new Promise(r => pool.query('INSERT INTO OrderStatusTimeline (OrderID, OrderStatus, Notes, CreatedAt) VALUES (?, ?, ?, NOW())',
+            [OrderID, order.OrderStatus || 2, `${note}. Amount ₹${change.previousGrandTotal} → ₹${change.newGrandTotal} (delivery fee unchanged). By Admin #${AdminID}`], r));
+        return resp.json({ Status: 1, Message: 'Price updated. The delivery fee is unchanged.', Change: change });
+    } catch (err) {
+        console.error('Error editing order item price:', err);
+        return resp.status(500).json({ Status: 0, Message: 'Could not change the price' });
     }
 };
 

@@ -71,6 +71,9 @@ function Sales() {
     const [productSearch, setProductSearch] = useState("");
     const [limits, setLimits] = useState({}); // ProductID -> units per order at the sale price
     const [addSearch, setAddSearch] = useState("");
+    const [saleStatus, setSaleStatus] = useState(1);
+    const [loadingEdit, setLoadingEdit] = useState(null);
+    const [saleItemInfo, setSaleItemInfo] = useState({}); // products already in the sale being edited (may be out of stock)
 
     const token = { Authorization: `token ${sessionStorage.getItem("token")}` };
 
@@ -119,6 +122,44 @@ function Sales() {
         setSelectedProductIds([]);
         setProductSearch("");
         setLimits({});
+        setSaleStatus(1);
+    };
+
+    // datetime-local wants local time "YYYY-MM-DDTHH:mm"
+    const toLocalInput = (v) => {
+        if (!v) return "";
+        const d = new Date(v);
+        if (isNaN(d)) return "";
+        return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    };
+
+    const handleOpenEdit = (sale) => {
+        setLoadingEdit(sale.SaleID);
+        Services.getSaleDetails("GET", null, token, sale.SaleID)
+            .then((res) => {
+                setLoadingEdit(null);
+                if (res.Status !== 1) { toast.error(res.Message || "Could not load the sale"); return; }
+                const s = res.Sale || sale;
+                const items = res.Items || [];
+                setSaleId(s.SaleID);
+                setSaleName(s.SaleName || "");
+                setDescription(s.Description || "");
+                setDiscountType(s.DiscountType || "percentage");
+                setDiscountValue(String(s.DiscountValue ?? ""));
+                setStartDate(toLocalInput(s.StartDate));
+                setEndDate(toLocalInput(s.EndDate));
+                setSaleStatus(s.Status === 0 ? 0 : 1);
+                setSelectedProductIds(items.map((i) => i.ProductID).filter(Boolean));
+                const lim = {};
+                items.forEach((i) => { if (i.ProductID) lim[i.ProductID] = i.MaxQtyPerOrder == null ? 0 : i.MaxQtyPerOrder; });
+                setLimits(lim);
+                const info = {};
+                items.forEach((i) => { if (i.ProductID) info[i.ProductID] = { ...i, ProductName: i.ProductName || `Product #${i.ProductID}` }; });
+                setSaleItemInfo(info);
+                setProductSearch("");
+                setModalOpen(true);
+            })
+            .catch(() => { setLoadingEdit(null); toast.error("Could not load the sale"); });
     };
 
     const handleOpenCreate = () => {
@@ -132,6 +173,10 @@ function Sales() {
             toast.warning("Please fill all required fields");
             return;
         }
+        if (new Date(endDate) <= new Date(startDate)) {
+            toast.warning("End time must be after the start time");
+            return;
+        }
 
         const payload = {
             SaleID: saleId,
@@ -143,7 +188,7 @@ function Sales() {
             StartDate: startDate ? new Date(startDate).toISOString() : startDate,
             EndDate: endDate ? new Date(endDate).toISOString() : endDate,
             Items: selectedProductIds.map((id) => ({ ProductID: id, MaxQtyPerOrder: limits[id] === undefined ? 2 : limits[id] })),
-            Status: 1
+            Status: saleId ? saleStatus : 1
         };
 
         const apiCall = saleId 
@@ -269,6 +314,14 @@ function Sales() {
                                                 </td>
                                                 <td>
                                                     <div className="d-flex gap-2">
+                                                        <button
+                                                            className="btn btn-sm btn-outline-primary"
+                                                            onClick={() => handleOpenEdit(sale)}
+                                                            disabled={loadingEdit === sale.SaleID}
+                                                            title="Edit Sale"
+                                                        >
+                                                            <FaRegEdit />
+                                                        </button>
                                                         <button 
                                                             className="btn btn-sm btn-outline-danger" 
                                                             onClick={() => handleDeleteSale(sale.SaleID)}
@@ -377,7 +430,7 @@ function Sales() {
                                             {selectedProductIds.length > 0 && (
                                                 <div className="border rounded mb-2">
                                                     {selectedProductIds.map((id) => {
-                                                        const prod = availableProducts.find((p) => p.ProductID === id) || { ProductID: id };
+                                                        const prod = availableProducts.find((p) => p.ProductID === id) || saleItemInfo[id] || { ProductID: id };
                                                         return (
                                                             <div key={id} className="d-flex align-items-center justify-content-between gap-2 px-3 py-2 border-bottom">
                                                                 <ProductLine prod={prod} type={discountType} value={discountValue} />

@@ -40,6 +40,9 @@ function PriceCompare() {
     const [query, setQuery] = useState("");
     const [results, setResults] = useState([]);
     const [newPct, setNewPct] = useState("30");
+    // Unsaved % edits per product (ProductID -> text). Saved with Enter or the Save button.
+    const [pctDrafts, setPctDrafts] = useState({});
+    const [savingPct, setSavingPct] = useState(null);
     const seq = useRef(0);
 
     const load = () => {
@@ -96,6 +99,29 @@ function PriceCompare() {
                 }
             })
             .catch(() => toast.error("Could not update"));
+    };
+
+    const savePct = (it) => {
+        const raw = pctDrafts[it.ProductID];
+        if (raw === undefined) return;
+        const v = parseInt(raw, 10);
+        if (!(v >= 1 && v <= 90)) { toast.error("Enter a percentage from 1 to 90"); return; }
+        if (v === Number(it.PercentLower)) {
+            setPctDrafts((d) => { const n = { ...d }; delete n[it.ProductID]; return n; });
+            return;
+        }
+        setSavingPct(it.ProductID);
+        Services.updatePriceCompare("PUT", JSON.stringify({ PercentLower: v }), token, it.ProductID)
+            .then((res) => {
+                setSavingPct(null);
+                if (res && res.Status === 1) {
+                    toast.success(`Saved: ${v}% lower`);
+                    setItems((list) => list.map((x) => (x.ProductID === it.ProductID ? { ...x, PercentLower: v } : x)));
+                    setPctDrafts((d) => { const n = { ...d }; delete n[it.ProductID]; return n; });
+                    load();
+                } else toast.error((res && res.Message) || "Could not save the percentage");
+            })
+            .catch(() => { setSavingPct(null); toast.error("Could not save the percentage"); });
     };
 
     const remove = (item) => {
@@ -227,20 +253,31 @@ function PriceCompare() {
                                                 </div>
                                             </td>
                                             <td style={{ verticalAlign: "middle" }}>
-                                                <input
-                                                    className="form-control form-control-sm"
-                                                    type="number"
-                                                    min="1"
-                                                    max="90"
-                                                    defaultValue={it.PercentLower}
-                                                    key={`${it.ProductID}-${it.PercentLower}`}
-                                                    onBlur={(e) => {
-                                                        const v = parseInt(e.target.value, 10);
-                                                        if (v !== it.PercentLower) update(it.ProductID, { PercentLower: v }, "Percentage saved");
-                                                    }}
-                                                />
+                                                {(() => {
+                                                    const draft = pctDrafts[it.ProductID];
+                                                    const dirty = draft !== undefined && String(draft) !== String(it.PercentLower);
+                                                    return (
+                                                        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                                                            <input
+                                                                className="form-control form-control-sm"
+                                                                style={{ width: 80, borderColor: dirty ? "#f59e0b" : undefined }}
+                                                                type="number"
+                                                                min="1"
+                                                                max="90"
+                                                                value={draft !== undefined ? draft : it.PercentLower}
+                                                                onChange={(e) => { const val = e.target.value; setPctDrafts((d) => ({ ...d, [it.ProductID]: val })); }}
+                                                                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); savePct(it); } }}
+                                                            />
+                                                            {dirty && (
+                                                                <button type="button" className="btn btn-sm btn-primary" disabled={savingPct === it.ProductID} onClick={() => savePct(it)}>
+                                                                    {savingPct === it.ProductID ? "..." : "Save"}
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                })()}
                                             </td>
-                                            <td style={{ verticalAlign: "middle" }}><Tag pct={it.PercentLower} /></td>
+                                            <td style={{ verticalAlign: "middle" }}><Tag pct={pctDrafts[it.ProductID] !== undefined ? (parseInt(pctDrafts[it.ProductID], 10) || it.PercentLower) : it.PercentLower} /></td>
                                             <td style={{ verticalAlign: "middle" }}>
                                                 <div className="form-check form-switch m-0">
                                                     <input className="form-check-input" type="checkbox" checked={!!it.Status}

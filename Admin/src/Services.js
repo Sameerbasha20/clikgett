@@ -687,6 +687,8 @@ export const Services = {
     assignDeliveryBoy: (method = "PUT", body, token, orderId) => httpcall(`adminorders/assigndeliverboy/${orderId}`, method, body, token),
     // Order Item Removal & Recalculation
     removeItemFromOrder: (method = "POST", body, token) => httpcall("adminorders/remove-item", method, body, token),
+    orderEditPreview: (method = "POST", body, token) => httpcall("adminorders/edit-preview", method, body, token),
+    editOrderItemPrice: (method = "POST", body, token) => httpcall("adminorders/edit-item-price", method, body, token),
     getRemovedOrderItems: (method = "GET", body = null, token, orderId) => httpcall(`adminorders/removed-items/${orderId}`, method, body, token),
     // Photo Order Requests
     getAdminPhotoOrders: (method = "GET", body = null, token, query = "") => httpcall(query ? `admin/photo-orders/list?${query}` : "admin/photo-orders/list", method, body, token),

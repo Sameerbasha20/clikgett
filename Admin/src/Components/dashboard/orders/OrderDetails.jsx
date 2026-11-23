@@ -68,6 +68,120 @@ function Products() {
         resolution: "Wallet Credit"
     });
     const [submittingRemoval, setSubmittingRemoval] = useState(false);
+    // Edit price of a product line (MRP + selling price)
+    const [priceModal, setPriceModal] = useState(false);
+    const [selectedItemForPrice, setSelectedItemForPrice] = useState(null);
+    const [priceForm, setPriceForm] = useState({ mrp: "", offer: "", reason: "", resolution: "Wallet Credit" });
+    const [submittingPrice, setSubmittingPrice] = useState(false);
+    // Before / after amounts for the open edit (from /adminorders/edit-preview, nothing saved)
+    const [editPreview, setEditPreview] = useState(null);
+
+    const editedItem = removeModal ? selectedItemForRemoval : (priceModal ? selectedItemForPrice : null);
+    const previewKey = removeModal
+        ? `r|${selectedItemForRemoval?.OrderItemID}|${removalForm.quantity}|${removalForm.resolution}`
+        : priceModal ? `p|${selectedItemForPrice?.OrderItemID}|${priceForm.offer}|${priceForm.resolution}` : "";
+    useEffect(() => {
+        if (!editedItem) { setEditPreview(null); return undefined; }
+        const body = { OrderID: id, OrderItemID: editedItem.OrderItemID };
+        if (removeModal) {
+            body.RemoveQuantity = parseInt(removalForm.quantity, 10) || 1;
+            body.Resolution = removalForm.resolution;
+        } else {
+            const offer = parseFloat(priceForm.offer);
+            if (!(offer > 0)) { setEditPreview(null); return undefined; }
+            body.OfferPrice = offer;
+            body.Resolution = priceForm.resolution;
+        }
+        let alive = true;
+        const t = setTimeout(() => {
+            Services.orderEditPreview("POST", JSON.stringify(body), token)
+                .then((res) => { if (alive) setEditPreview(res && res.Status === 1 ? res.Preview : null); })
+                .catch(() => { if (alive) setEditPreview(null); });
+        }, 250);
+        return () => { alive = false; clearTimeout(t); };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [previewKey]);
+
+    const handleOpenPriceModal = (item) => {
+        setSelectedItemForPrice(item);
+        setPriceForm({
+            mrp: String(item.Price || item.OfferPrice || ""),
+            offer: String(item.OfferPrice || item.Price || ""),
+            reason: "",
+            resolution: "Wallet Credit"
+        });
+        setEditPreview(null);
+        setPriceModal(true);
+    };
+
+    const handlePriceSubmit = (e) => {
+        e.preventDefault();
+        if (!selectedItemForPrice) return;
+        const mrp = parseFloat(priceForm.mrp);
+        const offer = parseFloat(priceForm.offer);
+        if (!(mrp > 0) || !(offer > 0)) { toast.error("Enter both prices (more than 0)"); return; }
+        if (offer > mrp) { toast.error("Selling price cannot be more than the MRP"); return; }
+        if (!priceForm.reason.trim()) { toast.error("Please give a reason for the price change"); return; }
+        if (editPreview && editPreview.ok === false) { toast.error(editPreview.message); return; }
+        setSubmittingPrice(true);
+        Services.editOrderItemPrice("POST", JSON.stringify({
+            OrderID: id,
+            OrderItemID: selectedItemForPrice.OrderItemID,
+            Price: mrp,
+            OfferPrice: offer,
+            reason: priceForm.reason.trim(),
+            resolution: priceForm.resolution
+        }), token)
+            .then((res) => {
+                setSubmittingPrice(false);
+                if (res.Status === 1) {
+                    toast.success(res.Message || "Price updated");
+                    setPriceModal(false);
+                    setSelectedItemForPrice(null);
+                    getorders();
+                    getAdjustments();
+                    getTimeline();
+                } else {
+                    toast.error(res.Message || "Could not change the price");
+                }
+            })
+            .catch(() => { setSubmittingPrice(false); toast.error("Could not change the price"); });
+    };
+
+    const rupees = (n) => {
+        const v = Math.round((Number(n) || 0) * 100) / 100;
+        return `${v < 0 ? "-" : ""}₹${Math.abs(v).toFixed(2)}`;
+    };
+    const renderEditPreview = () => {
+        if (!editPreview) return null;
+        if (editPreview.ok === false) {
+            return (
+                <div style={{ marginBottom: "1rem", background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", padding: "10px 12px", borderRadius: "8px", fontSize: "0.85rem", fontWeight: 600 }}>
+                    {editPreview.message}
+                </div>
+            );
+        }
+        const diff = Math.round((editPreview.newGrandTotal - editPreview.previousGrandTotal) * 100) / 100;
+        const row = { display: "flex", justifyContent: "space-between", fontSize: "0.85rem", padding: "2px 0" };
+        return (
+            <div style={{ marginBottom: "1rem", background: "#eff6ff", border: "1px solid #bfdbfe", padding: "10px 12px", borderRadius: "8px" }}>
+                <div style={row}><span>Items change</span><strong>{editPreview.delta > 0 ? "+" : ""}{rupees(editPreview.delta)}</strong></div>
+                <div style={row}><span>Delivery fee</span><strong>{rupees(editPreview.deliveryFee)} (unchanged)</strong></div>
+                <div style={row}><span>{editPreview.prepaid ? "Amount paid" : "Amount to collect"}</span><strong>{rupees(editPreview.previousGrandTotal)} → {rupees(editPreview.newGrandTotal)}</strong></div>
+                {editPreview.walletCredit > 0 && (
+                    <div style={row}><span>Back to ClikGett Cash</span><strong style={{ color: "#15803d" }}>{rupees(editPreview.walletCredit)}</strong></div>
+                )}
+                {editPreview.refundStatus === "PENDING_MANUAL_REFUND" && (
+                    <div style={row}><span>Manual refund to record</span><strong>{rupees(editPreview.refundAmount)}</strong></div>
+                )}
+                {!editPreview.prepaid && diff !== 0 && (
+                    <div style={{ fontSize: "0.78rem", color: "#1e40af", marginTop: 4 }}>
+                        Rider collects {rupees(editPreview.newGrandTotal)} {diff > 0 ? `(${rupees(diff)} more)` : `(${rupees(-diff)} less)`}.
+                    </div>
+                )}
+            </div>
+        );
+    };
 
     const isOrderEditable = orders && ![1, 3, 4, 6].includes(parseInt(orders.OrderStatus));
 
@@ -115,7 +229,7 @@ function Products() {
             .then((res) => {
                 setSubmittingRemoval(false);
                 if (res.Status === 1) {
-                    toast.success("Item removed and order recalculated successfully");
+                    toast.success(res.Message || "Item removed. The delivery fee is unchanged.");
                     setRemoveModal(false);
                     setSelectedItemForRemoval(null);
                     getorders();
@@ -845,6 +959,12 @@ function Products() {
                                                         </span>
                                                     )}
                                                 </div>
+                                                {isEditMode && isOrderEditable && (
+                                                    <div style={{ background: "#fffbeb", border: "1px solid #fde68a", color: "#92400e", padding: "8px 12px", borderRadius: "6px", fontSize: "0.85rem", marginBottom: "1rem" }}>
+                                                        Delivery fee: <strong>₹{orders.DeliverCharges || 0}</strong>. It stays the same when you remove products or change prices.
+                                                        {" "}Amount now: <strong>₹{orders.GrandTotal}</strong> ({orders.PaymentMethod === "COD" ? "to collect" : "paid"}).
+                                                    </div>
+                                                )}
                                                 {Array.isArray(orders?.OrderItems) && orders.OrderItems.length > 0 ? (
                                                     orders.OrderItems.map(
                                                         (item) => {
@@ -939,6 +1059,23 @@ function Products() {
                                                                                 }}
                                                                             >
                                                                                 🗑 Remove Item
+                                                                            </button>
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => handleOpenPriceModal(item)}
+                                                                                style={{
+                                                                                    marginLeft: "8px",
+                                                                                    background: "#eff6ff",
+                                                                                    color: "#1d4ed8",
+                                                                                    border: "1px solid #93c5fd",
+                                                                                    borderRadius: "6px",
+                                                                                    padding: "6px 12px",
+                                                                                    fontWeight: "600",
+                                                                                    fontSize: "0.8rem",
+                                                                                    cursor: "pointer"
+                                                                                }}
+                                                                            >
+                                                                                ₹ Edit Price
                                                                             </button>
                                                                         </div>
                                                                     )}
@@ -1641,8 +1778,8 @@ function Products() {
                                                                     <strong>{selectedItemForRemoval.Quantity}</strong>
                                                                 </div>
                                                                 <div>
-                                                                    <span style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "600" }}>Unit Price: </span>
-                                                                    <strong>₹{selectedItemForRemoval.Price || selectedItemForRemoval.OfferPrice}</strong>
+                                                                    <span style={{ fontSize: "0.8rem", color: "#64748b", fontWeight: "600" }}>Charged Price: </span>
+                                                                    <strong>₹{selectedItemForRemoval.OfferPrice || selectedItemForRemoval.Price}</strong>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1717,6 +1854,8 @@ function Products() {
                                                                 </div>
                                                             )}
 
+                                                            {renderEditPreview()}
+
                                                             <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
                                                                 <button
                                                                     type="button"
@@ -1732,6 +1871,74 @@ function Products() {
                                                                     style={{ padding: "8px 20px", background: "#dc2626", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "600" }}
                                                                 >
                                                                     {submittingRemoval ? "Removing..." : "Remove Item"}
+                                                                </button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            )}
+
+
+                                            {/* Edit Price Modal */}
+                                            {priceModal && selectedItemForPrice && (
+                                                <div style={{
+                                                    position: "fixed", top: 0, left: 0, right: 0, bottom: 0,
+                                                    background: "rgba(0,0,0,0.5)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 99999
+                                                }}>
+                                                    <div style={{ background: "#fff", padding: "2rem", borderRadius: "12px", width: "520px", maxWidth: "92%", maxHeight: "92vh", overflowY: "auto", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1)" }}>
+                                                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
+                                                            <h3 style={{ margin: 0, fontWeight: "700", color: "#1f2937", fontSize: "1.25rem" }}>Edit Product Price</h3>
+                                                            <button type="button" onClick={() => setPriceModal(false)} style={{ background: "transparent", border: "none", fontSize: "1.25rem", cursor: "pointer", color: "#6b7280" }}>✕</button>
+                                                        </div>
+                                                        <div style={{ background: "#f8fafc", padding: "12px", borderRadius: "8px", border: "1px solid #e2e8f0", marginBottom: "1.25rem", fontSize: "0.9rem" }}>
+                                                            <div><strong>{selectedItemForPrice.ProductName}</strong> ({selectedItemForPrice.metricvalue} {selectedItemForPrice.metrictype}) × {selectedItemForPrice.Quantity}</div>
+                                                            <div style={{ color: "#64748b", marginTop: 4 }}>
+                                                                Now: MRP ₹{selectedItemForPrice.Price || selectedItemForPrice.OfferPrice}, selling ₹{selectedItemForPrice.OfferPrice || selectedItemForPrice.Price}
+                                                            </div>
+                                                        </div>
+                                                        <form onSubmit={handlePriceSubmit}>
+                                                            <div style={{ display: "flex", gap: "12px", marginBottom: "1rem" }}>
+                                                                <div style={{ flex: 1 }}>
+                                                                    <label style={{ display: "block", marginBottom: "4px", fontWeight: "600", fontSize: "0.875rem", color: "#374151" }}>MRP (₹) *</label>
+                                                                    <input type="number" min="0.01" step="0.01" value={priceForm.mrp}
+                                                                        onChange={(e) => setPriceForm({ ...priceForm, mrp: e.target.value })}
+                                                                        style={{ width: "100%", padding: "8px 12px", borderRadius: "6px", border: "1px solid #d1d5db" }} required />
+                                                                </div>
+                                                                <div style={{ flex: 1 }}>
+                                                                    <label style={{ display: "block", marginBottom: "4px", fontWeight: "600", fontSize: "0.875rem", color: "#374151" }}>Selling price (₹) *</label>
+                                                                    <input type="number" min="0.01" step="0.01" value={priceForm.offer}
+                                                                        onChange={(e) => setPriceForm({ ...priceForm, offer: e.target.value })}
+                                                                        style={{ width: "100%", padding: "8px 12px", borderRadius: "6px", border: "1px solid #d1d5db" }} required />
+                                                                </div>
+                                                            </div>
+                                                            <small style={{ color: "#6b7280", display: "block", marginTop: "-0.5rem", marginBottom: "1rem" }}>
+                                                                The customer pays the selling price for each unit. This changes only this order, not the product in the catalogue.
+                                                            </small>
+                                                            <div style={{ marginBottom: "1rem" }}>
+                                                                <label style={{ display: "block", marginBottom: "4px", fontWeight: "600", fontSize: "0.875rem", color: "#374151" }}>Reason *</label>
+                                                                <input type="text" value={priceForm.reason} maxLength={200}
+                                                                    placeholder="e.g. Price on the pack is different"
+                                                                    onChange={(e) => setPriceForm({ ...priceForm, reason: e.target.value })}
+                                                                    style={{ width: "100%", padding: "8px 12px", borderRadius: "6px", border: "1px solid #d1d5db" }} required />
+                                                            </div>
+                                                            {orders?.PaymentMethod !== "COD" && parseFloat(priceForm.offer) < parseFloat(selectedItemForPrice.OfferPrice || selectedItemForPrice.Price) && (
+                                                                <div style={{ marginBottom: "1rem" }}>
+                                                                    <label style={{ display: "block", marginBottom: "4px", fontWeight: "600", fontSize: "0.875rem", color: "#374151" }}>Refund the difference as</label>
+                                                                    <select value={priceForm.resolution}
+                                                                        onChange={(e) => setPriceForm({ ...priceForm, resolution: e.target.value })}
+                                                                        style={{ width: "100%", padding: "8px 12px", borderRadius: "6px", border: "1px solid #d1d5db" }}>
+                                                                        <option value="Wallet Credit">ClikGett Cash (instant)</option>
+                                                                        <option value="Pending Manual Refund">Pending manual refund</option>
+                                                                    </select>
+                                                                </div>
+                                                            )}
+                                                            {renderEditPreview()}
+                                                            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+                                                                <button type="button" onClick={() => setPriceModal(false)} disabled={submittingPrice}
+                                                                    style={{ padding: "8px 16px", background: "#f3f4f6", border: "1px solid #d1d5db", borderRadius: "6px", cursor: "pointer", fontWeight: "600" }}>Cancel</button>
+                                                                <button type="submit" disabled={submittingPrice || (editPreview && editPreview.ok === false)}
+                                                                    style={{ padding: "8px 20px", background: "#2563eb", color: "#fff", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "600", opacity: (editPreview && editPreview.ok === false) ? 0.5 : 1 }}>
+                                                                    {submittingPrice ? "Saving..." : "Save Price"}
                                                                 </button>
                                                             </div>
                                                         </form>
