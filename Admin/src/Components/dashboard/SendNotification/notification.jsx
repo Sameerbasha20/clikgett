@@ -16,8 +16,11 @@ function UpdatePrice() {
         register,
         handleSubmit,
         reset,
+        watch,
         formState: { errors },
     } = useForm();
+    const title = watch("Title") || "";
+    const message = watch("Message") || "";
 
     let [loading, setLoading] = useState(true);
     let [uploadSpinner, setUploadSpinner] = useState(false);
@@ -72,6 +75,7 @@ function UpdatePrice() {
             toast.info("Please wait for the picture to finish uploading");
             return;
         }
+        if (!window.confirm(`Send "${data.Title}" to all customers now?\n\nThis can't be undone.`)) return;
         setUploadSpinner(true);
         let body = JSON.stringify({ ...data, ...(imageUrl ? { ImageUrl: imageUrl } : {}) });
         Services.sendNotification("POST", body, token)
@@ -150,11 +154,14 @@ function UpdatePrice() {
                                             <label htmlFor="Title">Title</label>
                                             <input
                                                 type={"text"}
+                                                maxLength={65}
+                                                placeholder="e.g. Fresh mangoes are here"
                                                 {...register("Title", {
-                                                    required:
-                                                        "Please enter Title",
+                                                    required: "Please enter a title",
+                                                    validate: (v) => v.trim().length > 0 || "Please enter a title",
                                                 })}
                                             />
+                                            <small style={{ color: "#94a3b8", alignSelf: "flex-end" }}>{title.length}/65</small>
                                             {errors?.Title && (
                                                 <p
                                                     className={
@@ -180,9 +187,10 @@ function UpdatePrice() {
                                                 rows={6}
                                                 maxLength="800"
                                                 {...register("Message", {
-                                                    required:
-                                                        "Please enter message",
+                                                    required: "Please enter a message",
+                                                    validate: (v) => v.trim().length > 0 || "Please enter a message",
                                                 })}></textarea>
+                                            <small style={{ color: "#94a3b8", alignSelf: "flex-end" }}>{message.length}/800</small>
                                             {errors?.Message && (
                                                 <p
                                                     className={
@@ -235,7 +243,19 @@ function UpdatePrice() {
                                                 </div>
                                             )}
                                         </div>
-                                        <button type="submit" disabled={imageUploading}>Send</button>
+                                        {(title || message || imageUrl) && (
+                                            <div className={dashboardclasses["notification-formControl"]}>
+                                                <label>Preview</label>
+                                                <div style={{ maxWidth: 380, background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: 14, padding: "12px 14px", boxShadow: "0 2px 8px rgba(15,23,42,0.06)" }}>
+                                                    <div style={{ fontSize: "0.72rem", color: "#64748b", marginBottom: 4 }}>ClikGett · now</div>
+                                                    <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "0.95rem" }}>{title || "Title"}</div>
+                                                    <div style={{ color: "#334155", fontSize: "0.88rem", whiteSpace: "pre-wrap", display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{message || "Message"}</div>
+                                                    {imageUrl && <img src={imageUrl} alt="" style={{ marginTop: 8, width: "100%", maxHeight: 170, objectFit: "cover", borderRadius: 10 }} />}
+                                                </div>
+                                                <small style={{ color: "#64748b" }}>Goes to all customers as soon as you send it.</small>
+                                            </div>
+                                        )}
+                                        <button type="submit" disabled={imageUploading || uploadSpinner}>Send to all customers</button>
                                     </form>
                                 </div>
                             </>

@@ -255,6 +255,14 @@ const PromoCodecontroller = {
         let check_PromoCodes, createPromoCodes; // per-request (were implicit globals)
         try {
             const keys = Object.keys(req.body);
+            const sd = req.body.StartDate ? new Date(req.body.StartDate) : null;
+            const ed = req.body.EndDate ? new Date(req.body.EndDate) : null;
+            if (sd && ed && !isNaN(sd) && !isNaN(ed) && ed < sd) {
+                return resp.json({ "status": 0, "Message": "End date cannot be before the start date" });
+            }
+            if (req.body.OfferValue !== undefined && req.body.OfferValue !== null && req.body.OfferValue !== '' && !(parseFloat(req.body.OfferValue) > 0)) {
+                return resp.json({ "status": 0, "Message": "Offer value must be more than 0" });
+            }
 
 
             check_PromoCodes = await getPromoCodesdetail(req.body.PromoCode.replace(/'/g, "\\'").toUpperCase(), 'PromoCodeID_check_post', 0)
@@ -282,6 +290,14 @@ const PromoCodecontroller = {
         let Body, Description, EndDate, Is_Secret, MaxDiscount, OfferValue, PromoCode, StartDate, Status, Type, check_PromoCodes, queryString; // per-request (were implicit globals)
         try {
             Body = req.body
+            const sd = Body.StartDate ? new Date(Body.StartDate) : null;
+            const ed = Body.EndDate ? new Date(Body.EndDate) : null;
+            if (sd && ed && !isNaN(sd) && !isNaN(ed) && ed < sd) {
+                return resp.json({ "status": 0, "Message": "End date cannot be before the start date" });
+            }
+            if (Body.OfferValue !== undefined && Body.OfferValue !== null && Body.OfferValue !== '' && !(parseFloat(Body.OfferValue) > 0)) {
+                return resp.json({ "status": 0, "Message": "Offer value must be more than 0" });
+            }
 
             check_PromoCodes = await getPromoCodesdetail(0, 'PromoCodeID_check', req.params.PromoCodeID)
             if (check_PromoCodes.length == 0) {

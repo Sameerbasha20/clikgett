@@ -82,6 +82,15 @@ function AddProducts(props) {
     };
     const onSubmit = (data) => {
         console.log(data);
+        if (data?.StartDate && data?.EndDate && data.EndDate < data.StartDate) {
+            toast.warning("End date cannot be before the start date");
+            return;
+        }
+        if (!(parseFloat(data?.OfferValue) > 0)) {
+            toast.warning("Discount value must be more than 0");
+            return;
+        }
+        // eslint-disable-next-line eqeqeq
         if (data?.Type == 1 && data?.OfferValue > 100) {
             toast.warning(`Offer value cannot be greater than 100`, {
                 position: "top-center",
@@ -184,29 +193,20 @@ function AddProducts(props) {
                 onClick={openhandler}>
                 <div className={dashboardclasses["modal-content-header"]}>
                     <div>
-                        <h3>
-                            {props.editable
-                                ? "Update Couponcode"
-                                : "Add Couponcode"}
-                        </h3>
-                        <p>
-                            {props.editable
-                                ? "Update Couponcode"
-                                : "Add Couponcode"}{" "}
-                            and necessary information from here
-                        </p>
+                        <h3>{props.editable ? "Edit coupon" : "Add coupon"}</h3>
+                        <p>Code, discount, minimum order and the dates it works.</p>
                     </div>
                     <button
                         className={dashboardclasses["close-btn"]}
                         onClick={CancelHandler}>
-                        <IoClose size={22} color={"red"} />
+                        <IoClose size={22} />
                     </button>
                 </div>
                 <form
                     className={dashboardclasses["add-items"]}
                     onSubmit={handleSubmit(onSubmit)}>
                     <div className={dashboardclasses["item-image-upload"]}>
-                        <label htmlFor="categoryName">Couponcode</label>
+                        <label htmlFor="categoryName">Coupon code</label>
                         <div className={dashboardclasses["select"]}>
                             <input
                                 type="text"
@@ -223,7 +223,7 @@ function AddProducts(props) {
                         </div>
                     </div>
                     <div className={dashboardclasses["item-image-upload"]}>
-                        <label htmlFor="categoryName">Secret</label>
+                        <label htmlFor="categoryName">Hidden coupon (customers must type it)</label>
                         <div className={dashboardclasses["select"]}>
                             <select
                                 {...register("Is_Secret", {
@@ -243,7 +243,7 @@ function AddProducts(props) {
                         </div>
                     </div>
                     <div className={dashboardclasses["item-image-upload"]}>
-                        <label htmlFor="categoryName">Min Order Value</label>
+                        <label htmlFor="categoryName">Minimum order ₹</label>
                         <div className={dashboardclasses["select"]}>
                             <input
                                 type="text"
@@ -260,7 +260,7 @@ function AddProducts(props) {
                         </div>
                     </div>
                     <div className={dashboardclasses["item-image-upload"]}>
-                        <label htmlFor="startDate">start Date</label>
+                        <label htmlFor="startDate">Start date</label>
                         <div className={dashboardclasses["select"]}>
                             <input
                                 type={"date"}
@@ -277,7 +277,7 @@ function AddProducts(props) {
                         </div>
                     </div>
                     <div className={dashboardclasses["item-image-upload"]}>
-                        <label htmlFor="endDate">End Date</label>
+                        <label htmlFor="endDate">End date</label>
                         <div className={dashboardclasses["select"]}>
                             <input
                                 type="date"
@@ -294,7 +294,7 @@ function AddProducts(props) {
                         </div>
                     </div>
                     <div className={dashboardclasses["item-image-upload"]}>
-                        <label htmlFor=" type">type</label>
+                        <label htmlFor=" type">Discount type</label>
                         <div className={dashboardclasses["select"]}>
                             <select
                                 defaultValue=""
@@ -304,8 +304,8 @@ function AddProducts(props) {
                                 <option value="" disabled>
                                     Select type
                                 </option>
-                                <option value="1">percentage </option>
-                                <option value="2">amount</option>
+                                <option value="1">Percentage (%)</option>
+                                <option value="2">Fixed amount (₹)</option>
                             </select>
                             {errors?.Type && (
                                 <p className={dashboardclasses["error"]}>
@@ -316,7 +316,7 @@ function AddProducts(props) {
                     </div>
 
                     <div className={dashboardclasses["item-image-upload"]}>
-                        <label htmlFor="offerValue">offer Value</label>
+                        <label htmlFor="offerValue">Discount value</label>
                         <div className={dashboardclasses["select"]}>
                             <input
                                 onWheel={blurHandler}
@@ -337,7 +337,7 @@ function AddProducts(props) {
                     </div>
                     {formData.Type == 1 && (
                         <div className={dashboardclasses["item-image-upload"]}>
-                            <label htmlFor="maxDiscount">maxDiscount</label>
+                            <label htmlFor="maxDiscount">Maximum discount ₹</label>
                             <div className={dashboardclasses["select"]}>
                                 <input
                                     onWheel={blurHandler}
@@ -369,8 +369,8 @@ function AddProducts(props) {
                                     <option value="" disabled>
                                         Status
                                     </option>
-                                    <option value="1">Active </option>
-                                    <option value="2">InActive</option>
+                                    <option value="1">Active</option>
+                                    <option value="2">Inactive</option>
                                 </select>
                                 {errors?.Status && (
                                     <p className={dashboardclasses["error"]}>
@@ -402,7 +402,7 @@ function AddProducts(props) {
                         <button
                             type="submit"
                             className={dashboardclasses["add-category-btn"]}>
-                            {props.editable ? "update" : "Add Couponcode"}
+                            {props.editable ? "Save changes" : "Add Couponcode"}
                         </button>
                     </div>
                 </form>

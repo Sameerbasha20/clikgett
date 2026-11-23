@@ -228,8 +228,8 @@ function Warehouse() {
 
     const columns = [
         {
-            dataField: "CategoryID",
-            text: "CATEGORY ID",
+            dataField: "SubCategoryID",
+            text: "ID",
             sort: false,
 
             headerStyle: (colum, colIndex) => {
@@ -247,7 +247,7 @@ function Warehouse() {
 
         {
             dataField: "DisplayOrder",
-            text: "DISPLAY ORDER",
+            text: "DISPLAY ORDER (LOWER FIRST)",
             sort: true,
             // Lower numbers show first in the app; type new numbers, then "Save Display Order".
             formatter: (cell, row) => (
@@ -357,7 +357,7 @@ function Warehouse() {
                             </select>
                             <input
                                 type={"text"}
-                                placeholder="Search by category type"
+                                placeholder="Search subcategories by name"
                                 onChange={searchHandler}
                             />
                             {/* 

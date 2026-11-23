@@ -92,6 +92,9 @@ function Dashboard() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const [updatedAt, setUpdatedAt] = useState(null);
+    const [stockTab, setStockTab] = useState("low");
+    const [stockLimit, setStockLimit] = useState(15);
+    useEffect(() => setStockLimit(15), [stockTab]);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -122,6 +125,8 @@ function Dashboard() {
     const r = data && data.Riders;
     const pending = data && data.Pending;
     const inProgress = p ? p.Received + p.Packing + p.Assigned + p.OutForDelivery + p.Arrived : 0;
+    const stockCounts = (data && data.StockCounts) || { LowThreshold: 10, RunningLow: 0, OutOfStock: 0 };
+    const stockRows = (data && (stockTab === "out" ? data.OutOfStock : data.LowStock)) || [];
 
     return (
         <div className={dashboardclasses["dashboard-wrapper"]}>
@@ -181,31 +186,66 @@ function Dashboard() {
                                         <li onClick={() => navigate("/product-requests")}><span>Product requests</span><b className={pending.ProductRequests ? classes.hot : ""}>{pending.ProductRequests}</b></li>
                                         <li onClick={() => navigate("/customer-enquiries")}><span>Open customer enquiries</span><b className={pending.Enquiries ? classes.hot : ""}>{pending.Enquiries}</b></li>
                                         <li onClick={() => navigate("/orders")}><span>Online refunds that failed (refund in Razorpay)</span><b className={pending.FailedRefunds ? classes.hot : ""}>{pending.FailedRefunds}</b></li>
-                                        <li onClick={() => navigate("/out-of-stock")}><span>Out of stock or low (5 or fewer)</span><b className={data.LowStock.length ? classes.hot : ""}>{data.LowStock.length}{data.LowStock.length === 50 ? "+" : ""}</b></li>
+                                        <li onClick={() => setStockTab("low")}><span>Packs running low ({stockCounts.LowThreshold} or fewer left)</span><b className={stockCounts.RunningLow ? classes.hot : ""}>{stockCounts.RunningLow}</b></li>
+                                        <li onClick={() => navigate("/out-of-stock")}><span>Packs out of stock</span><b className={stockCounts.OutOfStock ? classes.hot : ""}>{stockCounts.OutOfStock}</b></li>
                                     </ul>
                                 </div>
                             </div>
 
-                            {data.LowStock.length > 0 && (
-                                <div className={classes.card}>
-                                    <div className={classes.cardHead}>
-                                        <h3>Low stock</h3>
-                                        <button type="button" className={classes.linkBtn} onClick={() => navigate("/out-of-stock")}>See all out of stock</button>
-                                    </div>
+                            <div className={classes.card}>
+                                <div className={classes.cardHead}>
+                                    <h3>Stock</h3>
+                                    <button type="button" className={classes.linkBtn} onClick={() => navigate(stockTab === "out" ? "/out-of-stock" : "/stock")}>
+                                        {stockTab === "out" ? "See all out of stock" : "Open stock"}
+                                    </button>
+                                </div>
+                                <div style={{ display: "flex", gap: 8, marginBottom: 12, flexWrap: "wrap" }}>
+                                    {[["low", `Running low (${stockCounts.RunningLow})`], ["out", `Out of stock (${stockCounts.OutOfStock})`]].map(([key, label]) => (
+                                        <button key={key} type="button" onClick={() => setStockTab(key)}
+                                            style={{ border: "1px solid " + (stockTab === key ? "#0e9f6e" : "#cbd5e1"), background: stockTab === key ? "#ecfdf5" : "#fff", color: stockTab === key ? "#047857" : "#475569", borderRadius: 999, padding: "6px 14px", fontWeight: 600, fontSize: "0.85rem", cursor: "pointer" }}>
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
+                                {stockRows.length === 0 ? (
+                                    <p style={{ color: "#64748b", margin: "8px 0" }}>
+                                        {stockTab === "low" ? `No pack has ${stockCounts.LowThreshold} or fewer left.` : "Nothing is out of stock."}
+                                    </p>
+                                ) : (
                                     <table className={classes.table}>
-                                        <thead><tr><th>Product</th><th>Pack</th><th>In stock</th></tr></thead>
+                                        <thead><tr><th>Product</th><th>Pack</th><th>Left in stock</th></tr></thead>
                                         <tbody>
-                                            {data.LowStock.slice(0, 15).map((v) => (
-                                                <tr key={v.VariantID} onClick={() => navigate(`/products/details/${v.ProductID}`)} className={classes.clickRow}>
-                                                    <td>{v.ProductName}</td>
-                                                    <td>{v.metricvalue ? `${Number(v.metricvalue)} ${v.metrictype || ""}` : "—"}</td>
-                                                    <td className={v.AvailableQty <= 0 ? classes.hot : ""}>{v.AvailableQty <= 0 ? "Out of stock" : v.AvailableQty}</td>
-                                                </tr>
-                                            ))}
+                                            {stockRows.slice(0, stockLimit).map((v) => {
+                                                const qty = Math.max(0, Number(v.AvailableQty) || 0);
+                                                const pct = Math.min(100, (qty / stockCounts.LowThreshold) * 100);
+                                                return (
+                                                    <tr key={v.VariantID} onClick={() => navigate(`/products/details/${v.ProductID}`)} className={classes.clickRow}>
+                                                        <td>{v.ProductName}</td>
+                                                        <td>{v.metricvalue ? `${Number(v.metricvalue)} ${v.metrictype || ""}` : "—"}</td>
+                                                        <td style={{ minWidth: 150 }}>
+                                                            {qty <= 0 ? (
+                                                                <span className={classes.hot}>0 left · out of stock</span>
+                                                            ) : (
+                                                                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                                                    <b style={{ color: qty <= 3 ? "#b91c1c" : "#b45309", minWidth: 52 }}>{qty} left</b>
+                                                                    <span style={{ flex: 1, height: 6, background: "#f1f5f9", borderRadius: 4, overflow: "hidden", maxWidth: 90 }}>
+                                                                        <span style={{ display: "block", width: `${pct}%`, height: "100%", background: qty <= 3 ? "#ef4444" : "#f59e0b" }} />
+                                                                    </span>
+                                                                </div>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
                                         </tbody>
                                     </table>
-                                </div>
-                            )}
+                                )}
+                                {stockRows.length > stockLimit && (
+                                    <button type="button" className={classes.linkBtn} style={{ marginTop: 8 }} onClick={() => setStockLimit((n) => n + 20)}>
+                                        Show more ({stockRows.length - stockLimit} more{(stockTab === "low" ? stockCounts.RunningLow : stockCounts.OutOfStock) > stockRows.length ? "+" : ""})
+                                    </button>
+                                )}
+                            </div>
                         </>
                     )}
                 </div>

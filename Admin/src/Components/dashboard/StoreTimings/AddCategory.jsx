@@ -150,18 +150,13 @@ function AddCategory(props) {
                 onClick={openhandler}>
                 <div className={dashboardclasses["modal-content-header"]}>
                     <div>
-                        <h3>
-                            {props.editable ? "Update Timings" : "Add Timings"}
-                        </h3>
-                        <p>
-                            {props.editable ? "Update Timings" : "Add Timings"}{" "}
-                            and necessary information from here
-                        </p>
+                        <h3>{props.editable ? "Edit timings" : "Add timings"}</h3>
+                        <p>When the store takes orders.</p>
                     </div>
                     <button
                         className={dashboardclasses["close-btn"]}
                         onClick={CancelHandler}>
-                        <IoClose size={22} color={"red"} />
+                        <IoClose size={22} />
                     </button>
                 </div>
                 <form
@@ -209,7 +204,7 @@ function AddCategory(props) {
                         <button
                             type="submit"
                             className={dashboardclasses["add-category-btn"]}>
-                            {props.editable ? "update" : "Add Timings"}
+                            {props.editable ? "Save changes" : "Add Timings"}
                         </button>
                     </div>
                 </form>

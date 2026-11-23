@@ -208,30 +208,20 @@ function AddCategory(props) {
                 onClick={openhandler}>
                 <div className={dashboardclasses["modal-content-header"]}>
                     <div>
-                        <h3>
-                            {props.editable
-                                ? "Update Category"
-                                : "Add Category"}
-                        </h3>
-                        <p>
-                            {props.editable
-                                ? "Update Category"
-                                : "Add Category"}{" "}
-                            your Product category and necessary information from
-                            here
-                        </p>
+                        <h3>{props.editable ? "Edit category" : "Add category"}</h3>
+                        <p>Name, icon, description and position in the app.</p>
                     </div>
                     <button
                         className={dashboardclasses["close-btn"]}
                         onClick={CancelHandler}>
-                        <IoClose size={22} color={"red"} />
+                        <IoClose size={22} />
                     </button>
                 </div>
                 <form
                     className={dashboardclasses["add-items"]}
                     onSubmit={handleSubmit(onSubmit)}>
                     <div className={dashboardclasses["item-image-upload"]}>
-                        <label htmlFor="categoryName">category Name</label>
+                        <label htmlFor="categoryName">Category name</label>
                         <div className={dashboardclasses["select"]}>
                             <input
                                 {...register("CategoryName", {
@@ -247,7 +237,7 @@ function AddCategory(props) {
                         </div>
                     </div>
                     <div className={dashboardclasses["item-image-upload"]}>
-                        <label htmlFor="category">Category Icon</label>
+                        <label htmlFor="category">Icon</label>
 
                         <FileUploader
                             classes={dashboardclasses["upload-image"]}
@@ -311,7 +301,7 @@ function AddCategory(props) {
                     )}
                     {props.editable && (
                         <div className={dashboardclasses["item-image-upload"]}>
-                            <label htmlFor="status">Priority</label>
+                            <label htmlFor="status">Position in the app (1 = first)</label>
                             <div className={dashboardclasses["select"]}>
                                 <input
                                     type="number"
@@ -339,7 +329,7 @@ function AddCategory(props) {
                             {loading
                                 ? "Loading..."
                                 : props.editable
-                                ? "update"
+                                ? "Save changes"
                                 : "Add Category"}
                         </button>
                     </div>

@@ -195,33 +195,15 @@ const categoriescontroller = {
             else
                 Description = "Description = Description,";
 
-            if (Body.ImageUrl != null || Body.ImageUrl != undefined) {
-                CategoryID = req.params.CategoryID
-                let base64String = 'data:image/png;base64,' + Body.ImageUrl; // Not a real image 
-                let base64Image = base64String.split(';base64,').pop();
-                var imagename = Date.now() + "_" + CategoryID + '.png'
-                console.log(imagename)
-                image = "ImageUrl=" + pool.escape(imagename) + "";
-                fs.writeFile(imagename, base64Image, { encoding: 'base64' }, function (err) {
-
-                    const fileContent = fs.readFileSync(imagename);
-                    const params = {
-                        Bucket: process.env.bucketname, Key: 'Categories/' + imagename,
-                        Body: fileContent,
-                        ACL: 'public-read'
-                    };
-
-                    s3.upload(params, function (err, data) {
-                        if (err) {
-                            return console.error('image upload failed:', err.message); // never throw in a callback (crashes the server)
-                        }
-                        console.log("UPDATE Categories SET " + image + " WHERE CategoryID=" + CategoryID)
-                        pool.query("UPDATE Categories SET " + image + " WHERE CategoryID=" + CategoryID + ";", function (err, results, fields) { })
-
-                        console.log(`File uploaded successfully. ${data.Location}`);
-
-                    });
-                });
+            image = "";
+            if (Body.ImageUrl != null && Body.ImageUrl !== '') {
+                CategoryID = req.params.CategoryID;
+                try {
+                    const fileName = await catalogImages.saveDataUrl(Body.ImageUrl, 'Categories', `${Date.now()}_${CategoryID}`);
+                    image = "ImageUrl=" + pool.escape(fileName) + ",";
+                } catch (e) {
+                    return resp.status(400).json({ "Status": 0, "Message": e.message || "Could not save the icon" });
+                }
             }
 
 
@@ -242,7 +224,7 @@ const categoriescontroller = {
                 CommonController.updateCategoryPriority(updateQuery)
             }
 
-            queryString = "UPDATE Categories SET " + CategoryName + Description + Priority + Status + " WHERE CategoryID=" + pool.escape(req.params.CategoryID) + ";";
+            queryString = "UPDATE Categories SET " + CategoryName + Description + image + Priority + Status + " WHERE CategoryID=" + pool.escape(req.params.CategoryID) + ";";
             console.log(queryString)
             return new Promise(function (resolve, reject) {
                 pool.query(queryString, function (err, result, fields) {

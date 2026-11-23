@@ -12,13 +12,16 @@ const istDayStartUtc = (daysAgo = 0) =>
 
 const money = (n) => Math.round((parseFloat(n) || 0) * 100) / 100;
 
+// Packs with this many or fewer left count as "running low" on the dashboard.
+const LOW_STOCK = 10;
+
 const AdminDashboard = {
     summary: async (req, resp) => {
         try {
             const today = istDayStartUtc(0);
             const weekStart = istDayStartUtc(6);
             const [
-                [todayRow], pipeline, [riders], lowStock, [photo], [requests], [enquiries], [refunds], daily,
+                [todayRow], pipeline, [riders], lowStock, [photo], [requests], [enquiries], [refunds], daily, outOfStock, [stockCounts],
             ] = await Promise.all([
                 queryAsync(
                     `SELECT COUNT(*) AS Orders,
@@ -38,11 +41,12 @@ const AdminDashboard = {
                             COUNT(*) AS Total
                        FROM AdminUsers WHERE Role = 2 AND Status = 1`
                 ),
+                // Running low: still sellable but LOW_STOCK or fewer left (fewest first).
                 queryAsync(
                     `SELECT V.VariantID, V.ProductID, P.ProductName, V.metricvalue, V.metrictype, V.AvailableQty
                        FROM ProductVariants V JOIN Products P ON P.ProductID = V.ProductID
-                      WHERE V.Status = 1 AND P.Status = 1 AND V.AvailableQty <= 5
-                      ORDER BY V.AvailableQty ASC, P.ProductName LIMIT 50`
+                      WHERE V.Status = 1 AND P.Status = 1 AND V.AvailableQty > 0 AND V.AvailableQty <= ?
+                      ORDER BY V.AvailableQty ASC, P.ProductName LIMIT 100`, [LOW_STOCK]
                 ),
                 queryAsync("SELECT COUNT(*) AS n FROM PhotoOrderRequests WHERE RequestStatus IN ('PENDING','UNDER_REVIEW','PROPOSAL_DRAFT')"),
                 queryAsync("SELECT COUNT(*) AS n FROM ProductRequests WHERE LOWER(Status) = 'pending'"),
@@ -54,6 +58,18 @@ const AdminDashboard = {
                             COALESCE(SUM(CASE WHEN OrderStatus NOT IN (3,4,6) THEN GrandTotal + WalletAmount ELSE 0 END), 0) AS Revenue
                        FROM Orders WHERE CreatedAt >= ? GROUP BY Day ORDER BY Day`,
                     [weekStart]
+                ),
+                queryAsync(
+                    `SELECT V.VariantID, V.ProductID, P.ProductName, V.metricvalue, V.metrictype, V.AvailableQty
+                       FROM ProductVariants V JOIN Products P ON P.ProductID = V.ProductID
+                      WHERE V.Status = 1 AND P.Status = 1 AND V.AvailableQty <= 0
+                      ORDER BY P.ProductName LIMIT 100`
+                ),
+                queryAsync(
+                    `SELECT SUM(V.AvailableQty <= 0) AS OutOfStock,
+                            SUM(V.AvailableQty > 0 AND V.AvailableQty <= ?) AS RunningLow
+                       FROM ProductVariants V JOIN Products P ON P.ProductID = V.ProductID
+                      WHERE V.Status = 1 AND P.Status = 1`, [LOW_STOCK]
                 ),
             ]);
 
@@ -89,6 +105,12 @@ const AdminDashboard = {
                     Total: Number(riders.Total) || 0,
                 },
                 LowStock: lowStock,
+                OutOfStock: outOfStock,
+                StockCounts: {
+                    LowThreshold: LOW_STOCK,
+                    RunningLow: Number(stockCounts && stockCounts.RunningLow) || 0,
+                    OutOfStock: Number(stockCounts && stockCounts.OutOfStock) || 0,
+                },
                 Pending: {
                     PhotoOrders: Number(photo.n) || 0,
                     ProductRequests: Number(requests.n) || 0,

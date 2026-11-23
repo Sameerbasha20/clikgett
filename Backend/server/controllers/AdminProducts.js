@@ -362,6 +362,21 @@ const adminproductcontroller={
     
             let updates = [];
             let params = [];
+            const current = variantcheck[0] || {};
+            const nextPrice = Body.Price !== undefined && Body.Price !== null && Body.Price !== '' ? parseFloat(Body.Price) : parseFloat(current.Price);
+            const nextOffer = Body.OfferPrice !== undefined && Body.OfferPrice !== null && Body.OfferPrice !== '' ? parseFloat(Body.OfferPrice) : parseFloat(current.OfferPrice);
+            if ((Body.Price !== undefined || Body.OfferPrice !== undefined) && nextOffer > nextPrice) {
+                return resp.status(400).json({ 'Status': 0, "Message": "Offer price cannot be more than the price (MRP)" });
+            }
+            // Variant status: 1 = active, anything else = hidden from customers.
+            const nextStatus = Body.status !== undefined ? Body.status : Body.Status;
+            if (nextStatus !== undefined && nextStatus !== null && nextStatus !== '') {
+                updates.push("status = ?");
+                params.push(parseInt(nextStatus, 10) === 1 ? 1 : 0);
+            }
+            if (Body.ClearExpiry === true || Body.ClearExpiry === 1 || Body.ClearExpiry === '1') {
+                updates.push("ExpiryDate = NULL");
+            }
 
             if (Body.metrictype !== undefined && Body.metrictype !== null) {
                 updates.push("metrictype = ?");
@@ -401,6 +416,8 @@ const adminproductcontroller={
             if (Body.Buy2Price !== undefined && Body.Buy2Price !== null && Body.Buy2Price !== '') {
                 updates.push("Buy2Price = ?");
                 params.push(parseFloat(Body.Buy2Price));
+            } else if (Body.Buy2Price === '' || Body.Buy2Price === null) {
+                updates.push("Buy2Price = NULL"); // the pack form sends empty to remove it
             }
 
             if (updates.length === 0) {
@@ -509,6 +526,9 @@ const adminproductcontroller={
             const body = req.body;
             const expiryProblem = expiryError(body.ExpiryDate, null);
             if (expiryProblem) return resp.status(400).json({ "Status": 0, "Message": expiryProblem });
+            if (body.OfferPrice !== undefined && body.OfferPrice !== '' && parseFloat(body.OfferPrice) > parseFloat(body.Price)) {
+                return resp.status(400).json({ "Status": 0, "Message": "Offer price cannot be more than the price (MRP)" });
+            }
 
             // Construct the data for inserting the product variant
             let InsertVariants = {
@@ -519,7 +539,7 @@ const adminproductcontroller={
                 Price: body.Price,
                 AvailableQty: body.AvailableQty,
                 OfferPrice: body.OfferPrice,
-                maxQty: body.maxQty,
+                maxQty: body.maxQty === undefined || body.maxQty === '' ? null : body.maxQty,
                 ExpiryDate: expiryDay(body.ExpiryDate),
                 ShelfLife: shelfLifeValue(body.ShelfLife),
                 Buy2Price: body.Buy2Price !== undefined && body.Buy2Price !== '' ? parseFloat(body.Buy2Price) : null

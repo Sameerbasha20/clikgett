@@ -219,9 +219,26 @@ function Warehouse() {
             dataField: "ExpiryDate",
             text: "Expiry Date",
             sort: false,
+            // Empty or placeholder dates (0000-00-00 reads back as 1899) mean "no expiry".
             formatter: (cell) => {
-                return <Moment format="DD-MM-YYYY">{cell}</Moment>;
+                const day = cell ? String(cell).slice(0, 10) : "";
+                if (!day || day < "1901-01-01") return <span style={{ color: "#94a3b8" }}>—</span>;
+                const expired = new Date(cell) < new Date(new Date().toDateString());
+                return (
+                    <span style={{ color: expired ? "#b91c1c" : undefined, fontWeight: expired ? 600 : undefined }}>
+                        <Moment format="DD-MM-YYYY">{cell}</Moment>{expired ? " (expired)" : ""}
+                    </span>
+                );
             },
+            headerStyle: (colum, colIndex) => {
+                return { ...headerstyles };
+            },
+        },
+        {
+            dataField: "ShelfLife",
+            text: "SHELF LIFE",
+            sort: false,
+            formatter: (cell) => cell || <span style={{ color: "#94a3b8" }}>—</span>,
             headerStyle: (colum, colIndex) => {
                 return { ...headerstyles };
             },
