@@ -43,6 +43,8 @@ import Membership from "./Components/dashboard/Membership/Membership";
 import AdminUsers from "./Components/dashboard/adminusers/Adminusers";
 import OutOfStock from "./Components/dashboard/OutOfStock/OutOfStock";
 import Stock from "./Components/dashboard/Stock/Stock";
+// Phone layout for all pages; imported after every page so it wins.
+import "./mobile.css";
 
 const isLoggedIn = () => {
     const token = sessionStorage.getItem("token");

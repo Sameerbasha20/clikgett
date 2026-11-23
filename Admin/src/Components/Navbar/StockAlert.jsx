@@ -70,15 +70,16 @@ function StockAlert() {
     return (
         <button
             type="button"
-            title="Products out of stock"
+            title={`${count} products out of stock`}
             onClick={() => navigate("/stock?filter=OUT")}
+            className="stock-alert-pill"
             style={{
                 display: "flex", alignItems: "center", gap: 6, border: "none", borderRadius: 20,
                 padding: "6px 12px", marginRight: 12, background: "#fee2e2", color: "#b91c1c", fontWeight: 700, cursor: "pointer",
             }}
         >
             <MdOutlineRemoveShoppingCart size={18} />
-            {count} out of stock
+            {count}<span className="stock-alert-text"> out of stock</span>
         </button>
     );
 }

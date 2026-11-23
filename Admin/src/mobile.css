@@ -1,0 +1,153 @@
+/* Phone layout for every admin page (loaded last, after page styles).
+   CSS-module class names are hashed, so pages are matched with [class*="name"]. */
+
+/* Pages whose first block has no room for the fixed top bar (Home sections, customer
+   details): push them below it on every screen size. */
+[class*="dashboard-rightside"] > [class*="TopNav"] + div[style]:not([class]),
+[class*="dashboard-rightside"] > [class*="TopNav"] + div[style][class=""] {
+    margin-top: 70px !important;
+}
+
+@media screen and (max-width: 767px) {
+    [class*="dashboard-rightside"] > [class*="TopNav"] + div[style]:not([class]),
+    [class*="dashboard-rightside"] > [class*="TopNav"] + div[style][class=""] {
+        margin-top: 58px !important;
+        padding-left: 12px !important;
+        padding-right: 12px !important;
+    }
+    html,
+    body {
+        overflow-x: hidden;
+    }
+
+    /* page body under the fixed top bar */
+    [class*="dashboard-rightside"] {
+        overflow-x: hidden;
+    }
+    [class*="dashboard-rightside"] > div:not([class*="TopNav"]) {
+        max-width: 100vw;
+    }
+    [class*="CategoryWrapper"] {
+        margin-top: 3.8rem !important;
+        padding: 0.9rem 0.75rem !important;
+        gap: 0.75rem !important;
+    }
+
+    /* nothing may be wider than the screen */
+    [class*="dashboard-rightside"] img,
+    [class*="dashboard-rightside"] video,
+    [class*="dashboard-rightside"] canvas,
+    [class*="dashboard-rightside"] iframe,
+    [class*="dashboard-rightside"] input,
+    [class*="dashboard-rightside"] select,
+    [class*="dashboard-rightside"] textarea {
+        max-width: 100%;
+    }
+    [class*="searchInput"],
+    [class*="dashboard-rightside"] [style*="flex: 0 0"] {
+        min-width: 0 !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+    [class*="dashboard-rightside"] [style*="min-width"]:not(td):not(th) {
+        min-width: 0 !important;
+    }
+    [class*="dashboard-rightside"] [style*="width: 5"],
+    [class*="dashboard-rightside"] [style*="width: 6"],
+    [class*="dashboard-rightside"] [style*="width: 7"],
+    [class*="dashboard-rightside"] [style*="width: 8"],
+    [class*="dashboard-rightside"] [style*="width: 9"] {
+        max-width: 100%;
+    }
+
+    /* rows of filters / buttons / cards wrap instead of running off the screen */
+    [class*="dashboard-rightside"] [style*="display: flex"] {
+        flex-wrap: wrap;
+    }
+    [class*="dashboard-rightside"] [style*="flex-wrap: nowrap"] {
+        flex-wrap: nowrap;
+    }
+    [class*="dashboard-rightside"] [style*="grid-template-columns"] {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)) !important;
+    }
+    [class*="dashboard-rightside"] h1 { font-size: 1.45rem; }
+    [class*="dashboard-rightside"] h2 { font-size: 1.3rem; }
+    [class*="dashboard-rightside"] h3 { font-size: 1.15rem; }
+
+    /* tables scroll sideways inside their own box */
+    .react-bootstrap-table,
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+    }
+    .react-bootstrap-table table {
+        min-width: 640px;
+        table-layout: auto !important;
+    }
+    [class*="dashboard-rightside"] table:not(.react-bootstrap-table table) {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    [class*="dashboard-rightside"] th,
+    [class*="dashboard-rightside"] td {
+        white-space: nowrap;
+    }
+    /* row action buttons: two per line instead of a tall single column */
+    [class*="tablebtns"] {
+        min-width: 270px;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .react-bootstrap-table-pagination {
+        display: flex !important;
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+    }
+    .react-bootstrap-table-pagination > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 0 0 auto !important;
+    }
+    .react-bootstrap-table-pagination .pagination {
+        flex-wrap: wrap;
+    }
+
+    /* side drawers and pop-ups use the whole screen */
+    [class*="modal-content"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        border-radius: 0 !important;
+    }
+    [class*="add-items"] {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+    .modal-dialog {
+        margin: 0.5rem;
+    }
+    [style*="position: fixed"] > div[style*="width"] {
+        max-width: calc(100vw - 16px) !important;
+    }
+
+    /* top bar: just the count on the out-of-stock pill */
+    .stock-alert-pill {
+        margin-right: 0 !important;
+        padding: 6px 10px !important;
+        flex: 0 0 auto;
+    }
+    .stock-alert-text {
+        display: none;
+    }
+
+    /* toasts fit the screen */
+    .Toastify__toast-container {
+        width: calc(100vw - 16px) !important;
+        left: 8px !important;
+        right: 8px !important;
+    }
+}

@@ -9,7 +9,7 @@ function SideNav(props) {
     const isactive = props.isactive;
     // eslint-disable-next-line
     const [adminuser, setadminuser] = useState(false);
-    const { showNavbar: show, setshowNavbar: setshow } = useStore(
+    const { showNavbar: show, setshowNavbar: setshow, mobileNavOpen, setMobileNavOpen } = useStore(
         (state) => state
     );
     const Navigate = useNavigate();
@@ -37,6 +37,14 @@ function SideNav(props) {
             setshow(true);
         }
     }, [windowWidth]);
+    // Phones: the menu is a slide-out drawer (opened from the top bar), always with labels.
+    const isMobile = windowWidth <= 767;
+    const labels = show || isMobile;
+    const closeMobile = () => { if (isMobile) setMobileNavOpen(false); };
+    useEffect(() => {
+        if (!isMobile && mobileNavOpen) setMobileNavOpen(false);
+        // eslint-disable-next-line
+    }, [isMobile]);
     useEffect(() => {
         try {
             const userdata = JSON.parse(sessionStorage.getItem("admindata"));
@@ -60,14 +68,19 @@ function SideNav(props) {
                 onClick={() => {
                     setDropdown("");
                 }}></div> */}
+            {isMobile && mobileNavOpen && (
+                <div className={navbarClasses["mobile-backdrop"]} onClick={closeMobile} />
+            )}
             <div
                 className={`${navbarClasses["Container"]} ${
-                    !show ? navbarClasses["hide"] : ""
+                    isMobile
+                        ? `${navbarClasses["mobile-drawer"]} ${mobileNavOpen ? navbarClasses["mobile-open"] : ""}`
+                        : !show ? navbarClasses["hide"] : ""
                 }`}>
                 <div>
                     <div className={navbarClasses["hamburger"]}>
                         <img
-                            className={!show ? navbarClasses["img-size"] : undefined}
+                            className={!labels ? navbarClasses["img-size"] : undefined}
                             src={Logo}
                             alt="logo"
                         />
@@ -78,7 +91,7 @@ function SideNav(props) {
                             .filter((section) => section.items.length)
                             .map((section) => (
                             <div key={section.title || "main"}>
-                                {section.title && show && (
+                                {section.title && labels && (
                                     <div className={navbarClasses["section-title"]}>{section.title}</div>
                                 )}
                                 {section.items.map((menuData) => (
@@ -86,13 +99,14 @@ function SideNav(props) {
                                         key={menuData.menuLink}
                                         to={menuData.menuLink}
                                         title={menuData.name}
+                                        onClick={closeMobile}
                                         className={
                                             isactive === menuData.active
                                                 ? navbarClasses["navActive"]
                                                 : navbarClasses["navInactive"]
                                         }>
                                         <menuData.icon className={navbarClasses["nav-icon"]} />
-                                        {show && <span>{menuData.name}</span>}
+                                        {labels && <span>{menuData.name}</span>}
                                     </NavLink>
                                 ))}
                             </div>
@@ -100,7 +114,7 @@ function SideNav(props) {
                         <div className={navbarClasses["logout"]}>
                             <button type="button" onClick={logouthandler}>
                                 <HiOutlineLogout size={22} />
-                                {show && <span>Logout</span>}
+                                {labels && <span>Logout</span>}
                             </button>
                         </div>
                     </div>

@@ -13,10 +13,11 @@
     }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 767px) {
     .searchContainer {
-        margin-left: 3.5rem;
-        max-width: 220px;
+        margin-left: 0;
+        max-width: none;
+        min-width: 0;
     }
 }
 

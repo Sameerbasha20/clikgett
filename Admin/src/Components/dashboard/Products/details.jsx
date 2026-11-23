@@ -25,7 +25,7 @@ function Warehouse() {
     const Navigate = useNavigate();
     const [id, setid] = useState();
     const [prodid, setprodid] = useState();
-    const [editable, setEditable] = useState(false);
+    const [, setEditable] = useState(false);
     const [categoryItems, setCategoryItems] = useState([]);
     const [categorysearchItems, setCategorySearchItems] = useState([]);
     const [varients, setVarients] = useState([]);
