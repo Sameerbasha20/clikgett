@@ -19,6 +19,15 @@ import { FaRegEdit, FaPlus, FaTrash, FaCheck, FaBoxes } from "react-icons/fa";
 
 window.Buffer = window.Buffer || require("buffer").Buffer;
 
+// Units offered in the pack forms. Any other unit can be typed (e.g. "cm", "box").
+const UNIT_SUGGESTIONS = ["gm", "gms", "kg", "ml", "ltr", "pcs", "units", "pack", "dozen", "cm", "m", "inch", "ft", "box", "bottle", "sachet", "set", "pair"];
+const UnitOptions = () => (
+    <datalist id="pack-unit-options">
+        {UNIT_SUGGESTIONS.map((u) => <option key={u} value={u} />)}
+    </datalist>
+);
+const cleanUnit = (u) => String(u || "").trim().replace(/\s+/g, " ").slice(0, 20);
+
 // Empty "add pack" form on the Packs tab.
 const EMPTY_PACK = {
     metrictype: "gm",
@@ -477,7 +486,7 @@ function AddCategory(props) {
                 IsChilled: data.IsChilled ? 1 : 0,
                 ProductVariants: [
                     {
-                        metrictype: initialVariant.metrictype || "gm",
+                        metrictype: cleanUnit(initialVariant.metrictype) || "gm",
                         metricvalue: initialVariant.metricvalue || "500",
                         AvailableQty: parseInt(initialVariant.AvailableQty, 10) || 10,
                         Price: baseP,
@@ -600,6 +609,10 @@ function AddCategory(props) {
             toast.error("Pack size and price are required");
             return;
         }
+        if (!cleanUnit(f.metrictype)) {
+            toast.error("Enter a unit (for example gm, pcs or cm)");
+            return;
+        }
         const price = parseFloat(f.Price);
         const offer = parseFloat(f.OfferPrice || f.Price);
         if (!(price > 0) || !(offer > 0)) {
@@ -630,7 +643,7 @@ function AddCategory(props) {
 
         const body = {
             ProductID: productId,
-            metrictype: f.metrictype,
+            metrictype: cleanUnit(f.metrictype),
             metricvalue: f.metricvalue,
             Price: price,
             OfferPrice: offer,
@@ -1378,17 +1391,17 @@ function AddCategory(props) {
                                     </h6>
                                     <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "10px" }}>
                                         <div>
-                                            <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Metric Type</label>
-                                            <select
+                                            <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Unit (pick or type)</label>
+                                            <input
+                                                type="text"
+                                                list="pack-unit-options"
+                                                maxLength={20}
+                                                placeholder="e.g. gm, cm"
                                                 value={initialVariant.metrictype}
                                                 onChange={(e) => setInitialVariant({ ...initialVariant, metrictype: e.target.value })}
-                                                style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}>
-                                                <option value="gm">gm</option>
-                                                <option value="kg">kg</option>
-                                                <option value="ml">ml</option>
-                                                <option value="ltr">ltr</option>
-                                                <option value="pcs">pcs</option>
-                                            </select>
+                                                style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
+                                            />
+                                            <UnitOptions />
                                         </div>
                                         <div>
                                             <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Metric Value</label>
@@ -1652,15 +1665,17 @@ function AddCategory(props) {
                                 </h6>
                                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "10px", alignItems: "flex-end" }}>
                                     <div>
-                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Unit</label>
-                                        <select
+                                        <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Unit (pick or type)</label>
+                                        <input
+                                            type="text"
+                                            list="pack-unit-options"
+                                            maxLength={20}
+                                            placeholder="e.g. gm, cm"
                                             value={variantFormData.metrictype}
                                             onChange={(e) => setVariantFormData({ ...variantFormData, metrictype: e.target.value })}
-                                            style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}>
-                                            {["gm", "kg", "ml", "ltr", "pcs"].concat(["gm", "kg", "ml", "ltr", "pcs"].includes(variantFormData.metrictype) ? [] : [variantFormData.metrictype]).map((u) => (
-                                                <option key={u} value={u}>{u}</option>
-                                            ))}
-                                        </select>
+                                            style={{ width: "100%", padding: "6px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "0.85rem" }}
+                                        />
+                                        <UnitOptions />
                                     </div>
                                     <div>
                                         <label style={{ fontSize: "0.75rem", fontWeight: 700, color: "#475569" }}>Pack size</label>
