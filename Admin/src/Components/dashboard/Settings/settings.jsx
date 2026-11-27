@@ -15,11 +15,10 @@ import AddCategory from "./addsettings";
 import DeliveryETASettingsTab from "./DeliveryETASettingsTab";
 import StoreNoticeSlotsCard from "./StoreNoticeSlotsCard";
 import MyLoginMobileCard from "./MyLoginMobileCard";
-import ReferralSettingsTab from "./ReferralSettingsTab";
 import RewardsSettingsTab from "./RewardsSettingsTab";
 import { css } from "@emotion/react";
 import ScaleLoader from "react-spinners/ScaleLoader";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Navigate as RedirectTo } from "react-router-dom";
 
 function SettingsPage() {
     const location = useLocation();
@@ -261,12 +260,6 @@ function SettingsPage() {
                                     onClick={() => setActiveTab("delivery-eta")}
                                 >
                                     <FaRoute className="mr-1" /> Delivery Time (ETA)
-                                </button>
-                                <button
-                                    className={`btn ${activeTab === "referrals" ? "btn-primary" : "btn-outline-primary"}`}
-                                    onClick={() => setActiveTab("referrals")}
-                                >
-                                    <FaGift className="mr-1" /> Refer & Earn Rewards
                                 </button>
                                 <button
                                     className={`btn ${activeTab === "rewards" ? "btn-primary" : "btn-outline-primary"}`}
@@ -574,7 +567,7 @@ function SettingsPage() {
                         ) : activeTab === "delivery-eta" ? (
                             <DeliveryETASettingsTab />
                         ) : activeTab === "referrals" ? (
-                            <ReferralSettingsTab />
+                            <RedirectTo to="/referrals?tab=rules" replace />
                         ) : activeTab === "rewards" ? (
                             <RewardsSettingsTab />
                         ) : (

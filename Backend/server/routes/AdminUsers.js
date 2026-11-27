@@ -34,6 +34,9 @@ router
   .put('/referrals/config', util.authenticate.adminAuthenticate, ReferralRewards.updateConfig)
   .get('/referrals/audit-history', util.authenticate.adminAuthenticate, ReferralRewards.getAuditHistory)
   .get('/referrals/claims', util.authenticate.adminAuthenticate, ReferralRewards.getClaimsList)
+  .get('/referrals/overview', util.authenticate.adminAuthenticate, ReferralRewards.getOverview)
+  .get('/referrals/list', util.authenticate.adminAuthenticate, ReferralRewards.getReferralList)
+  .get('/referrals/referrers', util.authenticate.adminAuthenticate, ReferralRewards.getReferrerList)
 
   // ── Distance-Based Delivery ETA ───────────────────────────
   .get('/delivery-eta/rules', util.authenticate.adminAuthenticate, DeliveryETA.getRules)

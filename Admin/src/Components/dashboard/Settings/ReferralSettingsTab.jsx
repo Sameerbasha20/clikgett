@@ -13,7 +13,7 @@ import {
     FaShieldAlt
 } from "react-icons/fa";
 
-function ReferralSettingsTab() {
+function ReferralSettingsTab({ onSaved } = {}) {
     const [subTab, setSubTab] = useState("config"); // 'config' | 'audit' | 'claims'
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -125,6 +125,7 @@ function ReferralSettingsTab() {
                     toast.success("Refer & Earn settings updated successfully!");
                     fetchConfig();
                     fetchAuditLogs();
+                    if (onSaved) onSaved();
                 } else {
                     toast.error(res.Message || "Failed to update referral configuration");
                 }

@@ -720,6 +720,10 @@ export const Services = {
     updateReferralConfig: (method = "PUT", body, token) => httpcall("adminuser/referrals/config", method, body, token),
     getReferralAuditHistory: (method = "GET", body = null, token) => httpcall("adminuser/referrals/audit-history", method, body, token),
     getReferralClaims: (method = "GET", body = null, token) => httpcall("adminuser/referrals/claims", method, body, token),
+    // Referrals page: totals, who referred whom (query: status, search, referrer, page, limit), top referrers
+    getReferralOverview: (method = "GET", body = null, token) => httpcall("adminuser/referrals/overview", method, body, token),
+    getReferralList: (method = "GET", body = null, token, qs = "") => httpcall(`adminuser/referrals/list?${qs}`, method, body, token),
+    getReferralReferrers: (method = "GET", body = null, token, qs = "") => httpcall(`adminuser/referrals/referrers?${qs}`, method, body, token),
     // Comeback cash and birthday rewards (Settings → Rewards)
     getRewardSettings: (method = "GET", body = null, token) => httpcall("account/rewards/settings", method, body, token),
     updateRewardSettings: (method = "PUT", body, token) => httpcall("account/rewards/settings", method, body, token),

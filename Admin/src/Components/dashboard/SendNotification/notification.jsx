@@ -30,7 +30,10 @@ function UpdatePrice() {
     const [imageUrl, setImageUrl] = useState("");
     const [imageName, setImageName] = useState("");
     const [imageUploading, setImageUploading] = useState(false);
-    const MAX_IMAGE_MB = 2;
+    // Android only shows notification pictures up to 1 MB.
+    const MAX_IMAGE_MB = 1;
+    const [testMobile, setTestMobile] = useState("");
+    const [testing, setTesting] = useState(false);
 
     const onPickImage = async (e) => {
         const file = e.target.files && e.target.files[0];
@@ -69,6 +72,34 @@ function UpdatePrice() {
         }, 200);
         // eslint-disable-next-line
     }, []);
+
+    // Send only to one customer's phone first, to see how it looks.
+    const sendTest = handleSubmit((data) => {
+        if (imageUploading) {
+            toast.info("Please wait for the picture to finish uploading");
+            return;
+        }
+        const mobile = testMobile.replace(/\D/g, "").slice(-10);
+        if (!/^[6-9]\d{9}$/.test(mobile)) {
+            toast.error("Enter the 10-digit mobile number of a customer account to test with");
+            return;
+        }
+        setTesting(true);
+        const body = JSON.stringify({ ...data, TestMobile: mobile, ...(imageUrl ? { ImageUrl: imageUrl } : {}) });
+        Services.sendNotification("POST", body, token)
+            .then((res) => {
+                setTesting(false);
+                if (res.status === 1) toast.success(res.Message, { autoClose: 5000 });
+                else {
+                    toast.error(res.Message || "Could not send the test");
+                    if (res.Message === "Token expired") Navigate("/");
+                }
+            })
+            .catch(() => {
+                setTesting(false);
+                toast.error("Could not send the test. Please try again.");
+            });
+    });
 
     const onSubmit = (data) => {
         if (imageUploading) {
@@ -219,8 +250,9 @@ function UpdatePrice() {
                                                 disabled={imageUploading}
                                             />
                                             <small style={{ color: "#6b7280" }}>
-                                                JPG, PNG, WebP or animated GIF, up to {MAX_IMAGE_MB} MB. A wide picture (2:1) looks best.
-                                                GIFs animate in the app's notification list and on iPhone; Android shows the first frame.
+                                                JPG, PNG, WebP or GIF, up to {MAX_IMAGE_MB} MB. Best size: a wide picture, 1024 × 512 (2:1).
+                                                The picture shows large in the phone's notification. A GIF plays as an animation inside the
+                                                app's Notifications screen; the phone's pop-up shows its first frame (Android does not animate them).
                                             </small>
                                             {imageUploading && <small style={{ color: "#0e9f6e" }}>Uploading picture…</small>}
                                             {imageUrl && (
@@ -255,7 +287,31 @@ function UpdatePrice() {
                                                 <small style={{ color: "#64748b" }}>Goes to all customers as soon as you send it.</small>
                                             </div>
                                         )}
-                                        <button type="submit" disabled={imageUploading || uploadSpinner}>Send to all customers</button>
+                                        <div className={dashboardclasses["notification-formControl"]}>
+                                            <label htmlFor="TestMobile">Send a test first (optional)</label>
+                                            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                                                <input
+                                                    id="TestMobile"
+                                                    type="tel"
+                                                    inputMode="numeric"
+                                                    maxLength={10}
+                                                    autoComplete="off"
+                                                    placeholder="Customer mobile number"
+                                                    value={testMobile}
+                                                    onChange={(e) => setTestMobile(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                                                    style={{ flex: "1 1 200px", minWidth: 0 }}
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={sendTest}
+                                                    disabled={testing || imageUploading || uploadSpinner}
+                                                    style={{ background: "#fff", color: "#0e9f6e", border: "1px solid #0e9f6e" }}>
+                                                    {testing ? "Sending…" : "Send test"}
+                                                </button>
+                                            </div>
+                                            <small style={{ color: "#64748b" }}>Goes only to the customer account with this number (for example your own), so you can check it on a phone.</small>
+                                        </div>
+                                        <button type="submit" disabled={imageUploading || uploadSpinner || testing}>Send to all customers</button>
                                     </form>
                                 </div>
                             </>

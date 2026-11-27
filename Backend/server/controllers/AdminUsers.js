@@ -1084,8 +1084,36 @@ const usercontroller = {
                 PushImageUrl: storedImage ? media.publicUrl(storedImage, req) : null,
             };
 
+            if (String(body.Title || '').trim().length > 65) {
+                return resp.status(400).json({ "status": 0, "Message": "Title can be at most 65 characters" });
+            }
+
+            // "Send a test": only the customer account(s) with this mobile number.
+            const testMobile = String((req.body || {}).TestMobile || '').replace(/\D/g, '').slice(-10);
+            if ((req.body || {}).TestMobile !== undefined) {
+                if (!/^[6-9]\d{9}$/.test(testMobile)) {
+                    return resp.status(400).json({ "status": 0, "Message": "Enter a valid 10-digit mobile number for the test" });
+                }
+                const testUsers = await new Promise((res) => pool.query(
+                    "SELECT UserID, FCMToken FROM Users WHERE RIGHT(MobileNumber, 10) = ?", [testMobile], (e, rows) => res(e ? [] : rows)));
+                if (!testUsers.length) {
+                    return resp.status(404).json({ "status": 0, "Message": "No customer account uses that mobile number" });
+                }
+                let pushed = 0;
+                for (const u of testUsers) {
+                    if (u.FCMToken && u.FCMToken !== 'NA') pushed += 1;
+                    await CommonController.Send_Notification(body, u.UserID, 'admin');
+                }
+                return resp.json({
+                    "status": 1,
+                    "Message": pushed
+                        ? `Test sent to ${testMobile}. Check that phone.`
+                        : `Saved in the app's notification list for ${testMobile}, but that phone has not allowed notifications yet, so no pop-up was shown.`,
+                });
+            }
+
             results = await getusers()
-            resp.json({ "status": 1, "Message": "Notification send successfully" });
+            resp.json({ "status": 1, "Message": `Sending to ${results.length} customers` });
             for (let iterator of results) {
                 addnoti = await CommonController.Send_Notification(body, iterator['UserID'], 'admin')
             }

@@ -151,7 +151,26 @@ CommonController.send_push_notifications = (Body, UserID, category = 'orders') =
                 return resolve(0);
             }
 
-            const message = {
+            // A broadcast with a picture goes as a standard notification so Android itself shows the
+            // big picture (the app's own notification builder only shows text). No data block: the
+            // app would otherwise show a second, text-only copy. iPhone shows it via fcmOptions.
+            const withPicture = category === 'offers' && Body.PushImageUrl;
+            const message = withPicture ? {
+                notification: {
+                    title: String(Body.Title || 'ClikGett'),
+                    body: String(Body.Message || ''),
+                    imageUrl: String(Body.PushImageUrl),
+                },
+                android: {
+                    priority: 'high',
+                    notification: { imageUrl: String(Body.PushImageUrl), sound: 'default' },
+                },
+                apns: {
+                    payload: { aps: { 'mutable-content': 1, sound: 'default' } },
+                    fcmOptions: { imageUrl: String(Body.PushImageUrl) },
+                },
+                token: ResultFcm[0]['FCMToken'],
+            } : {
                 data: {
                     title: String(Body.Title || 'ClikGett Notification'),
                     body: String(Body.Message || ''),

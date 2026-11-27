@@ -13,6 +13,22 @@ const queryAsync = (sql, params = []) => {
     });
 };
 
+
+// ---------------------------------------------------------------------------
+// Referrals section (admin): who referred whom, top referrers, totals.
+// A customer "joined with a code" when Users.ReferredBy holds a code; the code is
+// "valid" when it matches someone's MyReferralCode. A reward is paid once
+// (ReferralClaims, one row per new customer, Status 'credited').
+// ---------------------------------------------------------------------------
+const REFERRED = "n.ReferredBy IS NOT NULL AND TRIM(n.ReferredBy) NOT IN ('', 'NA', 'na')";
+const REFERRER_JOIN = "LEFT JOIN Users r ON r.MyReferralCode IS NOT NULL AND r.MyReferralCode <> '' AND UPPER(r.MyReferralCode) = UPPER(TRIM(n.ReferredBy))";
+const pageArgs = (q) => {
+    const limit = Math.min(100, Math.max(5, parseInt(q.limit, 10) || 25));
+    const page = Math.max(1, parseInt(q.page, 10) || 1);
+    return { limit, page, offset: (page - 1) * limit };
+};
+const likeArg = (v) => `%${String(v || '').trim().replace(/[\\%_]/g, (c) => '\\' + c)}%`;
+
 const ReferralRewards = {
     // -------------------------------------------------------------
     // ADMIN CONFIGURATION & AUDIT APIS
@@ -152,6 +168,125 @@ const ReferralRewards = {
         } catch (err) {
             console.error("Exception in getReferralAuditHistory:", err);
             return resp.status(500).json({ Status: 0, Message: "Error fetching referral audit history" });
+        }
+    },
+
+    // GET /referrals/overview: totals for the Referrals page header.
+    getOverview: async (req, resp) => {
+        try {
+            const [t] = await queryAsync(`
+                SELECT COUNT(*) AS JoinedWithCode,
+                       SUM(r.UserID IS NULL) AS UnknownCode,
+                       SUM(r.UserID IS NOT NULL AND (rc.Status IS NULL OR rc.Status <> 'credited')) AS Waiting,
+                       SUM(rc.Status = 'credited') AS Rewarded,
+                       COUNT(DISTINCT r.UserID) AS ActiveReferrers,
+                       SUM(n.CreatedAt >= DATE_FORMAT(NOW(), '%Y-%m-01')) AS JoinedThisMonth
+                  FROM Users n ${REFERRER_JOIN}
+                  LEFT JOIN ReferralClaims rc ON rc.ReferredUserID = n.UserID
+                 WHERE ${REFERRED}`);
+            const [paid] = await queryAsync(`
+                SELECT COALESCE(SUM(ReferrerRewardAmount), 0) AS PaidToReferrers,
+                       COALESCE(SUM(ReferredRewardAmount), 0) AS PaidToNewCustomers
+                  FROM ReferralClaims WHERE Status = 'credited'`);
+            const [config] = await queryAsync("SELECT * FROM ReferralConfigurations WHERE ConfigID = 1 LIMIT 1");
+            const num = (v) => Number(v) || 0;
+            return resp.json({
+                Status: 1,
+                Totals: {
+                    JoinedWithCode: num(t && t.JoinedWithCode),
+                    Rewarded: num(t && t.Rewarded),
+                    Waiting: num(t && t.Waiting),
+                    UnknownCode: num(t && t.UnknownCode),
+                    ActiveReferrers: num(t && t.ActiveReferrers),
+                    JoinedThisMonth: num(t && t.JoinedThisMonth),
+                    PaidToReferrers: num(paid && paid.PaidToReferrers),
+                    PaidToNewCustomers: num(paid && paid.PaidToNewCustomers),
+                },
+                Config: config || null,
+            });
+        } catch (err) {
+            console.error('Exception in referral overview:', err);
+            return resp.status(500).json({ Status: 0, Message: 'Could not load referral totals' });
+        }
+    },
+
+    // GET /referrals/list?search=&status=all|rewarded|waiting|unknown&referrer=<UserID>&page=&limit=
+    // One row per customer who joined with a referral code.
+    getReferralList: async (req, resp) => {
+        try {
+            const q = req.query || {};
+            const { limit, page, offset } = pageArgs(q);
+            const where = [REFERRED];
+            const params = [];
+            const status = String(q.status || 'all');
+            if (status === 'rewarded') where.push("rc.Status = 'credited'");
+            else if (status === 'waiting') where.push("r.UserID IS NOT NULL AND (rc.Status IS NULL OR rc.Status <> 'credited')");
+            else if (status === 'unknown') where.push('r.UserID IS NULL');
+            if (parseInt(q.referrer, 10) > 0) { where.push('r.UserID = ?'); params.push(parseInt(q.referrer, 10)); }
+            if (String(q.search || '').trim()) {
+                const like = likeArg(q.search);
+                where.push(`(CONCAT_WS(' ', n.FirstName, n.LastName) LIKE ? OR n.MobileNumber LIKE ?
+                          OR CONCAT_WS(' ', r.FirstName, r.LastName) LIKE ? OR r.MobileNumber LIKE ? OR n.ReferredBy LIKE ?)`);
+                params.push(like, like, like, like, like);
+            }
+            const from = `FROM Users n ${REFERRER_JOIN} LEFT JOIN ReferralClaims rc ON rc.ReferredUserID = n.UserID WHERE ${where.join(' AND ')}`;
+            const [{ total }] = await queryAsync(`SELECT COUNT(*) AS total ${from}`, params);
+            const rows = await queryAsync(`
+                SELECT n.UserID, n.FirstName, n.LastName, n.MobileNumber, n.CreatedAt AS JoinedAt,
+                       TRIM(n.ReferredBy) AS CodeUsed,
+                       r.UserID AS ReferrerID, r.FirstName AS ReferrerFirstName, r.LastName AS ReferrerLastName,
+                       r.MobileNumber AS ReferrerMobile,
+                       rc.Status AS ClaimStatus, rc.OrderID AS RewardOrderID, rc.CreditedAt,
+                       rc.ReferrerRewardAmount, rc.ReferredRewardAmount,
+                       (SELECT COUNT(*) FROM Orders o WHERE o.UserID = n.UserID AND o.OrderStatus IN (1, 8, 9)) AS CompletedOrders
+                ${from}
+                ORDER BY n.CreatedAt DESC, n.UserID DESC
+                LIMIT ? OFFSET ?`, [...params, limit, offset]);
+            const list = rows.map((x) => ({
+                ...x,
+                State: x.ClaimStatus === 'credited' ? 'rewarded' : (x.ReferrerID ? 'waiting' : 'unknown'),
+                ReferrerRewardAmount: x.ReferrerRewardAmount === null ? null : Number(x.ReferrerRewardAmount),
+                ReferredRewardAmount: x.ReferredRewardAmount === null ? null : Number(x.ReferredRewardAmount),
+                CompletedOrders: Number(x.CompletedOrders) || 0,
+            }));
+            return resp.json({ Status: 1, Total: Number(total) || 0, Page: page, Limit: limit, Referrals: list });
+        } catch (err) {
+            console.error('Exception in referral list:', err);
+            return resp.status(500).json({ Status: 0, Message: 'Could not load referrals' });
+        }
+    },
+
+    // GET /referrals/referrers?search=&page=&limit=  (people who brought others in, most first)
+    getReferrerList: async (req, resp) => {
+        try {
+            const q = req.query || {};
+            const { limit, page, offset } = pageArgs(q);
+            const where = [REFERRED, 'r.UserID IS NOT NULL'];
+            const params = [];
+            if (String(q.search || '').trim()) {
+                const like = likeArg(q.search);
+                where.push("(CONCAT_WS(' ', r.FirstName, r.LastName) LIKE ? OR r.MobileNumber LIKE ? OR r.MyReferralCode LIKE ?)");
+                params.push(like, like, like);
+            }
+            const from = `FROM Users n ${REFERRER_JOIN} LEFT JOIN ReferralClaims rc ON rc.ReferredUserID = n.UserID WHERE ${where.join(' AND ')}`;
+            const [{ total }] = await queryAsync(`SELECT COUNT(DISTINCT r.UserID) AS total ${from}`, params);
+            const rows = await queryAsync(`
+                SELECT r.UserID, r.FirstName, r.LastName, r.MobileNumber, r.MyReferralCode,
+                       COUNT(*) AS Joined,
+                       SUM(rc.Status = 'credited') AS Rewarded,
+                       COALESCE(SUM(CASE WHEN rc.Status = 'credited' THEN rc.ReferrerRewardAmount END), 0) AS Earned,
+                       MAX(n.CreatedAt) AS LastJoinedAt
+                ${from}
+                GROUP BY r.UserID, r.FirstName, r.LastName, r.MobileNumber, r.MyReferralCode
+                ORDER BY Joined DESC, Earned DESC, r.UserID
+                LIMIT ? OFFSET ?`, [...params, limit, offset]);
+            return resp.json({
+                Status: 1, Total: Number(total) || 0, Page: page, Limit: limit,
+                Referrers: rows.map((x) => ({ ...x, Joined: Number(x.Joined) || 0, Rewarded: Number(x.Rewarded) || 0, Earned: Number(x.Earned) || 0 })),
+            });
+        } catch (err) {
+            console.error('Exception in referrer list:', err);
+            return resp.status(500).json({ Status: 0, Message: 'Could not load referrers' });
         }
     },
 

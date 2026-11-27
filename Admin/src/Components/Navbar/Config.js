@@ -6,7 +6,7 @@ import { IoPricetagsOutline } from "react-icons/io5";
 import { FiSettings, FiDownload } from "react-icons/fi";
 import {
     FaUserFriends, FaIdCard, FaPercent, FaSearch, FaCommentDots, FaStore, FaUnlockAlt, FaCoins,
-    FaCamera, FaClipboardList, FaCrown, FaUserShield, FaBell, FaClock, FaGift, FaBalanceScale, FaQuestionCircle,
+    FaCamera, FaClipboardList, FaCrown, FaUserShield, FaBell, FaClock, FaGift, FaBalanceScale, FaQuestionCircle, FaUserPlus,
 } from "react-icons/fa";
 
 // Sidebar, grouped by job. `active` must match the page's <SideNav isactive="..."> value.
@@ -62,6 +62,8 @@ export const menuSections = [
             { name: "Unlock deals", menuLink: "/product-unlocks", area: "marketing", active: "product-unlocks", icon: FaUnlockAlt },
             { name: "Feedback & Rewards", menuLink: "/feedback", area: "customers", active: "feedback", icon: FaCommentDots },
             { name: "Membership", menuLink: "/membership", area: "marketing", active: "membership", icon: FaCrown },
+            // Referral data and rules are super-admin only on the server (settings area).
+            { name: "Referrals", menuLink: "/referrals", area: "settings", active: "referrals", icon: FaUserPlus },
         ],
     },
     {

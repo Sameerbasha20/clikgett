@@ -43,6 +43,7 @@ import Membership from "./Components/dashboard/Membership/Membership";
 import AdminUsers from "./Components/dashboard/adminusers/Adminusers";
 import OutOfStock from "./Components/dashboard/OutOfStock/OutOfStock";
 import Stock from "./Components/dashboard/Stock/Stock";
+import Referrals from "./Components/dashboard/Referrals/Referrals";
 // Phone layout for all pages; imported after every page so it wins.
 import "./mobile.css";
 
@@ -90,6 +91,7 @@ const pages = [
     ["/product-unlocks", <ProductUnlocks />],
     ["/feedback", <Feedback />],
     ["/membership", <Membership />],
+    ["/referrals", <Referrals />],
     ["/customers", <Customers />],
     ["/customers/:id", <UserDetails />],
     ["/customers/transactions/:id", <Transactions />],
@@ -123,7 +125,6 @@ function App() {
                 <Route path="/buymore" element={<Navigate to="/products" replace />} />
                 <Route path="/restrictions" element={<Navigate to="/products" replace />} />
                 <Route path="/operations" element={<Navigate to="/exports" replace />} />
-                <Route path="/referrals" element={<Navigate to="/settings?tab=referrals" replace />} />
                 <Route path="/delivery-eta" element={<Navigate to="/settings?tab=delivery-eta" replace />} />
                 <Route path="*" element={<Navigate to={isLoggedIn() ? "/dashboard" : "/"} replace />} />
             </Routes>
