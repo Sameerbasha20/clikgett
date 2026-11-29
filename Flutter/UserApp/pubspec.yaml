@@ -103,14 +103,12 @@ flutter:
 
   assets:
     - Assets/Images/
-    - Assets/Images/categories/
     - Assets/Images/Intro/
     - Assets/Logo/
     - Assets/Images/Auth/
     - Assets/Images/Homepage/
     - Assets/Images/Homepage/Categories/
     - Assets/Images/coupon/
-    - Assets/Images/Homepage/combo/
     - Assets/Images/Homepage/orders/
     - Assets/Images/Homepage/cart/
     - Assets/Images/address/

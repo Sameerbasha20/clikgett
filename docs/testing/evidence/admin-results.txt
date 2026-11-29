@@ -1,2 +1,0 @@
-Test Suites: 3 passed, 3 total
-Tests:       5 passed, 5 total
