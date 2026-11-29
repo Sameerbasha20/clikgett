@@ -795,7 +795,7 @@ class _CartState extends State<Cart> {
     );
     if (!mounted) return;
     if (bill == null) {
-      customToast(message: 'Could not check the coupon. Try again.');
+      customToast(message: 'Could not apply the coupon. Please try again.');
       return;
     }
     if (bill.promoCode == null) {

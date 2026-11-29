@@ -38,7 +38,7 @@ class PhotoOrdersController extends GetxController {
       }
     } catch (e) {
       debugPrint('Error picking image: $e');
-      customToast(message: 'Error selecting image');
+      customToast(message: 'Could not use that photo. Please pick another one.');
     }
   }
 
@@ -155,13 +155,13 @@ class PhotoOrdersController extends GetxController {
         fetchMyPhotoOrders();
         return res['OrderID'] != null ? int.tryParse(res['OrderID'].toString()) : 1;
       } else {
-        customToast(message: res['Message'] ?? 'Error confirming proposal');
+        customToast(message: res['Message'] ?? 'Could not confirm. Please try again.');
         return null;
       }
     } catch (e) {
       isConfirming.value = false;
       debugPrint('Error confirming proposal: $e');
-      customToast(message: 'Error confirming proposal');
+      customToast(message: 'Could not confirm. Please try again.');
       return null;
     }
   }
@@ -188,7 +188,7 @@ class PhotoOrdersController extends GetxController {
       }
     } catch (e) {
       debugPrint('Error rejecting proposal: $e');
-      customToast(message: 'Error declining proposal');
+      customToast(message: 'Could not decline. Please try again.');
       return false;
     }
   }

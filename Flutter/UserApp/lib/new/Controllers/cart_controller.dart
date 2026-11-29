@@ -490,8 +490,11 @@ class CartController extends GetxController {
     }
     if (searchListproductsDataLoader.isTrue) {
       final SearchAndRecommendController searchController = Get.find();
-      searchController.getsearchProducts(
-          context: context, query: searchController.searchString.value);
+      // No search text when the product was opened from a suggestion: nothing to refresh.
+      if (searchController.searchString.value.trim().isNotEmpty) {
+        searchController.getsearchProducts(
+            context: context, query: searchController.searchString.value);
+      }
     }
     if (productsDetailsDataLoader.isTrue) {
       categoryController.getProductsDetails(

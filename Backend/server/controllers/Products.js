@@ -354,36 +354,31 @@ where p.Status=1 and ${req.query.SubCategoryID ? 'p.SubCategoryID=' + pool.escap
         }
     },
 
+    // "You may like it": products the customer ordered before that are not in their cart now.
+    // Always answers Status 1 (an empty list when there is nothing or something goes wrong):
+    // the app shows a pop-up for any other answer, and customers must not see errors.
     YouMayLikeIt_Products : async (req, resp, next) => {
-        try{
-                 
-                let getOrderItems="select OI.*  from OrderItems OI inner join Orders O on O.OrderID=OI.OrderID where \
-                O.UserID="+req.UserID+" group by OI.ProductID"
-                let getOrderItems_results = await CommonController.commonget(getOrderItems);
-                let Product_IDs = []
-                for(let iterator of getOrderItems_results){
-                    let get_CartItem = "SELECT * FROM Carts C inner join CartItems I on C.CartID=I.CartID where \
-                        C.UserID="+req.UserID+" and C.IsOrderLinked=1 and ProductID="+iterator.ProductID
-                    let get_CartItem_results = await CommonController.commonget(get_CartItem);
-                    if(get_CartItem_results.length == 0){
-                        Product_IDs.push(iterator['ProductID'])
-                    }
-                } 
-                var productids = Product_IDs.join(',')
-                if(productids.length > 0){
-                    let getProducts = `select P.* from Products P inner join ProductVariants PV on PV.ProductID=P.ProductID 
-                    where P.Status=1 and P.ProductID in (${ productids}) group by P.ProductID
-                    order by P.createdAt desc limit 0,10`
-                    var getProducts_results = await CommonController.getproducts(getProducts);
-                }
-                else{
-                    var getProducts_results = []
-                }
-                resp.json({"Status":1,"Products":getProducts_results})
+        try {
+            const userId = parseInt(req.UserID, 10);
+            if (!(userId > 0)) return resp.json({ "Status": 1, "Products": [] });
+            const ids = await new Promise((resolve, reject) => pool.query(
+                `SELECT DISTINCT OI.ProductID
+                   FROM OrderItems OI INNER JOIN Orders O ON O.OrderID = OI.OrderID
+                  WHERE O.UserID = ? AND OI.ProductID IS NOT NULL
+                    AND OI.ProductID NOT IN (
+                        SELECT I.ProductID FROM Carts C INNER JOIN CartItems I ON C.CartID = I.CartID
+                         WHERE C.UserID = ? AND C.IsOrderLinked = 1 AND I.ProductID IS NOT NULL)`,
+                [userId, userId], (err, rows) => (err ? reject(err) : resolve(rows.map((r) => parseInt(r.ProductID, 10)).filter((n) => n > 0)))));
+            if (!ids.length) return resp.json({ "Status": 1, "Products": [] });
+            const getProducts = `select P.* from Products P inner join ProductVariants PV on PV.ProductID=P.ProductID
+                where P.Status=1 and P.ProductID in (${ids.join(',')}) group by P.ProductID
+                order by P.createdAt desc limit 0,10`;
+            const products = await CommonController.getproducts(getProducts);
+            return resp.json({ "Status": 1, "Products": Array.isArray(products) ? products : [] });
         }
-        catch(e){
-            console.log(e)
-            return resp.json({"Status":0,"Message":'error'})
+        catch (e) {
+            console.log('youmaylikeit:', e && (e.sqlMessage || e.message || e));
+            return resp.json({ "Status": 1, "Products": [] });
         }
     },
 

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/customer_message.dart';
 import 'dart:ui';
 
 import 'package:fav_app/new/Constants/colors.dart';
@@ -91,7 +92,8 @@ class _ProfileState extends State<Profile> {
     if (ok != true) return;
     final result = await AccountServices.setBirthday(DateFormat('yyyy-MM-dd').format(picked));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result.ok ? 'Birthday saved 🎂' : result.message)));
+    final shown = result.ok ? 'Birthday saved 🎂' : (customerMessage(result.message) ?? 'Could not save your birthday. Please try again.');
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(shown)));
     _loadSummary();
   }
 

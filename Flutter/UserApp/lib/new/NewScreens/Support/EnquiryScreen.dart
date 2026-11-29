@@ -95,7 +95,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
         });
       }
     } catch (e) {
-      customToast(message: "Unable to access camera or gallery");
+      customToast(message: "Could not open camera or gallery. Please allow access in Settings.");
     }
   }
 
@@ -197,7 +197,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
               : (pathLower.endsWith('.webp') ? 'image/webp' : 'image/jpeg'),
         });
       } catch (e) {
-        customToast(message: "Failed to read a photo. Please try again.");
+        customToast(message: "Could not use that photo. Please pick another one.");
         return;
       }
     }

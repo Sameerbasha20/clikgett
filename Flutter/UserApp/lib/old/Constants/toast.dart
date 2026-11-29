@@ -1,13 +1,7 @@
-import 'package:fav_app/old/Constants/colors.dart';
+import 'package:fav_app/new/NewScreens/Widgets/customToast.dart' as shared;
 import 'package:fluttertoast/fluttertoast.dart';
 
-customToast({String? message, ToastGravity? gravity}) {
-  return Fluttertoast.showToast(
-      msg: message!,
-      toastLength: Toast.LENGTH_SHORT,
-      gravity: gravity ?? ToastGravity.BOTTOM,
-      timeInSecForIosWeb: 1,
-      backgroundColor: tWhite,
-      textColor: tButtontextcolor,
-      fontSize: 15);
-}
+/// Same pop-up as everywhere else (errors are never shown to customers). This was the
+/// white/orange "Error" toast seen after adding to cart from search.
+customToast({String? message, ToastGravity? gravity}) =>
+    shared.customToast(message: message, gravity: gravity);

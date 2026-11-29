@@ -39,7 +39,7 @@ Future<void> deleteUserAndLogout(BuildContext context, token) async {
     } else {
       print("Failed: ${response.reasonPhrase}");
       if (context.mounted) {
-        customToast(message: "Failed to delete account. Please try again.");
+        customToast(message: "Could not delete your account. Please try again.");
         // ScaffoldMessenger.of(context).showSnackBar(
         //   SnackBar(
         //       content: Text("Failed to delete account. Please try again.")),
@@ -49,7 +49,7 @@ Future<void> deleteUserAndLogout(BuildContext context, token) async {
   } catch (e) {
     print("Error: $e");
     if (context.mounted) {
-      customToast(message: "An error occurred. Please try again.");
+      customToast(message: "Could not delete your account. Please try again.");
 
       // ScaffoldMessenger.of(context).showSnackBar(
       //   SnackBar(content: Text("An error occurred. Please try again.")),

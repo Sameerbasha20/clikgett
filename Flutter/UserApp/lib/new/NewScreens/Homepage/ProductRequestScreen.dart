@@ -63,7 +63,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
       }
     } catch (e) {
       debugPrint("Error picking image: $e");
-      customToast(message: "Failed to select image");
+      customToast(message: "Could not use that photo. Please pick another one.");
     }
   }
 
@@ -162,7 +162,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
         }
       } catch (e) {
         debugPrint("Error encoding image: $e");
-        customToast(message: "Failed to read image file");
+        customToast(message: "Could not use that photo. Please pick another one.");
         return;
       }
     }
