@@ -62,6 +62,12 @@ async function run() {
         }
     }
 
+    // Welcome offer as cashback: the amount to pay on delivery, and when it was paid.
+    if (!(await hasColumn('Orders', 'WelcomeCashback'))) {
+        await query('ALTER TABLE Orders ADD COLUMN WelcomeCashback DECIMAL(10,2) NULL, ADD COLUMN WelcomeCashbackPaidAt DATETIME NULL');
+        console.log('Orders: added WelcomeCashback, WelcomeCashbackPaidAt');
+    }
+
     await query(`CREATE TABLE IF NOT EXISTS StoreClosures (
         ClosureID INT AUTO_INCREMENT PRIMARY KEY,
         StartAt DATETIME NOT NULL COMMENT 'UTC',

@@ -141,6 +141,8 @@ class CheckoutBill {
   final String? cartOfferName;
   final double cartOfferDiscount;
   final double welcomeDiscount;
+  /// Welcome offer cashback this order earns (added to the wallet when it is delivered).
+  final double welcomeCashback;
   final int? welcomeStep;
   final int? welcomeNextStep;
   final double welcomeNextDiscount;
@@ -195,6 +197,7 @@ class CheckoutBill {
         cartOfferName = j['CartOffer'] is Map ? '${j['CartOffer']['OfferName'] ?? ''}' : null,
         cartOfferDiscount = _d(j['CartOfferDiscount']),
         welcomeDiscount = _d(j['WelcomeDiscount']),
+        welcomeCashback = _d(j['WelcomeCashback']),
         welcomeStep = j['WelcomeStep'] is num ? (j['WelcomeStep'] as num).toInt() : null,
         welcomeNextStep = j['WelcomeOffer'] is Map && j['WelcomeOffer']['Step'] is num ? (j['WelcomeOffer']['Step'] as num).toInt() : null,
         welcomeNextDiscount = j['WelcomeOffer'] is Map ? _d(j['WelcomeOffer']['Discount']) : 0,

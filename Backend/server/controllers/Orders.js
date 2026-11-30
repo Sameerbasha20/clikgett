@@ -347,7 +347,8 @@ const ordercontroller = {
             body.PromoCode = bill.PromoCode || undefined;
             body.PromoAmount = Math.round((bill.CouponDiscount + bill.CartOfferDiscount) * 100) / 100;
             body.WelcomeDiscount = bill.WelcomeDiscount || 0;
-            body.WelcomeStep = bill.WelcomeDiscount > 0 ? bill.WelcomeStep : null;
+            body.WelcomeCashback = bill.WelcomeCashback || 0; // paid into the wallet on delivery
+            body.WelcomeStep = (bill.WelcomeDiscount > 0 || bill.WelcomeCashback > 0) ? bill.WelcomeStep : null;
             body.Discount = Math.round((body.PromoAmount + body.WelcomeDiscount) * 100) / 100;
             body.DeliverCharges = bill.DeliveryFee;
             body.DeliverySaved = bill.FreeDeliverySavings || 0;
@@ -791,6 +792,7 @@ function CreateOrders(body, OrderID, RazorpayOrderID, expecteddate) {
                 ReceiverName: body.ReceiverName || null,
                 ReceiverMobile: body.ReceiverMobile || null,
                 WelcomeDiscount: parseFloat(body.WelcomeDiscount) || 0,
+                WelcomeCashback: parseFloat(body.WelcomeCashback) || 0,
                 WelcomeStep: body.WelcomeStep || null,
                 DeliverySaved: parseFloat(body.DeliverySaved) || 0,
                 MemberFreeDelivery: body.MemberFreeDelivery ? 1 : 0

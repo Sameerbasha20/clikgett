@@ -119,11 +119,12 @@ async function computeBill(opts) {
     const offerDiscount = money(calc.CartOfferDiscount);
     const deliveryFee = printOnly ? money(await PrintStore.printOnlyDeliveryFee(printTotal, distanceKm)) : money(calc.DeliveryCharges);
     const itemsAfterOffers = money(itemsTotal - couponDiscount - offerDiscount);
-    // Welcome offer: ₹ off the customer's 1st, 2nd, ... order (admin > Welcome Offer).
+    // Welcome offer: ₹ cashback on the customer's 1st, 2nd, ... order (admin > Welcome Offer),
+    // paid into the wallet on delivery; it does not lower this bill.
     // Products marked "welcome offer not applicable" do not count towards it.
     const welcomeExcluded = money((calc.Items || []).filter((i) => i.IsWelcomeExcluded).reduce((n, i) => n + (parseFloat(i.LineTotal) || 0), 0));
     const welcomeBase = money(Math.max(0, itemsAfterOffers - welcomeExcluded));
-    const welcome = printOnly ? { Discount: 0, Step: null, Offer: null } : await WelcomeOffer.forBill(userId, welcomeBase);
+    const welcome = printOnly ? { Discount: 0, Cashback: 0, Step: null, Offer: null } : await WelcomeOffer.forBill(userId, welcomeBase);
     const welcomeDiscount = money(welcome.Discount);
     const itemsAfterDiscounts = money(itemsAfterOffers - welcomeDiscount);
     const goodsTotal = money(itemsAfterDiscounts + printTotal);
@@ -167,6 +168,7 @@ async function computeBill(opts) {
         CartOfferDiscount: offerDiscount,
         WelcomeOffer: welcome.Offer,
         WelcomeDiscount: welcomeDiscount,
+        WelcomeCashback: money(welcome.Cashback),
         WelcomeStep: welcome.Step,
         DeliveryFee: deliveryFee,
         FreeDeliveryApplied: !!calc.FreeDeliveryApplied,

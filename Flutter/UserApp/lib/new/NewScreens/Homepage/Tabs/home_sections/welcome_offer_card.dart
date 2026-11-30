@@ -161,7 +161,7 @@ class WelcomeOfferCardState extends State<WelcomeOfferCard> with TickerProviderS
                 ),
                 _node(i, done, node),
                 const SizedBox(height: 6),
-                Text(i < done ? 'Used' : '${_rs(o.steps[i])} Off',
+                Text(i < done ? 'Used' : '${_rs(o.steps[i])} cashback',
                     style: GoogleFonts.poppins(
                         fontSize: 15, fontWeight: FontWeight.w800, color: i < done ? _ink.withValues(alpha: 0.5) : _ink)),
               ]),
@@ -192,7 +192,7 @@ class WelcomeOfferCardState extends State<WelcomeOfferCard> with TickerProviderS
         border: Border.all(color: _gold, width: 2),
         boxShadow: next ? [BoxShadow(color: _gold.withValues(alpha: 0.6), blurRadius: 10)] : null,
       ),
-      child: Icon(next ? Icons.local_offer_rounded : Icons.percent_rounded, size: 18, color: next ? _goldLight : const Color(0xFF92400E)),
+      child: Icon(next ? Icons.account_balance_wallet_rounded : Icons.account_balance_wallet_outlined, size: 18, color: next ? _goldLight : const Color(0xFF92400E)),
     );
     if (!next) return circle;
     return ScaleTransition(

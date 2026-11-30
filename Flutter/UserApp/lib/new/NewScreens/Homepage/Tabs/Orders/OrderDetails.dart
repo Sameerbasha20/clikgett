@@ -789,6 +789,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
         if (o.discount > 0) _row('Discount${o.promoCode != null ? ' (${o.promoCode})' : ''}', '-${_rs(o.discount)}', green: true),
         if (o.welcomeDiscount > 0)
           _row('Welcome offer${o.welcomeStep != null ? ' (order ${o.welcomeStep})' : ''}', '-${_rs(o.welcomeDiscount)}', green: true),
+        if (o.welcomeCashback > 0)
+          _row(o.welcomeCashbackPaid ? 'Welcome cashback (added to wallet)' : 'Welcome cashback (after delivery)', _rs(o.welcomeCashback), green: true),
         _row('Delivery fee', o.deliveryFee <= 0 ? 'FREE' : _rs(o.deliveryFee), green: o.deliveryFee <= 0),
         if (o.tip > 0) _row('Delivery partner tip', _rs(o.tip)),
         if (o.walletUsed > 0) _row('Paid from ClikGett Cash', '-${_rs(o.walletUsed)}', green: true),

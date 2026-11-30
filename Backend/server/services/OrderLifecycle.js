@@ -186,6 +186,12 @@ const runDeliveredRewards = async (order) => {
         console.error('cashback failed', err && err.message);
     }
     try {
+        // Welcome offer cashback for this order (₹ on the 1st, 2nd, ... order), paid once.
+        await require('./WelcomeOffer').payCashback(order.OrderID);
+    } catch (err) {
+        console.error('welcome cashback failed', err && err.message);
+    }
+    try {
         // Milestone rewards (e.g. "10 delivered orders → ₹100 ClikGett Cash"), paid once each.
         await require('./MilestoneRewards').awardForUser(order.UserID);
     } catch (err) {

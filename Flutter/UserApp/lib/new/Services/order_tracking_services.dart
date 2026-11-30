@@ -151,6 +151,9 @@ class TrackedOrder {
   final double subTotal;
   final double discount;
   final double welcomeDiscount;
+  /// Welcome offer cashback for this order, and whether it is already in the wallet.
+  final double welcomeCashback;
+  final bool welcomeCashbackPaid;
   final int? welcomeStep;
   final double deliveryFee;
   final double tip;
@@ -200,6 +203,8 @@ class TrackedOrder {
         subTotal = _d(j['SubTotal']),
         discount = _d(j['PromoAmount']),
         welcomeDiscount = _d(j['WelcomeDiscount']),
+        welcomeCashback = _d(j['WelcomeCashback']),
+        welcomeCashbackPaid = j['WelcomeCashbackPaidAt'] != null,
         welcomeStep = j['WelcomeStep'] is num ? (j['WelcomeStep'] as num).toInt() : null,
         deliveryFee = _d(j['DeliverCharges']),
         tip = _d(j['TipAmount']),

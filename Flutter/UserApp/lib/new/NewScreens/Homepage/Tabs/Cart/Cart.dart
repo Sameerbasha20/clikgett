@@ -1118,7 +1118,7 @@ class _CartState extends State<Cart> {
             _billRow((bill.cartOfferName ?? '').isNotEmpty ? bill.cartOfferName! : 'Cart offer', '-${_rs(bill.cartOfferDiscount)}', green: true),
           if (bill.welcomeDiscount > 0)
             _billRow('🎁 Welcome offer${bill.welcomeStep != null ? ' (order ${bill.welcomeStep})' : ''}', '-${_rs(bill.welcomeDiscount)}', green: true),
-          if (bill.welcomeDiscount <= 0 && bill.welcomeAmountNeeded > 0 && bill.welcomeNextDiscount > 0)
+          if (bill.welcomeCashback > 0)
             Container(
               margin: const EdgeInsets.only(bottom: 6),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -1127,7 +1127,22 @@ class _CartState extends State<Cart> {
                 const Text('🎁', style: TextStyle(fontSize: 16)),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text('Add ${_rs(bill.welcomeAmountNeeded)} more to get ${_rs(bill.welcomeNextDiscount)} off with the welcome offer 🎉',
+                  child: Text(
+                      'Welcome cashback${bill.welcomeStep != null ? ' (order ${bill.welcomeStep})' : ''}: ${_rs(bill.welcomeCashback)} ClikGett Cash goes to your wallet after delivery',
+                      style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF065F46))),
+                ),
+              ]),
+            ),
+          if (bill.welcomeDiscount <= 0 && bill.welcomeCashback <= 0 && bill.welcomeAmountNeeded > 0 && bill.welcomeNextDiscount > 0)
+            Container(
+              margin: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(color: const Color(0xFFECFDF5), borderRadius: BorderRadius.circular(8)),
+              child: Row(children: [
+                const Text('🎁', style: TextStyle(fontSize: 16)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text('Add ${_rs(bill.welcomeAmountNeeded)} more to get ${_rs(bill.welcomeNextDiscount)} cashback with the welcome offer 🎉',
                       style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF065F46))),
                 ),
               ]),

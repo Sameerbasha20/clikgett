@@ -4,7 +4,7 @@ import SideNav from "../../Navbar/sideNav";
 import dashboardclasses from "../dashboard.module.css";
 import { Services } from "../../../Services";
 import { toast } from "react-toastify";
-import { FaPlus, FaTrash, FaGift } from "react-icons/fa";
+import { FaPlus, FaTrash, FaGift, FaWallet } from "react-icons/fa";
 
 const MAX_STEPS = 10;
 const rs = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -28,8 +28,8 @@ function Preview({ title, steps, min }) {
                             width: 34, height: 34, margin: "0 auto", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
                             background: i === 0 ? "#047857" : "#FDE68A", color: i === 0 ? "#FDE68A" : "#92400E", fontWeight: 800, fontSize: "0.8rem",
                             border: "2px solid #F59E0B"
-                        }}>%</div>
-                        <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#065F46", marginTop: 4 }}>{rs(amt)} Off</div>
+                        }}><FaWallet size={15} /></div>
+                        <div style={{ fontSize: "0.95rem", fontWeight: 800, color: "#065F46", marginTop: 4 }}>{rs(amt)} cashback</div>
                     </div>
                 ))}
             </div>
@@ -107,8 +107,11 @@ function WelcomeOffer() {
                 <div className={dashboardclasses.CategoryWrapper} style={{ padding: 20 }}>
                     <h3 style={{ display: "flex", alignItems: "center", gap: 8 }}><FaGift color="#047857" /> Welcome Offer</h3>
                     <p style={{ color: "#64748b", marginTop: -4 }}>
-                        A rupee discount on each of a new customer's first orders. It applies by itself at checkout when the items total
-                        reaches the minimum. Cancelled orders don't count, so the customer gets that step again.
+                        ClikGett Cash (cashback) on each of a new customer's first orders, when the items total reaches the minimum.
+                        The customer pays the full bill; the cashback goes into their wallet when that order is delivered.
+                        Cancelled orders don't count, so the customer gets that step again.
+                        <br /><b>Customers who joined with a referral code get the referral reward instead</b>, not this offer
+                        (only one of the two).
                     </p>
 
                     {loading ? <p>Loading...</p> : (
@@ -123,7 +126,7 @@ function WelcomeOffer() {
                                     <div style={{ fontSize: "1.3rem", fontWeight: 800 }}>{stats.TotalOrders}</div>
                                 </div>
                                 <div style={card}>
-                                    <div style={{ color: "#64748b", fontSize: "0.8rem" }}>Total discount given</div>
+                                    <div style={{ color: "#64748b", fontSize: "0.8rem" }}>Total cashback given</div>
                                     <div style={{ fontSize: "1.3rem", fontWeight: 800 }}>{rs(stats.TotalAmount)}</div>
                                 </div>
                             </div>
@@ -143,11 +146,11 @@ function WelcomeOffer() {
                                         <input className="form-control" type="number" min="0" value={minOrder} onChange={(e) => setMinOrder(e.target.value)} />
                                     </div>
 
-                                    <label style={{ fontWeight: 600, fontSize: "0.85rem" }}>Discount per order</label>
+                                    <label style={{ fontWeight: 600, fontSize: "0.85rem" }}>Cashback per order</label>
                                     <table className="table table-sm" style={{ marginBottom: 8 }}>
                                         <thead>
                                             <tr style={{ fontSize: "0.78rem", color: "#64748b" }}>
-                                                <th>Order</th><th>Discount (₹)</th><th>Orders used</th><th>Amount given</th><th />
+                                                <th>Order</th><th>Cashback (₹)</th><th>Orders used</th><th>Amount given</th><th />
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -188,7 +191,7 @@ function WelcomeOffer() {
                                 </div>
 
                                 <div>
-                                    <div style={{ fontWeight: 600, fontSize: "0.85rem", marginBottom: 8 }}>Preview (as shown in the app)</div>
+                                    <div style={{ fontWeight: 600, fontSize: "0.85rem", marginBottom: 8 }}>Preview (as shown in the app; the current app version still says "Off" until its next update)</div>
                                     <Preview title={title} steps={steps.map((s) => parseFloat(s) || 0)} min={parseFloat(minOrder) || 0} />
                                 </div>
                             </div>

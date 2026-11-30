@@ -86,7 +86,7 @@ const TEST_MOBILE = '9999900077';
         r = await call('PUT', '/promotions/admin/welcome', ADMIN, { Enabled: true, MinOrderValue: 100, Steps: [] });
         check('saving with no orders is refused', r.status === 400);
         r = await call('PUT', '/promotions/admin/welcome', ADMIN, { Enabled: true, MinOrderValue: 100, Steps: [150] });
-        check('a discount at or above the minimum order is refused', r.status === 400);
+        check('a cashback at or above the minimum order is refused', r.status === 400);
         r = await call('PUT', '/promotions/admin/welcome', CUSTOMER, { Enabled: true, MinOrderValue: 100, Steps: [50] });
         check('customers cannot change the offer', r.status === 401 || r.status === 403 || (r.json && r.json.Status === 0));
 
@@ -94,43 +94,48 @@ const TEST_MOBILE = '9999900077';
         check('admin saves ₹50 then ₹30, minimum ₹100', r.json && r.json.Status === 1 && r.json.Offer.Steps.join(',') === '50,30');
 
         r = await call('GET', '/promotions/welcome', CUSTOMER);
-        check('new customer: 1st order is next, ₹50 off', r.json && r.json.Offer.Active && r.json.Offer.NextStep === 1 && r.json.Offer.NextDiscount === 50);
+        check('new customer: 1st order is next, ₹50 cashback', r.json && r.json.Offer.Active && r.json.Offer.NextStep === 1 && r.json.Offer.NextDiscount === 50);
 
         await setCart(1);
         let b = await bill();
         const oneItem = parseFloat(variant.OfferPrice);
         if (oneItem < 100) {
-            check('below the minimum: no discount, shows how much more', b.WelcomeDiscount === 0 && b.WelcomeOffer && near(b.WelcomeOffer.AmountNeeded, 100 - oneItem),
+            check('below the minimum: no cashback, shows how much more', b.WelcomeDiscount === 0 && b.WelcomeCashback === 0 && b.WelcomeOffer && near(b.WelcomeOffer.AmountNeeded, 100 - oneItem),
                 `needed ${b.WelcomeOffer && b.WelcomeOffer.AmountNeeded}`);
         }
 
         await setCart(2);
         b = await bill();
-        check('at the minimum: ₹50 off the 1st order', b.WelcomeDiscount === 50 && b.WelcomeStep === 1 && b.WelcomeOffer.Applied === true);
-        check('to pay goes down by ₹50', near(b.ToPay, b.ItemsTotal - b.CouponDiscount - b.CartOfferDiscount - 50 + b.DeliveryFee + b.Tip), `to pay ${b.ToPay}`);
+        // Welcome offer is cashback (Dec 2026): the bill is not lowered; ₹ goes to the wallet on delivery.
+        check('at the minimum: ₹50 cashback on the 1st order', b.WelcomeDiscount === 0 && b.WelcomeCashback === 50 && b.WelcomeStep === 1 && b.WelcomeOffer.Applied === true);
+        check('to pay is the full bill (no welcome discount)', near(b.ToPay, b.ItemsTotal - b.CouponDiscount - b.CartOfferDiscount + b.DeliveryFee + b.Tip), `to pay ${b.ToPay}`);
 
         r = await call('POST', '/orders/createorder', CUSTOMER, { ...NEAR, Address: 'TEST ORDER - promotions test', PaymentMethod: 'COD' });
         if (r.json && r.json.OrderID) created.push(r.json.OrderID);
-        const [order] = created.length ? await q('SELECT WelcomeStep, WelcomeDiscount, GrandTotal, Discount FROM Orders WHERE OrderID = ?', [created[0]]) : [];
-        check('the order records step 1 and ₹50', order && Number(order.WelcomeStep) === 1 && near(order.WelcomeDiscount, 50), r.json && r.json.Message);
+        const [order] = created.length ? await q('SELECT WelcomeStep, WelcomeDiscount, WelcomeCashback, GrandTotal, Discount FROM Orders WHERE OrderID = ?', [created[0]]) : [];
+        check('the order records step 1 and ₹50 cashback', order && Number(order.WelcomeStep) === 1 && near(order.WelcomeCashback, 50) && near(order.WelcomeDiscount, 0), r.json && r.json.Message);
         check('order total matches the bill', order && near(order.GrandTotal, b.ToPay), order && `${order.GrandTotal} vs ${b.ToPay}`);
 
         await setCart(2);
         b = await bill();
-        check('2nd order gets ₹30', b.WelcomeDiscount === 30 && b.WelcomeStep === 2);
+        check('2nd order gets ₹30 cashback', b.WelcomeCashback === 30 && b.WelcomeStep === 2);
 
+        if (created.length) await q('UPDATE Orders SET OrderStatus = 4 WHERE OrderID = ?', [created[0]]);
+        b = await bill();
+        check('a cancelled order does not use up the step', b.WelcomeCashback === 50 && b.WelcomeStep === 1);
+
+        // Delivered: the cashback is paid once, and the admin stats count it.
+        if (created.length) await q('UPDATE Orders SET OrderStatus = 1 WHERE OrderID = ?', [created[0]]);
+        const WelcomeOffer = require('../services/WelcomeOffer');
+        const paidNow = created.length ? await WelcomeOffer.payCashback(created[0]) : 0;
+        check('delivered: ₹50 cashback paid to the wallet', paidNow === 50);
         r = await call('GET', '/promotions/admin/welcome', ADMIN);
         const s1 = r.json && r.json.Stats.Steps.find((s) => s.Step === 1);
         check('admin stats count the order and the amount', s1 && s1.Orders >= 1 && s1.Amount >= 50 && r.json.Stats.TotalAmount >= 50);
 
-        if (created.length) await q('UPDATE Orders SET OrderStatus = 4 WHERE OrderID = ?', [created[0]]);
-        b = await bill();
-        check('a cancelled order does not use up the step', b.WelcomeDiscount === 50 && b.WelcomeStep === 1);
-
         await q('UPDATE WelcomeOffer SET StepsJson = ? WHERE ID = 1', ['[50]']);
-        if (created.length) await q('UPDATE Orders SET OrderStatus = 1 WHERE OrderID = ?', [created[0]]);
         b = await bill();
-        check('after the last step there is no discount', b.WelcomeDiscount === 0 && b.WelcomeOffer === null);
+        check('after the last step there is no welcome offer', b.WelcomeDiscount === 0 && b.WelcomeCashback === 0 && b.WelcomeOffer === null);
 
         // ---------- "Our app: X% lower" ----------
         await q('DELETE FROM ProductPriceCompare WHERE ProductID = ?', [variant.ProductID]);
@@ -181,6 +186,7 @@ const TEST_MOBILE = '9999900077';
             await q('DELETE FROM Orders WHERE OrderID IN (?)', [created]);
         }
         await q('DELETE FROM UserNotifications WHERE UserID = ?', [userId]).catch(() => {});
+        await q('DELETE FROM Wallets WHERE UserID = ?', [userId]).catch(() => {}); // welcome cashback
         const allCarts = (await q('SELECT CartID FROM Carts WHERE UserID = ?', [userId])).map((c) => c.CartID);
         if (allCarts.length) {
             await q('DELETE FROM CartItems WHERE CartID IN (?)', [allCarts]);
