@@ -433,6 +433,10 @@ const UpdateToggleStore = (method, body, token, id) => {
 const setStoreMode = (method, body, token) => {
     return httpcall(`admintiming/store-mode`, method, body, token);
 };
+// Planned store closures (Store Timings)
+const getStoreClosures = (method, body, token) => httpcall(`admintiming/closures`, method, body, token);
+const addStoreClosure = (method, body, token) => httpcall(`admintiming/closures`, method, body, token);
+const deleteStoreClosure = (method, body, token, id) => httpcall(`admintiming/closures/${id}`, method, body, token);
 const getShopStatus = (method, body, token) => {
     return httpcall(
         `admintiming/shopstatus`,
@@ -498,6 +502,9 @@ export const Services = {
     updateStoreData,
     getShopStatus,
     setStoreMode,
+    getStoreClosures,
+    addStoreClosure,
+    deleteStoreClosure,
     DeleteTimings,
     AddTimings,
     login,

@@ -11,6 +11,9 @@ router
 .get('/shopstatus', util.authenticate.adminAuthenticate, TimingController.getShopStatus)
 .put('/toggle', util.authenticate.adminAuthenticate,TimingController.toggleShopStatus)
 .put('/store-mode', util.authenticate.adminAuthenticate, TimingController.setStoreMode)
+.get('/closures', util.authenticate.adminAuthenticate, TimingController.listClosures)
+.post('/closures', util.authenticate.adminAuthenticate, TimingController.addClosure)
+.delete('/closures/:id', util.authenticate.adminAuthenticate, TimingController.cancelClosure)
 .delete('/delete/:TimingID', util.authenticate.adminAuthenticate, TimingController.deleteTiming)
 
 .put('/updatesettings/:SettingID', util.authenticate.adminAuthenticate, TimingController.updateBanner)

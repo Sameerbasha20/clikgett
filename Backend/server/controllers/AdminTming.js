@@ -7,6 +7,14 @@ const CommonController = require("../controllers/CommonController");
 
 const pool = require('../utils/db');
 const StoreHours = require('../services/StoreHours');
+
+// 'YYYY-MM-DDTHH:mm' typed in the admin (India time) → Date, or null.
+const istInput = (v) => {
+    const m = String(v || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+    if (!m) return null;
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]) - 330 * 60000);
+    return isNaN(d) ? null : d;
+};
 const StoreSettings = require('../services/StoreSettings');
 
 const TimingController = {
@@ -231,20 +239,74 @@ checkOrderTiming: async (req, res) => {
       }
   },
 
-  // PUT /admintiming/store-mode {Mode: AUTO|OPEN|CLOSED, UntilNextChange: bool}
+  // PUT /admintiming/store-mode {Mode: AUTO|OPEN|CLOSED, UntilNextChange: bool,
+  //   Minutes: n (for n minutes) | Until: 'YYYY-MM-DDTHH:mm' India time}
   setStoreMode: async (req, res) => {
       try {
-          const mode = String((req.body && req.body.Mode) || '').toUpperCase();
+          const body = req.body || {};
+          const mode = String(body.Mode || '').toUpperCase();
           if (!StoreHours.MODES.includes(mode)) {
               return res.status(400).json({ Status: 0, Message: 'Choose Follow timings, Open now or Close now.' });
           }
-          const state = await StoreHours.setMode(mode, !!req.body.UntilNextChange);
+          let untilAt = null;
+          if (mode !== 'AUTO' && (body.Minutes !== undefined || body.Until)) {
+              const now = new Date();
+              if (body.Minutes !== undefined) {
+                  const minutes = Number(body.Minutes);
+                  if (!Number.isFinite(minutes) || minutes < 5 || minutes > StoreHours.MAX_CLOSURE_DAYS * 1440) {
+                      return res.status(400).json({ Status: 0, Message: `Choose between 5 minutes and ${StoreHours.MAX_CLOSURE_DAYS} days` });
+                  }
+                  untilAt = new Date(now.getTime() + Math.round(minutes) * 60000);
+              } else {
+                  untilAt = istInput(body.Until);
+                  if (!untilAt || untilAt <= now) return res.status(400).json({ Status: 0, Message: 'Choose a time in the future' });
+                  if (untilAt - now > StoreHours.MAX_CLOSURE_DAYS * 86400000) return res.status(400).json({ Status: 0, Message: `At most ${StoreHours.MAX_CLOSURE_DAYS} days ahead` });
+              }
+          }
+          const state = await StoreHours.setMode(mode, !!body.UntilNextChange, new Date(), untilAt);
+          const when = state.modeUntil ? StoreHours.formatIst(new Date(state.modeUntil), new Date()) : null;
           const msg = mode === 'AUTO' ? 'Store now follows its timings'
-              : `Store ${mode === 'OPEN' ? 'opened' : 'closed'}${state.modeUntil ? ' until the next scheduled opening or closing' : ''}`;
+              : `Store ${mode === 'OPEN' ? 'opened' : 'closed'}${untilAt ? ` until ${when}` : state.modeUntil ? ' until the next scheduled opening or closing' : ''}`;
           return res.json({ Status: 1, Message: msg, State: state });
       } catch (err) {
           console.error('Error in setting store mode', err);
           return res.status(500).json({ Status: 0, Message: 'Could not change the store status' });
+      }
+  },
+
+  // GET /admintiming/closures: planned closures from now on (and the one happening now)
+  listClosures: async (req, res) => {
+      try {
+          const state = await StoreHours.getState();
+          return res.json({ Status: 1, Closures: state.closures || [] });
+      } catch (err) {
+          console.error('Error listing closures', err);
+          return res.status(500).json({ Status: 0, Message: 'Could not load the closures' });
+      }
+  },
+
+  // POST /admintiming/closures {StartAt, EndAt: 'YYYY-MM-DDTHH:mm' India time, Reason}
+  addClosure: async (req, res) => {
+      try {
+          const body = req.body || {};
+          const result = await StoreHours.addClosure({ start: istInput(body.StartAt), end: istInput(body.EndAt), reason: body.Reason, adminId: req.AdminID });
+          if (result.error) return res.status(400).json({ Status: 0, Message: result.error });
+          return res.json({ Status: 1, Message: 'Closure saved', ClosureID: result.ClosureID, State: await StoreHours.getState() });
+      } catch (err) {
+          console.error('Error adding closure', err);
+          return res.status(500).json({ Status: 0, Message: 'Could not save the closure' });
+      }
+  },
+
+  // DELETE /admintiming/closures/:id
+  cancelClosure: async (req, res) => {
+      try {
+          const ok = await StoreHours.cancelClosure(parseInt(req.params.id, 10));
+          if (!ok) return res.status(404).json({ Status: 0, Message: 'That closure was already removed' });
+          return res.json({ Status: 1, Message: 'Closure removed', State: await StoreHours.getState() });
+      } catch (err) {
+          console.error('Error removing closure', err);
+          return res.status(500).json({ Status: 0, Message: 'Could not remove the closure' });
       }
   },
 

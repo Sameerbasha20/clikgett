@@ -11,6 +11,33 @@ import ScaleLoader from "react-spinners/ScaleLoader";
 import { useNavigate } from "react-router-dom";
 import usePagedList from "../usePagedList";
 
+const PERIODS = [
+    { value: "lifetime", label: "In total (all time)", short: "in total", hint: "Paid once, when the customer reaches the total." },
+    { value: "week", label: "In a week (Mon–Sun)", short: "in a week", hint: "Counted again every week; can be earned once each week." },
+    { value: "month", label: "In a month", short: "in a month", hint: "Counted again every month; can be earned once each month." },
+    { value: "year", label: "In a year", short: "in a year", hint: "Counted again every year; can be earned once each year." },
+];
+const periodInfo = (v) => PERIODS.find((p) => p.value === v) || PERIODS[0];
+// "YYYY-MM-DD" from a DATE value (the API may send an ISO string at India midnight).
+const dateInput = (v) => {
+    if (!v) return "";
+    const d = new Date(v);
+    if (isNaN(d)) return String(v).slice(0, 10);
+    return new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 10);
+};
+const showDate = (v) => {
+    const t = dateInput(v);
+    if (!t) return "";
+    const [y, m, d] = t.split("-");
+    return `${d}/${m}/${y}`;
+};
+// "5 orders of ₹199+ in a month"
+const goalText = (r) => {
+    const n = Number(r.TriggerValue);
+    const min = Number(r.MinOrderValue);
+    return `${n} order${n === 1 ? "" : "s"}${min > 0 ? ` of ₹${min}+` : ""} ${periodInfo(r.Period).short}`;
+};
+
 function Milestones() {
     const navigate = useNavigate();
     const [rewardsList, setRewardsList] = useState([]);
@@ -26,6 +53,11 @@ function Milestones() {
     const [rewardValue, setRewardValue] = useState("");
     const [description, setDescription] = useState("");
     const [status, setStatus] = useState(1);
+    // When orders count (lifetime / week / month / year), optional minimum order value and active dates.
+    const [period, setPeriod] = useState("lifetime");
+    const [minOrderValue, setMinOrderValue] = useState("");
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
 
     const token = { Authorization: `token ${sessionStorage.getItem("token")}` };
 
@@ -63,6 +95,10 @@ function Milestones() {
         setRewardValue("");
         setDescription("");
         setStatus(1);
+        setPeriod("lifetime");
+        setMinOrderValue("");
+        setStartDate("");
+        setEndDate("");
     };
 
     const handleOpenEdit = (reward) => {
@@ -72,6 +108,10 @@ function Milestones() {
         setRewardValue(reward.RewardValue);
         setDescription(reward.Description || "");
         setStatus(reward.Status);
+        setPeriod(reward.Period || "lifetime");
+        setMinOrderValue(reward.MinOrderValue ? String(Number(reward.MinOrderValue)) : "");
+        setStartDate(dateInput(reward.StartDate));
+        setEndDate(dateInput(reward.EndDate));
         setModalOpen(true);
     };
 
@@ -90,8 +130,16 @@ function Milestones() {
             TriggerValue: parseFloat(triggerValue),
             RewardValue: parseFloat(rewardValue),
             Description: description,
-            Status: status
+            Status: status,
+            Period: period,
+            MinOrderValue: minOrderValue === "" ? null : parseFloat(minOrderValue),
+            StartDate: startDate || null,
+            EndDate: endDate || null
         };
+        if (startDate && endDate && endDate < startDate) {
+            toast.warning("The end date cannot be before the start date");
+            return;
+        }
 
         const apiCall = rewardId
             ? Services.updateMilestone("POST", JSON.stringify(payload), token)
@@ -190,8 +238,13 @@ function Milestones() {
                                                         <td><strong>{r.RewardName}</strong></td>
                                                         <td>
                                                             <span className="badge bg-light text-dark border">
-                                                                {r.TriggerType === 'order_count' ? `${r.TriggerValue} Orders` : `${r.TriggerType}: ${r.TriggerValue}`}
+                                                                {r.TriggerType === 'order_count' ? goalText(r) : `${r.TriggerType}: ${r.TriggerValue}`}
                                                             </span>
+                                                            {(r.StartDate || r.EndDate) && (
+                                                                <div><small className="text-muted">
+                                                                    {r.StartDate ? `From ${showDate(r.StartDate)}` : ""}{r.StartDate && r.EndDate ? " " : ""}{r.EndDate ? `until ${showDate(r.EndDate)}` : ""}
+                                                                </small></div>
+                                                            )}
                                                         </td>
                                                         <td>
                                                             <span className="badge bg-success">
@@ -308,6 +361,42 @@ function Milestones() {
                                         <small className="text-muted">Counted from the customer's delivered orders.</small>
                                     </div>
                                     <div className="mb-3">
+                                        <label className="form-label">Orders counted *</label>
+                                        <select className="form-select" value={period} onChange={(e) => setPeriod(e.target.value)}>
+                                            {PERIODS.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+                                        </select>
+                                        <small className="text-muted">{periodInfo(period).hint} Weeks, months and years follow India time.</small>
+                                    </div>
+                                    <div className="mb-3">
+                                        <label className="form-label">Minimum order value (₹, optional)</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            step="1"
+                                            className="form-control"
+                                            value={minOrderValue}
+                                            onChange={(e) => setMinOrderValue(e.target.value)}
+                                            placeholder="e.g. 199 (leave empty: every order counts)"
+                                        />
+                                        <small className="text-muted">Only orders with an item total of at least this much count.</small>
+                                    </div>
+                                    <div className="row g-2 mb-3">
+                                        <div className="col-6">
+                                            <label className="form-label">Starts on (optional)</label>
+                                            <input type="date" className="form-control" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                                        </div>
+                                        <div className="col-6">
+                                            <label className="form-label">Ends on (optional)</label>
+                                            <input type="date" className="form-control" value={endDate} min={startDate || undefined} onChange={(e) => setEndDate(e.target.value)} />
+                                        </div>
+                                        <div className="col-12"><small className="text-muted">Leave empty to run it always. Orders delivered before the start date do not count.</small></div>
+                                    </div>
+                                    {triggerValue && rewardValue && (
+                                        <div className="alert alert-success py-2 mb-3" style={{ fontSize: "0.9rem" }}>
+                                            Customers get <b>₹{Number(rewardValue)}</b> ClikGett Cash on completing <b>{goalText({ TriggerValue: triggerValue, MinOrderValue: minOrderValue, Period: period })}</b>.
+                                        </div>
+                                    )}
+                                    <div className="mb-3">
                                         <label className="form-label">ClikGett Cash reward (₹) *</label>
                                         <input
                                             type="number"
@@ -320,7 +409,7 @@ function Milestones() {
                                             onChange={(e) => setRewardValue(e.target.value)}
                                             placeholder="e.g. 100"
                                         />
-                                        <small className="text-muted">Added to the customer's wallet once, when they reach the milestone. Up to ₹5000.</small>
+                                        <small className="text-muted">Added to the customer's wallet when they reach the milestone (once, or once per week / month / year). Up to ₹5000.</small>
                                     </div>
                                     <div className="mb-3">
                                         <label className="form-label">Description</label>

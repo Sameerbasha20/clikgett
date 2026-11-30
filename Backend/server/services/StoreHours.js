@@ -8,6 +8,10 @@
 // An override can carry StoreModeUntil (UTC); once that passes the store is
 // back on the timings. Nothing needs to run at that moment: it is checked on
 // every read.
+//
+// Planned closures (StoreClosures, UTC StartAt/EndAt, e.g. a holiday or a few
+// days off) close the store while they last, unless the admin has switched it
+// to "Open now". Order: manual Open/Close now > planned closure > timings.
 const pool = require('../utils/db');
 
 const IST_OFFSET_MIN = 330;
@@ -54,7 +58,10 @@ const nextScheduleChange = (slots, now) => {
     return null;
 };
 
-// "8:00 AM", or "tomorrow 8:00 AM" when it is not today in IST.
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+// "8:00 AM", "tomorrow 8:00 AM", or "Wed 3 Dec 8:00 AM" further ahead (IST).
 const formatIst = (date, now) => {
     if (!date) return null;
     const ist = new Date(date.getTime() + IST_OFFSET_MIN * 60000);
@@ -63,13 +70,33 @@ const formatIst = (date, now) => {
     const m = String(ist.getUTCMinutes()).padStart(2, '0');
     const ampm = h >= 12 ? 'PM' : 'AM';
     h = h % 12 || 12;
-    const sameDay = ist.getUTCDate() === istNow.getUTCDate();
-    return `${sameDay ? '' : 'tomorrow '}${h}:${m} ${ampm}`;
+    const dayNo = (d) => Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 86400000);
+    const diff = dayNo(ist) - dayNo(istNow);
+    const day = diff === 0 ? '' : diff === 1 ? 'tomorrow '
+        : `${DAYS[ist.getUTCDay()]} ${ist.getUTCDate()} ${MONTHS[ist.getUTCMonth()]} `;
+    return `${day}${h}:${m} ${ampm}`;
 };
 
-// "at 8:00 AM" / "tomorrow at 8:00 AM", for sentences like "Opens tomorrow at 8:00 AM".
-const atPhrase = (label) => (!label ? null
-    : label.startsWith('tomorrow ') ? `tomorrow at ${label.slice(9)}` : `at ${label}`);
+// "at 8:00 AM" / "tomorrow at 8:00 AM" / "on Wed 3 Dec at 8:00 AM", for "Opens ..." sentences.
+const atPhrase = (label) => {
+    if (!label) return null;
+    if (label.startsWith('tomorrow ')) return `tomorrow at ${label.slice(9)}`;
+    const m = label.match(/^(\w{3} \d{1,2} \w{3}) (.+)$/);
+    return m ? `on ${m[1]} at ${m[2]}` : `at ${label}`;
+};
+
+const sqlUtc = (d) => d.toISOString().slice(0, 19).replace('T', ' ');
+// Stored DATETIMEs are UTC; read them as UTC whatever the server's time zone is.
+const asUtc = (v) => (v instanceof Date ? v : new Date(String(v).replace(' ', 'T') + 'Z'));
+
+/** Active planned closures overlapping [from, to) (Dates). */
+async function closuresBetween(from, to) {
+    const rows = await query(
+        `SELECT ClosureID, StartAt, EndAt, Reason FROM StoreClosures
+          WHERE Status = 1 AND StartAt < ? AND EndAt > ? ORDER BY StartAt`,
+        [sqlUtc(to), sqlUtc(from)]).catch(() => []);
+    return rows.map((r) => ({ ...r, StartAt: asUtc(r.StartAt), EndAt: asUtc(r.EndAt) }));
+}
 
 async function getState(now = new Date()) {
     const [settings] = await query('SELECT SettingID, ShopStatus, StoreMode, StoreModeUntil FROM AdminShopToggleSettings LIMIT 1');
@@ -84,12 +111,21 @@ async function getState(now = new Date()) {
     }
 
     const scheduleOpen = openBySchedule(slots, istMinutes(now));
-    const isOpen = mode === 'OPEN' ? true : mode === 'CLOSED' ? false : scheduleOpen;
+    // Planned closures: the one happening now, and the next ones (for the admin page).
+    const upcoming = await closuresBetween(now, new Date(now.getTime() + 400 * 86400000));
+    const closure = upcoming.find((c) => c.StartAt <= now) || null;
+    const isOpen = mode === 'OPEN' ? true : mode === 'CLOSED' ? false : (closure ? false : scheduleOpen);
 
     // When the open/closed state will next change, as far as we know.
     let changeAt;
-    if (mode === 'AUTO') {
+    if (mode === 'AUTO' && closure) {
+        // Reopens when the closure ends, if the timings say open then; otherwise at the next opening.
+        changeAt = openBySchedule(slots, istMinutes(closure.EndAt)) ? closure.EndAt : nextScheduleChange(slots, closure.EndAt);
+    } else if (mode === 'AUTO') {
         changeAt = nextScheduleChange(slots, now);
+        // An open store closes early when a planned closure starts first.
+        const next = upcoming.find((c) => c.StartAt > now);
+        if (isOpen && next && (!changeAt || next.StartAt < changeAt)) changeAt = next.StartAt;
     } else if (until) {
         const backOnSchedule = openBySchedule(slots, istMinutes(until));
         changeAt = backOnSchedule === isOpen ? nextScheduleChange(slots, until) : until;
@@ -106,6 +142,8 @@ async function getState(now = new Date()) {
         changeAt,
         changeAtLabel: formatIst(changeAt, now),
         changeAtPhrase: atPhrase(formatIst(changeAt, now)),
+        closure: closure && mode === 'AUTO' ? { ClosureID: closure.ClosureID, Reason: closure.Reason, StartAt: closure.StartAt, EndAt: closure.EndAt } : null,
+        closures: upcoming.map((c) => ({ ClosureID: c.ClosureID, Reason: c.Reason, StartAt: c.StartAt, EndAt: c.EndAt, Now: c.StartAt <= now })),
         timings,
         settingId: settings ? settings.SettingID : 1,
     };
@@ -114,17 +152,21 @@ async function getState(now = new Date()) {
 // Customer-facing wording, shared by the app banner and order placement.
 const customerMessage = (state) => {
     if (state.isOpen) return "We're available now";
-    return "We're closed now";
+    const reason = state.closure && state.closure.Reason ? String(state.closure.Reason).trim() : '';
+    return reason ? `We're closed now · ${reason}` : "We're closed now";
 };
 
 const opensAtText = (state) => (state.isOpen || !state.changeAtPhrase ? null : `We open ${state.changeAtPhrase}`);
 
 // mode: AUTO | OPEN | CLOSED. untilNextChange: switch back to the timings at
 // the next scheduled opening/closing instead of staying until changed.
-async function setMode(mode, untilNextChange, now = new Date()) {
+// untilAt (Date): back to the timings at that moment ("close for 5 hours", "for 2 days").
+async function setMode(mode, untilNextChange, now = new Date(), untilAt = null) {
     if (!MODES.includes(mode)) throw new Error('Mode must be AUTO, OPEN or CLOSED');
     let until = null;
-    if (mode !== 'AUTO' && untilNextChange) {
+    if (mode !== 'AUTO' && untilAt instanceof Date && untilAt > now) {
+        until = untilAt;
+    } else if (mode !== 'AUTO' && untilNextChange) {
         const timings = await query('SELECT StartTime, EndTime FROM OrderTimings WHERE Status = 1');
         until = nextScheduleChange(timings.map((t) => ({ start: toMinutes(t.StartTime), end: toMinutes(t.EndTime) })), now);
     }
@@ -133,4 +175,25 @@ async function setMode(mode, untilNextChange, now = new Date()) {
     return getState(now);
 }
 
-module.exports = { getState, setMode, customerMessage, opensAtText, nextScheduleChange, openBySchedule, MODES };
+// ---- planned closures (admin > Store Timings)
+const MAX_CLOSURE_DAYS = 60;
+
+/** Adds a closure. start/end are Dates. Returns { error } or { ClosureID }. */
+async function addClosure({ start, end, reason, adminId }, now = new Date()) {
+    if (!(start instanceof Date) || isNaN(start) || !(end instanceof Date) || isNaN(end)) return { error: 'Choose when the closure starts and ends' };
+    if (end <= start) return { error: 'The closure must end after it starts' };
+    if (end <= now) return { error: 'That time has already passed' };
+    if (end - start > MAX_CLOSURE_DAYS * 86400000) return { error: `A closure can be at most ${MAX_CLOSURE_DAYS} days` };
+    const text = String(reason || '').trim().slice(0, 120) || null;
+    const r = await query('INSERT INTO StoreClosures (StartAt, EndAt, Reason, Status, CreatedBy) VALUES (?, ?, ?, 1, ?)',
+        [sqlUtc(start), sqlUtc(end), text, adminId || null]);
+    return { ClosureID: r.insertId };
+}
+
+async function cancelClosure(id) {
+    const r = await query('UPDATE StoreClosures SET Status = 0 WHERE ClosureID = ? AND Status = 1', [id]);
+    return r.affectedRows > 0;
+}
+
+module.exports = { getState, setMode, customerMessage, opensAtText, nextScheduleChange, openBySchedule, MODES,
+    closuresBetween, addClosure, cancelClosure, formatIst, MAX_CLOSURE_DAYS };

@@ -2,6 +2,9 @@ const mysql = require('mysql');
 require('dotenv').config();
 
 const pool = require('../utils/db');
+const MilestoneRewards = require('../services/MilestoneRewards');
+const PERIOD_NAMES = { lifetime: 'in total', week: 'in a week', month: 'in a month', year: 'in a year' };
+const queryAsync = (sql, params = []) => new Promise((resolve, reject) => pool.query(sql, params, (e, r) => (e ? reject(e) : resolve(r))));
 
 // Highest single milestone payout the admin can set (a typo guard: ₹50000 instead of ₹500).
 const MAX_MILESTONE_RUPEES = 5000;
@@ -17,13 +20,36 @@ function validateMilestone(body) {
     if (!Number.isFinite(amount) || amount <= 0) return { error: 'The ClikGett Cash amount must be more than ₹0' };
     if (amount > MAX_MILESTONE_RUPEES) return { error: `The ClikGett Cash amount can be at most ₹${MAX_MILESTONE_RUPEES}` };
     const status = Number(body.Status) === 0 ? 0 : 1;
+    const period = body.Period === undefined || body.Period === '' ? 'lifetime' : String(body.Period);
+    if (!MilestoneRewards.PERIODS.includes(period)) return { error: 'Choose when orders count: in total, in a week, in a month or in a year' };
+    let minOrder = null;
+    if (body.MinOrderValue !== undefined && body.MinOrderValue !== null && String(body.MinOrderValue).trim() !== '') {
+        minOrder = Number(body.MinOrderValue);
+        if (!Number.isFinite(minOrder) || minOrder < 0 || minOrder > 100000) return { error: 'Minimum order value must be between ₹0 and ₹100000' };
+        minOrder = minOrder > 0 ? Math.round(minOrder * 100) / 100 : null;
+    }
+    const date = (v) => {
+        const t = String(v || '').trim();
+        if (!t) return null;
+        return /^\d{4}-\d{2}-\d{2}$/.test(t) && !isNaN(Date.parse(t)) ? t : undefined;
+    };
+    const startDate = date(body.StartDate);
+    const endDate = date(body.EndDate);
+    if (startDate === undefined || endDate === undefined) return { error: 'Dates must be valid (YYYY-MM-DD)' };
+    if (startDate && endDate && endDate < startDate) return { error: 'The end date cannot be before the start date' };
+    const money = Number.isInteger(amount) ? amount : amount.toFixed(2);
+    const minText = minOrder ? ` of ₹${minOrder}+` : '';
     return {
         value: {
             RewardName: name,
             TriggerValue: orders,
             RewardValue: Math.round(amount * 100) / 100,
+            Period: period,
+            MinOrderValue: minOrder,
+            StartDate: startDate,
+            EndDate: endDate,
             Description: String(body.Description || '').trim().slice(0, 500)
-                || `Get ₹${Number.isInteger(amount) ? amount : amount.toFixed(2)} ClikGett Cash on completing ${orders} orders`,
+                || `Get ₹${money} ClikGett Cash on completing ${orders} orders${minText} ${PERIOD_NAMES[period]}`.replace(' in total', ''),
             Status: status,
         }
     };
@@ -58,18 +84,18 @@ const RewardsController = {
         if (check.error) return res.status(400).json({ Status: 0, Message: check.error });
         const m = check.value;
 
-        pool.query("SELECT RewardID FROM Rewards WHERE TriggerType = 'order_count' AND TriggerValue = ? AND Status = 1", [m.TriggerValue], (dupErr, dup) => {
+        pool.query("SELECT RewardID FROM Rewards WHERE TriggerType = 'order_count' AND TriggerValue = ? AND Period = ? AND Status = 1", [m.TriggerValue, m.Period], (dupErr, dup) => {
             if (dupErr) {
                 console.error('Error checking milestone:', dupErr);
                 return res.status(500).json({ Status: 0, Message: `Error creating milestone: ${dupErr.sqlMessage || dupErr.message}` });
             }
             if (dup.length && m.Status === 1) {
-                return res.status(400).json({ Status: 0, Message: `An active milestone for ${m.TriggerValue} orders already exists. Edit that one instead.` });
+                return res.status(400).json({ Status: 0, Message: `An active milestone for ${m.TriggerValue} orders ${PERIOD_NAMES[m.Period]} already exists. Edit that one instead.` });
             }
             pool.query(
-                `INSERT INTO Rewards (RewardName, RewardType, TriggerType, TriggerValue, RewardValue, Description, Status, CreatedAt, UpdatedAt)
-                 VALUES (?, 'wallet_credit', 'order_count', ?, ?, ?, ?, NOW(), NOW())`,
-                [m.RewardName, m.TriggerValue, m.RewardValue, m.Description, m.Status],
+                `INSERT INTO Rewards (RewardName, RewardType, TriggerType, TriggerValue, RewardValue, Description, Status, Period, MinOrderValue, StartDate, EndDate, CreatedAt, UpdatedAt)
+                 VALUES (?, 'wallet_credit', 'order_count', ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+                [m.RewardName, m.TriggerValue, m.RewardValue, m.Description, m.Status, m.Period, m.MinOrderValue, m.StartDate, m.EndDate],
                 (err, result) => {
                     if (err) {
                         console.error('Error creating reward:', err);
@@ -91,22 +117,22 @@ const RewardsController = {
         const m = check.value;
 
         pool.query(
-            `SELECT RewardID FROM Rewards WHERE TriggerType = 'order_count' AND TriggerValue = ? AND Status = 1 AND RewardID <> ?`,
-            [m.TriggerValue, rewardId],
+            `SELECT RewardID FROM Rewards WHERE TriggerType = 'order_count' AND TriggerValue = ? AND Period = ? AND Status = 1 AND RewardID <> ?`,
+            [m.TriggerValue, m.Period, rewardId],
             (dupErr, dup) => {
                 if (dupErr) {
                     console.error('Error checking milestone:', dupErr);
                     return res.status(500).json({ Status: 0, Message: `Error updating milestone: ${dupErr.sqlMessage || dupErr.message}` });
                 }
                 if (dup.length && m.Status === 1) {
-                    return res.status(400).json({ Status: 0, Message: `Another active milestone already uses ${m.TriggerValue} orders.` });
+                    return res.status(400).json({ Status: 0, Message: `Another active milestone already uses ${m.TriggerValue} orders ${PERIOD_NAMES[m.Period]}.` });
                 }
                 pool.query(
                     `UPDATE Rewards
                         SET RewardName = ?, RewardType = 'wallet_credit', TriggerType = 'order_count', TriggerValue = ?,
-                            RewardValue = ?, Description = ?, Status = ?, UpdatedAt = NOW()
+                            RewardValue = ?, Description = ?, Status = ?, Period = ?, MinOrderValue = ?, StartDate = ?, EndDate = ?, UpdatedAt = NOW()
                       WHERE RewardID = ?`,
-                    [m.RewardName, m.TriggerValue, m.RewardValue, m.Description, m.Status, rewardId],
+                    [m.RewardName, m.TriggerValue, m.RewardValue, m.Description, m.Status, m.Period, m.MinOrderValue, m.StartDate, m.EndDate, rewardId],
                     (err, result) => {
                         if (err) {
                             console.error('Error updating reward:', err);
@@ -136,70 +162,47 @@ const RewardsController = {
     },
 
     
+    // The customer's progress on each active milestone, counted in that milestone's own period
+    // (all time, this week, this month or this year). Same response shape as before.
     getMyMilestones: async (req, res) => {
         try {
             const userId = req.UserID || req.query.UserID || (req.user && req.user.UserID);
             if (!userId) {
                 return res.status(400).json({ Status: 0, Message: "UserID is required" });
             }
-
-            // Count actual delivered/completed orders
-            pool.query("SELECT COUNT(*) as OrderCount FROM Orders WHERE UserID = ? AND OrderStatus = 1", [userId], (cntErr, cntRows) => {
-                if (cntErr) {
-                    console.error("Error counting orders for milestones:", cntErr);
-                    return res.status(500).json({ Status: 0, Message: "Error counting orders" });
-                }
-
-                const orderCount = (cntRows && cntRows.length > 0) ? parseInt(cntRows[0].OrderCount || 0) : 0;
-
-                // Active order-count milestones set by the admin, with whether this customer was paid.
-                // No milestones configured → an empty list (the app then hides the milestone card;
-                // it no longer shows built-in example tiers that were never paid out).
-                pool.query(
-                    `SELECT r.*, ur.IsClaimed, ur.ClaimedAt
-                       FROM Rewards r
-                       LEFT JOIN UserRewards ur ON ur.RewardID = r.RewardID AND ur.UserID = ?
-                      WHERE r.Status = 1 AND r.TriggerType = 'order_count' AND r.TriggerValue > 0
-                        AND r.RewardType = 'wallet_credit'
-                      ORDER BY r.TriggerValue ASC`, [userId], (rewErr, rewards) => {
-                    if (rewErr) {
-                        console.error("Error fetching rewards:", rewErr);
-                        return res.status(500).json({ Status: 0, Message: "Error fetching rewards" });
-                    }
-
-                    const milestones = (rewards || []).map(r => {
-                        const target = parseFloat(r.TriggerValue);
-                        const isCompleted = orderCount >= target;
-                        const remaining = Math.max(0, target - orderCount);
-                        const progressPct = Math.min(100, Math.round((orderCount / target) * 100));
-
-                        return {
-                            RewardID: r.RewardID,
-                            RewardName: r.RewardName,
-                            // The app shows "₹X ClikGett Cash" for wallet_cashback; the admin saves wallet_credit.
-                            RewardType: r.RewardType === 'wallet_credit' ? 'wallet_cashback' : r.RewardType,
-                            TriggerValue: target,
-                            RewardValue: parseFloat(r.RewardValue),
-                            Description: r.Description,
-                            CurrentOrders: orderCount,
-                            RemainingOrders: remaining,
-                            IsCompleted: isCompleted,
-                            IsPaid: Number(r.IsClaimed) === 1,
-                            ProgressPercentage: progressPct
-                        };
-                    });
-
-                    // Next milestone to achieve
-                    const nextMilestone = milestones.find(m => !m.IsCompleted) || milestones[milestones.length - 1] || null;
-
-                    return res.json({
-                        Status: 1,
-                        TotalDeliveredOrders: orderCount,
-                        NextMilestone: nextMilestone,
-                        Milestones: milestones
-                    });
+            const [total] = await queryAsync("SELECT COUNT(*) as OrderCount FROM Orders WHERE UserID = ? AND OrderStatus = 1", [userId]);
+            const orderCount = parseInt(total && total.OrderCount, 10) || 0;
+            const rewards = await queryAsync(
+                `SELECT * FROM Rewards
+                  WHERE Status = 1 AND TriggerType = 'order_count' AND TriggerValue > 0 AND RewardType = 'wallet_credit'
+                  ORDER BY TriggerValue ASC`);
+            const now = new Date();
+            const milestones = [];
+            for (const r of rewards) {
+                if (!MilestoneRewards.isActiveToday(r, now)) continue;
+                const { count, periodKey, periodEnd } = await MilestoneRewards.countFor(userId, r, now);
+                const [claim] = await queryAsync('SELECT IsClaimed, ClaimedAt FROM UserRewards WHERE UserID = ? AND RewardID = ? AND PeriodKey = ?', [userId, r.RewardID, periodKey]);
+                const target = parseFloat(r.TriggerValue);
+                milestones.push({
+                    RewardID: r.RewardID,
+                    RewardName: r.RewardName,
+                    // The app shows "₹X ClikGett Cash" for wallet_cashback; the admin saves wallet_credit.
+                    RewardType: 'wallet_cashback',
+                    TriggerValue: target,
+                    RewardValue: parseFloat(r.RewardValue),
+                    Description: r.Description,
+                    Period: r.Period || 'lifetime',
+                    PeriodEndsAt: periodEnd,
+                    MinOrderValue: r.MinOrderValue === null ? null : parseFloat(r.MinOrderValue),
+                    CurrentOrders: count,
+                    RemainingOrders: Math.max(0, target - count),
+                    IsCompleted: count >= target,
+                    IsPaid: !!(claim && Number(claim.IsClaimed) === 1),
+                    ProgressPercentage: Math.min(100, Math.round((count / target) * 100)),
                 });
-            });
+            }
+            const nextMilestone = milestones.find((m) => !m.IsCompleted) || milestones[milestones.length - 1] || null;
+            return res.json({ Status: 1, TotalDeliveredOrders: orderCount, NextMilestone: nextMilestone, Milestones: milestones });
         } catch (e) {
             console.error("Exception in getMyMilestones:", e);
             return res.status(500).json({ Status: 0, Message: "Server error" });

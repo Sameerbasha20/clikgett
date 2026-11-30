@@ -86,6 +86,9 @@ async function availableSlots(now = moment()) {
     const todayIst = now.clone().utcOffset(IST).startOf('day');
     const lastDay = todayIst.clone().add(cfg.maxDays, 'days');
     const counts = cfg.maxOrders ? await bookedCounts(todayIst.clone().utc().format('YYYY-MM-DD HH:mm:ss'), lastDay.clone().add(1, 'day').utc().format('YYYY-MM-DD HH:mm:ss')) : {};
+    // No slots while the store is closed for a planned closure (holiday, days off).
+    const closures = await require('./StoreHours').closuresBetween(todayIst.toDate(), lastDay.clone().add(1, 'day').toDate());
+    const inClosure = (m) => closures.some((c) => m.toDate() >= c.StartAt && m.toDate() < c.EndAt);
     const days = [];
     for (let d = 0; d <= cfg.maxDays; d++) {
         const day = todayIst.clone().add(d, 'days');
@@ -99,7 +102,7 @@ async function availableSlots(now = moment()) {
                 Full: cfg.maxOrders ? (counts[key] || 0) >= cfg.maxOrders : false,
                 _start: start,
             };
-        }).filter((s) => s._start.isAfter(earliest)).map(({ _start, ...s }) => s);
+        }).filter((s) => s._start.isAfter(earliest) && !inClosure(s._start)).map(({ _start, ...s }) => s);
         if (slots.length) {
             days.push({
                 Date: day.format('YYYY-MM-DD'),
@@ -127,6 +130,8 @@ async function checkScheduledTime(value, now = moment()) {
     if (dayDiff > cfg.maxDays) return `Deliveries can be scheduled up to ${cfg.maxDays} days ahead.`;
     const minutes = ist.hours() * 60 + ist.minutes();
     if (ist.seconds() !== 0 || !dayStarts(cfg).includes(minutes)) return 'Please choose one of the delivery slots shown.';
+    const closed = await require('./StoreHours').closuresBetween(start.toDate(), start.clone().add(1, 'second').toDate());
+    if (closed.length) return 'The store is closed at that time. Please choose another slot.';
     if (cfg.maxOrders) {
         const key = start.format('YYYY-MM-DD HH:mm:ss');
         const counts = await bookedCounts(key, start.clone().add(1, 'second').format('YYYY-MM-DD HH:mm:ss'));

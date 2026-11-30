@@ -31,6 +31,7 @@ const MIGRATIONS = [
     require('./membership_v2_migration'),
     require('./notification_images_and_milestones_migration'),
     require('./product_shelf_life_migration'),
+    require('./deals_milestones_closures_migration'),
 ];
 
 (async () => {

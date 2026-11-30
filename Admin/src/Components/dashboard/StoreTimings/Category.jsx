@@ -15,6 +15,7 @@ import { Services } from "../../../Services";
 import { toast } from "react-toastify";
 import AddCategory from "./AddCategory";
 import StoreStatusCard from "./StoreStatusCard";
+import StoreClosures from "./StoreClosures";
 import { css } from "@emotion/react";
 import { useForm } from "react-hook-form";
 
@@ -333,6 +334,7 @@ function Warehouse() {
                     <div className={dashboardclasses.CategoryWrapper}>
                         <h3>Store Status</h3>
                         <StoreStatusCard refreshKey={refreshKey} />
+                        <StoreClosures onChange={() => setRefreshKey((k) => k + 1)} />
                         <div className={dashboardclasses["store_details"]}>
                             <h3>
                                 Store Details{" "}

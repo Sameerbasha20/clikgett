@@ -358,6 +358,7 @@ const ordercontroller = {
                 ProductID: i.ProductID, VariantID: i.VariantID, ProductName: i.ProductName,
                 Quantity: i.Quantity, Price: i.Price, OfferPrice: i.UnitPrice,
                 metrictype: i.metrictype, metricvalue: i.metricvalue, Type: i.Type || 1,
+                ...dealFor(i),
                 ImageUrl: i.ImageUrl && i.ImageUrl !== 'NA' && !String(i.ImageUrl).startsWith('http') ? PRODUCTS_S3 + i.ImageUrl : i.ImageUrl,
                 KitID: 0, KitItems: [],
             }));
@@ -823,6 +824,16 @@ function CreateOrders(body, OrderID, RazorpayOrderID, expecteddate) {
 
 
 
+// "Buy more, save more" on a line: the deal applied and what it saved against the normal
+// offer price (OrderItems.DealNote / DealSaving, shown under the product in admin).
+function dealFor(item) {
+    const rule = String(item.AppliedRule || '');
+    if (!/^Buy (More|2)/i.test(rule)) return {};
+    const normal = (parseFloat(item.OfferPrice) || 0) * (parseInt(item.Quantity, 10) || 0);
+    const saving = Math.round((normal - (parseFloat(item.LineTotal) || 0)) * 100) / 100;
+    return saving > 0 ? { DealNote: rule.slice(0, 200), DealSaving: saving } : {};
+}
+
 function Orderitemscreate(body, OrderID) {
     try {
         return new Promise(function (resolve, reject) {
@@ -837,6 +848,7 @@ function Orderitemscreate(body, OrderID) {
                 if (body[j].KitName == null || body[j].KitName == undefined)
                     body[j].KitName = 0
                 let InsertorderItems = { OrderID: OrderID, metrictype: body[j].metrictype, metricvalue: body[j].metricvalue, ProductName: body[j].ProductName, ProductID: body[j].ProductID, VariantID: body[j].VariantID, Quantity: body[j].Quantity, Price: body[j].Price, ImageUrl: body[j].ImageUrl, OfferPrice: body[j].OfferPrice, Type: body[j].Type, KitItems: JSON.stringify(body[j].KitItems) }
+                if (body[j].DealNote) { InsertorderItems.DealNote = body[j].DealNote; InsertorderItems.DealSaving = body[j].DealSaving }
                 console.log(InsertorderItems)
                 let sql = "INSERT INTO OrderItems set ?";
 
@@ -1968,3 +1980,4 @@ async function Calculate_customer_shop_distance(Cust_Latitude, Cust_Longitude) {
 
 module.exports = ordercontroller
 module.exports.consumePayment = consumePayment
+module.exports.dealFor = dealFor

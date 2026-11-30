@@ -14,6 +14,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import empty from "../../../Assets/empty.jpg";
 import Carousel from "./carousel";
 import { statusOptions, isFinal } from "../../../orderStatus";
+import OrderTimingStrip from "./OrderTimingStrip";
 import { FaDownload } from "react-icons/fa";
 // import Addshipment from "./CreateShipment";
 function Products() {
@@ -680,6 +681,12 @@ function Products() {
                                         </div>
                                     )}
                                 </header>
+                                <OrderTimingStrip
+                                    placedAt={orders.PlacedAt}
+                                    finishedAt={orders.Delivered_Cancelled_datetime || orders.deliveredDateTime}
+                                    eta={orders.EstimateDateTime}
+                                    status={orders.OrderStatus}
+                                />
                                 {(orders.OrderStatus == 4 || orders.OrderStatus == 3) && (
                                     <div className="alert alert-danger mx-3 my-2 p-3 shadow-sm" style={{ borderRadius: "8px", borderLeft: "5px solid #dc2626" }}>
                                         <div className="d-flex justify-content-between align-items-center">
@@ -1049,18 +1056,28 @@ function Products() {
                                                                             item.OfferPrice
                                                                         }
                                                                     </p>
-                                                                    <p>
-                                                                        {
-                                                                            item.metricvalue
-                                                                        }{" "}
-                                                                        {
-                                                                            item.metrictype
-                                                                        }{" "}
-                                                                        x{"   "}
-                                                                        {
-                                                                            item.Quantity
-                                                                        }
-                                                                    </p>
+                                                                    <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "6px 0" }}>
+                                                                        <span style={{ fontSize: "0.95rem", color: "#475569" }}>
+                                                                            {Number(item.metricvalue) || item.metricvalue} {item.metrictype}
+                                                                        </span>
+                                                                        <span
+                                                                            title={`Quantity: ${item.Quantity}`}
+                                                                            style={{
+                                                                                fontSize: "1.5rem", fontWeight: 900, lineHeight: 1,
+                                                                                padding: "6px 12px", borderRadius: 10,
+                                                                                background: Number(item.Quantity) > 1 ? "#0f172a" : "#f1f5f9",
+                                                                                color: Number(item.Quantity) > 1 ? "#fff" : "#0f172a",
+                                                                            }}>
+                                                                            ×{item.Quantity}
+                                                                        </span>
+                                                                    </div>
+                                                                    {item.DealNote && (
+                                                                        <div style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", gap: 8, margin: "4px 0", padding: "6px 10px", borderRadius: 8, background: "#ecfdf5", border: "1px solid #a7f3d0", color: "#047857", fontSize: "0.85rem", fontWeight: 600 }}>
+                                                                            <span>🏷️ Buy more, save more</span>
+                                                                            <span style={{ fontWeight: 500 }}>{item.DealNote}</span>
+                                                                            {Number(item.DealSaving) > 0 && <span style={{ fontWeight: 800 }}>Saved ₹{Number(item.DealSaving).toFixed(2).replace(/\.00$/, "")}</span>}
+                                                                        </div>
+                                                                    )}
                                                                     {isEditMode && isOrderEditable && (
                                                                         <div style={{ marginTop: "10px" }}>
                                                                             <button

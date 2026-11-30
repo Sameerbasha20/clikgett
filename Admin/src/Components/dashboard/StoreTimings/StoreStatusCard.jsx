@@ -11,13 +11,16 @@ const MODES = [
 
 const toastOpts = { position: "top-center", autoClose: 1500, hideProgressBar: true };
 
+// "4:30 PM", "tomorrow 4:30 PM" or "Wed, 3 Dec 4:30 PM" (India time)
 const formatUntil = (iso) => {
     if (!iso) return null;
     const d = new Date(iso);
-    const today = new Date();
+    const ymd = (x) => new Date(x.getTime() + 330 * 60000).toISOString().slice(0, 10);
     const time = d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).toUpperCase();
-    const sameDay = d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" }) === today.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" });
-    return sameDay ? time : `tomorrow ${time}`;
+    const diff = Math.round((Date.parse(ymd(d)) - Date.parse(ymd(new Date()))) / 86400000);
+    if (diff === 0) return time;
+    if (diff === 1) return `tomorrow ${time}`;
+    return `${d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" })} ${time}`;
 };
 
 // Live open/closed state plus the Follow timings / Open now / Close now switch.
@@ -69,7 +72,9 @@ function StoreStatusCard({ refreshKey }) {
         return `${state.isOpen ? "Closes" : "Opens"} ${state.changeAtPhrase}`;
     })();
 
-    const modeLine = state.mode === "AUTO"
+    const modeLine = state.mode === "AUTO" && state.closure
+        ? `Planned closure${state.closure.Reason ? `: ${state.closure.Reason}` : ""} · until ${formatUntil(state.closure.EndAt)}`
+        : state.mode === "AUTO"
         ? "Following the store timings"
         : `Manually ${state.mode === "OPEN" ? "opened" : "closed"}${state.modeUntil ? ` · back to the timings at ${formatUntil(state.modeUntil)}` : ""}`;
 
