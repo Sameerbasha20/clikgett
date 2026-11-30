@@ -1182,11 +1182,71 @@ CommonController.sendSms = async (number, otp) => {
     return sent;
 };
 
-// DLT template "Your order means a lot to us" in TextSpeed, used for the store owner's new-order alert.
-// Fixed text, no variables: it must be sent exactly as registered.
+// Store owner's new-order SMS (TextSpeed, DLT templates).
+//
+// Default: the "Your order means a lot to us" template (fixed text, no variables), sent exactly as
+// registered. A different template is switched on from the server's .env, no code change:
+//   ORDER_SMS_TEMPLATE_ID  19-digit DLT template id
+//   ORDER_SMS_SENDER       its registered sender (e.g. BSNKRM)
+//   ORDER_SMS_TEXT         the text exactly as registered on DLT, with these in place of {#var#}:
+//                          {order} order number, {customer} customer name, {mobile} customer mobile,
+//                          {amount} order amount (e.g. "New Order Alert! A new order #{order} has been
+//                          placed on ClikGett. Customer: {customer}, Mobile: {mobile}, Order Amount:
+//                          Rs.{amount}. Please check the Admin Dashboard.")
+// The text must match the DLT-registered text word for word, or operators drop the SMS even though
+// TextSpeed answers "Success".
 const ORDER_ALERT_TEMPLATE_ID = '1777178711494080521';
 const ORDER_ALERT_SENDER = 'BSNKRM'; // this template is registered under sender BSNKRM, not CLKGET
 const ORDER_ALERT_TEXT = 'BSN KIRANAM: Your order means a lot to us. Thanks for shopping with us, and we look forward to serving you again.';
+
+// A DLT variable ({#var#}) can hold at most 30 characters.
+const smsVar = (v, fallback = '-') => {
+    const t = String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return (t && t.toUpperCase() !== 'NA' ? t : fallback).slice(0, 30);
+};
+
+/** Order number, customer name, mobile and amount for the alert. ref: an OrderID or "photo <code>". */
+CommonController.orderAlertDetails = async (ref) => {
+    const out = { order: String(ref), customer: '-', mobile: '-', amount: '-' };
+    try {
+        const photo = String(ref).match(/^photo (.+)$/);
+        if (photo) {
+            const [r] = await CommonController.commonget(
+                `SELECT r.RequestCode, u.FirstName, u.LastName, u.MobileNumber FROM PhotoOrderRequests r
+                   LEFT JOIN Users u ON u.UserID = r.UserID WHERE r.RequestCode = ? LIMIT 1`, [photo[1]]);
+            out.order = photo[1];
+            if (r) { out.customer = [r.FirstName, r.LastName].filter((x) => x && x !== 'NA').join(' '); out.mobile = r.MobileNumber; }
+            out.amount = 'to be priced';
+        } else {
+            const [r] = await CommonController.commonget(
+                `SELECT o.OrderID, o.GrandTotal, o.ReceiverName, o.ReceiverMobile, u.FirstName, u.LastName, u.MobileNumber
+                   FROM Orders o LEFT JOIN Users u ON u.UserID = o.UserID WHERE o.OrderID = ? LIMIT 1`, [ref]);
+            if (r) {
+                out.customer = [r.FirstName, r.LastName].filter((x) => x && x !== 'NA').join(' ') || r.ReceiverName;
+                out.mobile = r.MobileNumber || r.ReceiverMobile;
+                const amt = Number(r.GrandTotal);
+                out.amount = Number.isFinite(amt) ? (amt % 1 ? amt.toFixed(2) : String(amt)) : '-';
+            }
+        }
+    } catch (e) {
+        console.warn(`[order-sms] ${ref}: could not read the order details: ${e.message}`);
+    }
+    return { order: smsVar(out.order), customer: smsVar(out.customer), mobile: smsVar(out.mobile), amount: smsVar(out.amount) };
+};
+
+/** The template, sender and text to send for this order (no network call). */
+CommonController.orderAlertMessage = async (ref, env = process.env) => {
+    const customId = (env.ORDER_SMS_TEMPLATE_ID || '').trim();
+    const customText = (env.ORDER_SMS_TEXT || '').trim();
+    const useCustom = /^[0-9]{19}$/.test(customId) && customText.length > 0;
+    if (!useCustom) return { templateId: ORDER_ALERT_TEMPLATE_ID, sender: ORDER_ALERT_SENDER, text: ORDER_ALERT_TEXT };
+    const customSender = (env.ORDER_SMS_SENDER || '').trim();
+    const d = /\{(customer|mobile|amount)\}/.test(customText)
+        ? await CommonController.orderAlertDetails(ref)
+        : { order: smsVar(ref) };
+    const text = customText.replace(/\{(order|customer|mobile|amount)\}/g, (m, k) => (d[k] != null ? d[k] : '-'));
+    return { templateId: customId, sender: /^[A-Z]{6}$/.test(customSender) ? customSender : 'CLKGET', text };
+};
 
 CommonController.sendSmsForNewOrder = async (orderId) => {
     // Store owner's number for new-order alerts. Local development sends none unless configured.
@@ -1195,24 +1255,14 @@ CommonController.sendSmsForNewOrder = async (orderId) => {
         if (process.env.NODE_ENV === 'production') console.warn(`[order-sms] order ${orderId}: skipped, ADMIN_ALERT_MOBILE is not a mobile number`);
         return;
     }
-    // The old "new order … from mTouch Labs" template (1777179228622362064) is not registered in this
-    // TextSpeed account, so those messages were accepted but never delivered. At the client's request the
-    // alert uses the unused "BSN KIRANAM" DLT template; its fixed text has no order number, so the SMS only
-    // signals "a new order came in". Once a dedicated DLT template is approved, set ORDER_SMS_TEMPLATE_ID and
-    // ORDER_SMS_TEXT in .env ({order} in the text becomes the order number); no code change.
-    const customId = (process.env.ORDER_SMS_TEMPLATE_ID || '').trim();
-    const customText = (process.env.ORDER_SMS_TEXT || '').trim();
-    const useCustom = /^[0-9]{19}$/.test(customId) && customText.length > 0;
-    const templateId = useCustom ? customId : ORDER_ALERT_TEMPLATE_ID;
-    const customSender = (process.env.ORDER_SMS_SENDER || '').trim();
-    const sender = useCustom ? (/^[A-Z]{6}$/.test(customSender) ? customSender : 'CLKGET') : ORDER_ALERT_SENDER;
-    const message = encodeURIComponent(useCustom ? customText.split('{order}').join(String(orderId)) : ORDER_ALERT_TEXT);
+    const { templateId, sender, text } = await CommonController.orderAlertMessage(orderId);
+    const message = encodeURIComponent(text);
 
     const url1 = `https://sms.textspeed.in/vb/apikey.php?apikey=${process.env.TEXTSPEED_APIKEY}&senderid=${sender}&templateid=${templateId}&number=${alertNumber}&message=${message}`
 
     const response = await axios.post(url1, null, { timeout: 10000 });
     // console.warn stays on in production (console.log is muted there), so the provider's answer is always in the log.
-    console.warn(`[order-sms] order ${orderId}: status=${response.data?.status} reply=${JSON.stringify(response.data).slice(0, 300)}`);
+    console.warn(`[order-sms] order ${orderId}: template=${templateId} sender=${sender} status=${response.data?.status} reply=${JSON.stringify(response.data).slice(0, 300)}`);
     if(response.data?.status=="Success")
        await updateOTPs_sent()
 
