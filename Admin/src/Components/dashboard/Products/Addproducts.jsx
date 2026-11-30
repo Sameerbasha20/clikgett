@@ -104,7 +104,9 @@ function AddCategory(props) {
         no_cashback: false,
         no_coupon: false,
         no_membership: false,
-        no_free_delivery: false
+        no_free_delivery: false,
+        no_referral: false,
+        no_welcome_offer: false
     });
 
     // Flash Sale Tab State
@@ -313,14 +315,18 @@ function AddCategory(props) {
                         no_cashback: on("no_cashback"),
                         no_coupon: on("no_coupon"),
                         no_membership: on("no_membership"),
-                        no_free_delivery: on("no_free_delivery")
+                        no_free_delivery: on("no_free_delivery"),
+                        no_referral: on("no_referral"),
+                        no_welcome_offer: on("no_welcome_offer")
                     });
                 } else {
                     setRestrictionsState({
                         no_cashback: false,
                         no_coupon: false,
                         no_membership: false,
-                        no_free_delivery: false
+                        no_free_delivery: false,
+                        no_referral: false,
+                        no_welcome_offer: false
                     });
                 }
             })
@@ -841,12 +847,16 @@ function AddCategory(props) {
                 no_cashback: restrictionsState.no_cashback ? 1 : 0,
                 no_coupon: restrictionsState.no_coupon ? 1 : 0,
                 no_membership: restrictionsState.no_membership ? 1 : 0,
-                no_free_delivery: restrictionsState.no_free_delivery ? 1 : 0
+                no_free_delivery: restrictionsState.no_free_delivery ? 1 : 0,
+                no_referral: restrictionsState.no_referral ? 1 : 0,
+                no_welcome_offer: restrictionsState.no_welcome_offer ? 1 : 0
             },
             no_cashback: restrictionsState.no_cashback ? 1 : 0,
             no_coupon: restrictionsState.no_coupon ? 1 : 0,
             no_membership: restrictionsState.no_membership ? 1 : 0,
-            no_free_delivery: restrictionsState.no_free_delivery ? 1 : 0
+            no_free_delivery: restrictionsState.no_free_delivery ? 1 : 0,
+            no_referral: restrictionsState.no_referral ? 1 : 0,
+            no_welcome_offer: restrictionsState.no_welcome_offer ? 1 : 0
         });
 
         Services.saveProductRestrictions("POST", payload, token)
@@ -2135,6 +2145,8 @@ function AddCategory(props) {
                                             { key: "no_coupon", title: "No Coupon", desc: "Exclude this product value from coupon promo code discounts." },
                                             { key: "no_membership", title: "No Membership", desc: "Exclude this product from membership pricing, discounts, and delivery benefits." },
                                             { key: "no_free_delivery", title: "No Free Delivery", desc: "Any order with this product pays the delivery fee (no free delivery from the minimum order, offers or membership)." },
+                                            { key: "no_referral", title: "Referral reward not applicable", desc: "This product does not count towards the referral first-order minimum, so buying only this cannot earn the referral reward." },
+                                            { key: "no_welcome_offer", title: "Welcome offer not applicable", desc: "This product does not count towards the welcome offer (first orders discount); the discount is worked out on the other items." },
                                         ].map((r) => (
                                             <label
                                                 key={r.key}

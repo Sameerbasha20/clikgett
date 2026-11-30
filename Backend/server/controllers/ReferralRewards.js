@@ -396,6 +396,19 @@ const ReferralRewards = {
                             }
                         }
                         total = isNaN(total) ? 0 : total;
+                        // Products marked "referral not applicable" do not count towards the minimum.
+                        if (orderId) {
+                            const [excl] = await exec(
+                                `SELECT COALESCE(SUM(OI.OfferPrice * OI.Quantity), 0) AS Amount
+                                   FROM OrderItems OI LEFT JOIN Products P ON P.ProductID = OI.ProductID
+                                  WHERE OI.OrderID = ? AND EXISTS (
+                                        SELECT 1 FROM product_restrictions pr
+                                         WHERE pr.Status = 1 AND pr.RestrictionType = 'no_referral'
+                                           AND ((pr.ProductID = OI.ProductID AND (pr.VariantID IS NULL OR pr.VariantID = 0 OR pr.VariantID = OI.VariantID))
+                                             OR (pr.CategoryID IS NOT NULL AND pr.CategoryID = P.CategoryID)))`,
+                                [orderId]);
+                            total = Math.max(0, total - (parseFloat(excl && excl.Amount) || 0));
+                        }
                         if (total < parseFloat(config.MinOrderValue || 0)) {
                             conn.release();
                             return resolve({ success: false, reason: "order_value_below_minimum_threshold" });

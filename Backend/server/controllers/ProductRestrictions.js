@@ -159,7 +159,7 @@ const ProductRestrictionsController = {
             const pId = parseInt(ProductID, 10);
             const vId = VariantID ? parseInt(VariantID, 10) : null;
 
-            const types = ['no_cashback', 'no_coupon', 'no_membership', 'no_free_delivery'];
+            const types = ['no_cashback', 'no_coupon', 'no_membership', 'no_free_delivery', 'no_referral', 'no_welcome_offer'];
             const statusMap = {};
             const restrObj = restrictions || req.body;
             if (Array.isArray(restrictions)) {

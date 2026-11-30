@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 import '../../old/Services/Auth/login_services.dart';
 import '../NewScreens/Auth/OtpVerify.dart';
 import '../NewScreens/Homepage/Homepage.dart';
+import '../NewScreens/Auth/OurPromise.dart';
 import '../NewScreens/Widgets/customToast.dart';
 
 class AuthController extends GetxController {
@@ -198,10 +199,11 @@ class AuthController extends GetxController {
                                     //     builder: (context) => CreateProfile(
                                     //           number: body['MobileNumber'],
                                     //         )));
-                                    // Logged in: drop Login / OTP so back can't return to them.
+                                    // New account: show what ClikGett promises, then home ("Start shopping").
+                                    // Login / OTP are dropped so back can't return to them.
                                     Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(
                                         builder: (context) =>
-                                        const Homepage()), (route) => false); // location is asked at checkout
+                                        const OurPromise()), (route) => false); // location is asked at checkout
 
                                 }
                               })
@@ -218,9 +220,10 @@ class AuthController extends GetxController {
                                     //     builder: (context) => CreateProfile(
                                     //           number: body['MobileNumber'],
                                     //         )));
+                                    // First login for this account (no name yet): same promise screen.
                                     Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(
                                         builder: (context) =>
-                                        const Homepage()), (route) => false); // location is asked at checkout
+                                        const OurPromise()), (route) => false); // location is asked at checkout
                                   }
                                 }
                               })

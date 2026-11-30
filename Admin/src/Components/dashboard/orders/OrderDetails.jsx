@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import AssignDeliveryBoyModal from "./AssignDeliveryBoyModal";
 import CancelOrderModal from "./CancelOrderModal";
 import TopNav from "../../Navbar/topNav";
@@ -398,6 +398,28 @@ function Products() {
         // eslint-disable-next-line
     }, []);
 
+    // Times from the server are real moments (UTC); always show them in India time.
+    const IST = "Asia/Kolkata";
+    const istDateTime = (v) => {
+        if (!v) return "—";
+        const d = new Date(v);
+        if (isNaN(d)) return "—";
+        return d.toLocaleString("en-IN", { timeZone: IST, day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit", hour12: true });
+    };
+    const istTime = (v) => {
+        const d = new Date(v);
+        return isNaN(d) ? "—" : d.toLocaleTimeString("en-IN", { timeZone: IST, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true });
+    };
+    const istDate = (v) => {
+        const d = new Date(v);
+        return isNaN(d) ? "" : d.toLocaleDateString("en-IN", { timeZone: IST, day: "2-digit", month: "short", year: "numeric" });
+    };
+    // When each stage happened, from the order timeline (status codes: 9 packing, 2 rider assigned).
+    const stageTime = (status) => {
+        const evt = (timeline || []).find((e) => Number(e.OrderStatus) === status);
+        return evt ? evt.CreatedAt : null;
+    };
+
     const dateformatter = (cell) => {
         const date = new Date(cell);
 
@@ -634,7 +656,7 @@ function Products() {
                                         }>
                                         <h5>ORDER DATE TIME</h5>
 
-                                        {dateformatter(orders.CreatedAt)}
+                                        {orders.PlacedAt ? <p>{istDateTime(orders.PlacedAt)}</p> : dateformatter(orders.CreatedAt)}
                                     </div>
                                     {orders.ScheduleStatus === "Scheduled" && orders.ScheduledDateTime && (
                                         <div
@@ -670,7 +692,7 @@ function Products() {
                                                 </div>
                                                 {orders.Delivered_Cancelled_datetime && (
                                                     <div className="small text-muted mt-1">
-                                                        <strong>Recorded At:</strong> {dateformatter(orders.Delivered_Cancelled_datetime)}
+                                                        <strong>Recorded At:</strong> {istDateTime(orders.Delivered_Cancelled_datetime)}
                                                     </div>
                                                 )}
                                             </div>
@@ -1165,7 +1187,7 @@ function Products() {
                                                                                 {rem.AdminFirstName ? `${rem.AdminFirstName} ${rem.AdminLastName || ""}`.trim() : (rem.AdminID ? `Admin #${rem.AdminID}` : "System")}
                                                                             </td>
                                                                             <td style={{ padding: "8px 10px", color: "#6b7280", fontSize: "0.75rem" }}>
-                                                                                {new Date(rem.CreatedAt).toLocaleString()}
+                                                                                {istDateTime(rem.CreatedAt)}
                                                                             </td>
                                                                         </tr>
                                                                     ))}
@@ -1204,9 +1226,30 @@ function Products() {
                                                     <h5>Address</h5>
                                                     <h4>:</h4>
                                                     <p>
-                                                        {orders?.FlatNo},{" "}
-                                                        {orders?.LandMark}{" "}
-                                                        {orders.Address}
+                                                        {/* "NA" is stored for a skipped field; leave it out. */}
+                                                        {[orders?.FlatNo, orders?.LandMark, orders.Address]
+                                                            .map((x) => String(x || "").trim())
+                                                            .filter((x) => x && x.toUpperCase() !== "NA")
+                                                            .join(", ")}
+                                                        {(() => {
+                                                            // The customer's map pin when there is one, otherwise the typed address.
+                                                            const lat = parseFloat(orders.Latitude);
+                                                            const lng = parseFloat(orders.Longitude);
+                                                            const hasPin = isFinite(lat) && isFinite(lng) && !(lat === 0 && lng === 0);
+                                                            const text = [orders.FlatNo, orders.LandMark, orders.Address].filter((x) => x && String(x).trim() && String(x).trim() !== "NA").join(", ");
+                                                            if (!hasPin && !text) return null;
+                                                            const query = hasPin ? `${lat},${lng}` : text;
+                                                            return (
+                                                                <a
+                                                                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`}
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    title={hasPin ? "Opens the customer's map pin" : "Searches this address on Google Maps"}
+                                                                    style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, padding: "6px 14px", borderRadius: 8, border: "1px solid #1a73e8", color: "#1a73e8", background: "#fff", fontWeight: 600, fontSize: "0.85rem", textDecoration: "none", width: "fit-content" }}>
+                                                                    <span aria-hidden="true">📍</span> Open in Google Maps
+                                                                </a>
+                                                            );
+                                                        })()}
                                                     </p>
                                                 </div>
 
@@ -1234,9 +1277,7 @@ function Products() {
                                                         </h5>
                                                         <h4>:</h4>
                                                         <p>
-                                                            {dateformatter(
-                                                                orders.deliveredDateTime
-                                                            )}
+                                                            {orders.deliveredDateTime ? istDateTime(orders.deliveredDateTime) : "—"}
                                                         </p>
                                                     </div>
                                                 )}
@@ -1526,7 +1567,7 @@ function Products() {
                                                     <div>
                                                         <h5 style={{ fontWeight: "700", margin: 0, color: "#166534" }}>⏱ Delivery Time / ETA Management</h5>
                                                         <p style={{ margin: "4px 0 0 0", fontSize: "0.85rem", color: "#15803d" }}>
-                                                            Current Expected Delivery: <strong>{orders.EstimateDateTime ? new Date(orders.EstimateDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "Standard (~30 mins)"}</strong>
+                                                            Current Expected Delivery: <strong>{orders.EstimateDateTime ? new Date(orders.EstimateDateTime).toLocaleTimeString("en-IN", { timeZone: IST, hour: '2-digit', minute: '2-digit', hour12: true }) : "Standard (~30 mins)"}</strong>
                                                         </p>
                                                     </div>
                                                 </div>
@@ -1589,26 +1630,29 @@ function Products() {
                                                     <div style={{ padding: "10px", background: "#f8fafc", borderRadius: "6px", borderLeft: "4px solid #3b82f6" }}>
                                                         <div style={{ fontSize: "0.75rem", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>Order Placed</div>
                                                         <div style={{ fontWeight: "700", color: "#1e293b", fontSize: "0.9rem" }}>
-                                                            {orders.CreatedAt ? new Date(orders.CreatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : "-"}
+                                                            {orders.PlacedAt ? istTime(orders.PlacedAt) : "-"}
                                                         </div>
-                                                        <small style={{ color: "#94a3b8" }}>{orders.CreatedAt ? new Date(orders.CreatedAt).toLocaleDateString() : ""}</small>
+                                                        <small style={{ color: "#94a3b8" }}>{orders.PlacedAt ? istDate(orders.PlacedAt) : ""}</small>
                                                     </div>
                                                     <div style={{ padding: "10px", background: "#f8fafc", borderRadius: "6px", borderLeft: "4px solid #10b981" }}>
                                                         <div style={{ fontSize: "0.75rem", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>Order Accepted</div>
                                                         <div style={{ fontWeight: "700", color: "#1e293b", fontSize: "0.9rem" }}>
-                                                            {orders.Accepted_Time ? new Date(orders.Accepted_Time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : (orders.OrderStatus >= 2 ? "Accepted" : "Pending")}
+                                                            {(orders.Accepted_Time || stageTime(9))
+                                                                ? istTime(orders.Accepted_Time || stageTime(9))
+                                                                : [3, 4].includes(Number(orders.OrderStatus)) ? "Not accepted"
+                                                                : Number(orders.OrderStatus) === 8 ? "Pending" : "Accepted"}
                                                         </div>
                                                     </div>
                                                     <div style={{ padding: "10px", background: "#f8fafc", borderRadius: "6px", borderLeft: "4px solid #f59e0b" }}>
                                                         <div style={{ fontSize: "0.75rem", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>Rider Assigned</div>
                                                         <div style={{ fontWeight: "700", color: "#1e293b", fontSize: "0.9rem" }}>
-                                                            {orders.Assigned_time ? new Date(orders.Assigned_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : (orders.DeliveryBoyID ? "Assigned" : "Unassigned")}
+                                                            {(orders.Assigned_time || stageTime(2)) ? istTime(orders.Assigned_time || stageTime(2)) : (orders.DeliveryBoyID ? "Assigned" : "Unassigned")}
                                                         </div>
                                                     </div>
                                                     <div style={{ padding: "10px", background: "#f8fafc", borderRadius: "6px", borderLeft: "4px solid #059669" }}>
                                                         <div style={{ fontSize: "0.75rem", color: "#64748b", textTransform: "uppercase", fontWeight: "600" }}>Final Delivery / Status</div>
                                                         <div style={{ fontWeight: "700", color: orders.OrderStatus === 1 ? "#059669" : orders.OrderStatus === 4 ? "#dc2626" : "#1e293b", fontSize: "0.9rem" }}>
-                                                            {orders.Delivered_Cancelled_datetime ? new Date(orders.Delivered_Cancelled_datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : (orders.OrderStatus === 1 ? "Delivered" : "In Progress")}
+                                                            {orders.Delivered_Cancelled_datetime ? istTime(orders.Delivered_Cancelled_datetime) : (orders.OrderStatus === 1 ? "Delivered" : "In Progress")}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -1620,7 +1664,7 @@ function Products() {
                                                             {timeline.map((evt, idx) => (
                                                                 <li key={idx} style={{ display: "flex", alignItems: "center", gap: "10px", fontSize: "0.85rem", padding: "4px 0", color: "#334155" }}>
                                                                     <span style={{ width: "8px", height: "8px", borderRadius: "50%", background: "#3b82f6", display: "inline-block" }}></span>
-                                                                    <strong style={{ minWidth: "90px" }}>{new Date(evt.CreatedAt).toLocaleTimeString()}</strong>
+                                                                    <strong style={{ minWidth: "90px" }}>{istTime(evt.CreatedAt)}</strong>
                                                                     <span>{evt.Notes || `Status changed to ${evt.OrderStatus}`}</span>
                                                                 </li>
                                                             ))}
@@ -1670,7 +1714,7 @@ function Products() {
                                                                     <td style={{ padding: "10px" }}>{adj.Reason}</td>
                                                                     <td style={{ padding: "10px" }}>{adj.AdminFirstName || "Admin"}</td>
                                                                     <td style={{ padding: "10px", fontSize: "0.8rem", color: "#6b7280" }}>
-                                                                        {new Date(adj.CreatedAt).toLocaleString()}
+                                                                        {istDateTime(adj.CreatedAt)}
                                                                     </td>
                                                                 </tr>
                                                             ))}

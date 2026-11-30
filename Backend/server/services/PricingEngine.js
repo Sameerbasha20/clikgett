@@ -200,6 +200,10 @@ const PricingEngine = {
         );
         // "No Free Delivery": the item's value does not count towards the free-delivery minimum.
         const isFreeDeliveryExcluded = itemRestrictions.some(r => r.RestrictionType === 'no_free_delivery');
+        // "No welcome offer" / "No referral": the item's value does not count towards the welcome
+        // discount or the referral first-order minimum.
+        const isWelcomeExcluded = itemRestrictions.some(r => r.RestrictionType === 'no_welcome_offer');
+        const isReferralExcluded = itemRestrictions.some(r => r.RestrictionType === 'no_referral');
 
         // Check active Membership Pricing for this item
         let memberUnitPrice = offerPrice;
@@ -379,7 +383,9 @@ const PricingEngine = {
             IsCashbackExcluded: isCashbackExcluded,
             IsCouponExcluded: isCouponExcluded,
             IsMembershipExcluded: isMembershipExcluded,
-            IsFreeDeliveryExcluded: isFreeDeliveryExcluded
+            IsFreeDeliveryExcluded: isFreeDeliveryExcluded,
+            IsWelcomeExcluded: isWelcomeExcluded,
+            IsReferralExcluded: isReferralExcluded
         };
     },
 

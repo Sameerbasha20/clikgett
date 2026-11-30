@@ -120,7 +120,10 @@ async function computeBill(opts) {
     const deliveryFee = printOnly ? money(await PrintStore.printOnlyDeliveryFee(printTotal, distanceKm)) : money(calc.DeliveryCharges);
     const itemsAfterOffers = money(itemsTotal - couponDiscount - offerDiscount);
     // Welcome offer: ₹ off the customer's 1st, 2nd, ... order (admin > Welcome Offer).
-    const welcome = printOnly ? { Discount: 0, Step: null, Offer: null } : await WelcomeOffer.forBill(userId, itemsAfterOffers);
+    // Products marked "welcome offer not applicable" do not count towards it.
+    const welcomeExcluded = money((calc.Items || []).filter((i) => i.IsWelcomeExcluded).reduce((n, i) => n + (parseFloat(i.LineTotal) || 0), 0));
+    const welcomeBase = money(Math.max(0, itemsAfterOffers - welcomeExcluded));
+    const welcome = printOnly ? { Discount: 0, Step: null, Offer: null } : await WelcomeOffer.forBill(userId, welcomeBase);
     const welcomeDiscount = money(welcome.Discount);
     const itemsAfterDiscounts = money(itemsAfterOffers - welcomeDiscount);
     const goodsTotal = money(itemsAfterDiscounts + printTotal);

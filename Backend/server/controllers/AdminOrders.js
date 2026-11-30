@@ -2,6 +2,9 @@ const express = require('express');
 const mysql = require('mysql');
 require('dotenv').config()
 var moment = require('moment');
+// ETA for timeline notes: stored times are UTC ('YYYY-MM-DD HH:mm:ss'); notes show India time.
+const etaNoteText = (utcText) => moment.utc(utcText, 'YYYY-MM-DD HH:mm:ss').utcOffset(330).format('DD MMM YYYY, hh:mm A');
+
 const CommonController = require("../controllers/CommonController");
 const PricingEngine = require('../services/PricingEngine');
 const createCsvStringifier = require('csv-writer').createObjectCsvStringifier;
@@ -111,6 +114,9 @@ const ordercontroller = {
                 myorder = myorder[0]
                 const orderCount = await userOrderCount(req.query.OrderID, myorder.UserID)
 
+                // PlacedAt: the real time (UTC). CreatedAt keeps its old shifted form, which the
+                // order screens already undo when they show it.
+                myorder.PlacedAt = myorder.CreatedAt
                 converteddate = await CommonController.convertdate(myorder.CreatedAt);
                 myorder.CreatedAt = converteddate
                 myorder.orderCount = orderCount
@@ -725,7 +731,7 @@ editedeliverytime: async (req, resp, next) => {
                         ? `Delivery time increased by ${calculatedMinutes} mins`
                         : (calculatedMinutes < 0 ? `Delivery time decreased by ${Math.abs(calculatedMinutes)} mins` : 'Delivery time updated');
 
-                    const etaNote = `${etaMessage} (New ETA: ${formattedNewETA}). Reason: ${reason || 'Admin update'}`;
+                    const etaNote = `${etaMessage} (New ETA: ${etaNoteText(formattedNewETA)}). Reason: ${reason || 'Admin update'}`;
                     const timelineSql = "INSERT INTO OrderStatusTimeline (OrderID, OrderStatus, Notes, CreatedAt) VALUES (?, ?, ?, NOW())";
                     pool.query(timelineSql, [OrderID, order[0].OrderStatus || 2, etaNote], (timelineErr) => {
                         if (timelineErr) {

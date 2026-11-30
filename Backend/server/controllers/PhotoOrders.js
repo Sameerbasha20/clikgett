@@ -605,11 +605,20 @@ const PhotoOrdersController = {
      */
     adminListRequests: async (req, resp) => {
         try {
-            const { status, search, startDate, endDate, page = 1, limit = 20 } = req.query;
+            const { status, search, startDate, endDate, page = 1, limit = 20, group } = req.query;
             const offset = (parseInt(page) - 1) * parseInt(limit);
 
             let whereClauses = [];
             let params = [];
+
+            // Current = still being worked on (OPEN_STATUSES); Past = finished (order created, rejected, cancelled).
+            const groupSql = (g) => (g === 'current'
+                ? `r.RequestStatus IN (${OPEN_STATUSES.map(() => '?').join(',')})`
+                : `(r.RequestStatus IS NULL OR r.RequestStatus NOT IN (${OPEN_STATUSES.map(() => '?').join(',')}))`);
+            if (group === 'current' || group === 'past') {
+                whereClauses.push(groupSql(group));
+                params.push(...OPEN_STATUSES);
+            }
 
             if (status && status !== 'ALL') {
                 whereClauses.push('r.RequestStatus = ?');
@@ -662,12 +671,19 @@ const PhotoOrdersController = {
 
             const list = await queryAsync(listSql, params);
 
+            // Tab counts (ignore the search and date filters, like the order tabs).
+            const [counts] = await queryAsync(
+                `SELECT SUM(RequestStatus IN (${OPEN_STATUSES.map(() => '?').join(',')})) AS Current, COUNT(*) AS AllRequests
+                   FROM PhotoOrderRequests`, OPEN_STATUSES);
+            const current = Number(counts && counts.Current) || 0;
+
             return resp.status(200).json({
                 Status: 1,
                 Total: total,
                 Page: parseInt(page),
                 Limit: parseInt(limit),
-                Requests: list
+                Requests: list,
+                Counts: { Current: current, Past: (Number(counts && counts.AllRequests) || 0) - current }
             });
         } catch (err) {
             console.error('Error fetching admin photo order requests:', err);

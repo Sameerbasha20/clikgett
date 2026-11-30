@@ -17,26 +17,42 @@ function PhotoOrders() {
     const [requests, setRequests] = useState([]);
     const [total, setTotal] = useState(0);
     const [selectedStatus, setSelectedStatus] = useState("ALL");
+    // Like normal orders: Current (still being worked on) and Past (finished).
+    const [group, setGroup] = useState(() => {
+        try { return sessionStorage.getItem("photoOrdersGroup") === "past" ? "past" : "current"; } catch (e) { return "current"; }
+    });
+    const [counts, setCounts] = useState({ Current: 0, Past: 0 });
+    const switchGroup = (g) => {
+        if (g === group) return;
+        try { sessionStorage.setItem("photoOrdersGroup", g); } catch (e) { /* ignore */ }
+        setGroup(g);
+        setSelectedStatus("ALL");
+        setPage(1);
+    };
     const [searchTerm, setSearchTerm] = useState("");
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
     const [page, setPage] = useState(1);
     const [reloadKey, setReloadKey] = useState(0);
 
-    const statusTabs = [
-        { label: "All Requests", value: "ALL" },
-        { label: "Pending", value: "PENDING" },
-        { label: "Under Review", value: "UNDER_REVIEW" },
-        { label: "Proposal Draft", value: "PROPOSAL_DRAFT" },
-        { label: "Awaiting Confirmation", value: "AWAITING_CUSTOMER_CONFIRMATION" },
-        { label: "Order Created", value: "ORDER_CREATED" },
-        { label: "Rejected", value: "CUSTOMER_REJECTED" },
-        { label: "Cancelled", value: "CANCELLED" }
-    ];
+    const statusTabs = group === "current"
+        ? [
+            { label: "All current", value: "ALL" },
+            { label: "Pending", value: "PENDING" },
+            { label: "Under Review", value: "UNDER_REVIEW" },
+            { label: "Proposal Draft", value: "PROPOSAL_DRAFT" },
+            { label: "Awaiting Confirmation", value: "AWAITING_CUSTOMER_CONFIRMATION" },
+        ]
+        : [
+            { label: "All past", value: "ALL" },
+            { label: "Order Created", value: "ORDER_CREATED" },
+            { label: "Rejected", value: "CUSTOMER_REJECTED" },
+            { label: "Cancelled", value: "CANCELLED" },
+        ];
 
     const fetchRequests = () => {
         setLoading(true);
-        let queryParams = `page=${page}&limit=20`;
+        let queryParams = `page=${page}&limit=20&group=${group}`;
         if (selectedStatus !== "ALL") queryParams += `&status=${selectedStatus}`;
         if (searchTerm) queryParams += `&search=${encodeURIComponent(searchTerm)}`;
         if (startDate) queryParams += `&startDate=${startDate}`;
@@ -47,6 +63,7 @@ function PhotoOrders() {
                 if (res.Status === 1) {
                     setRequests(res.Requests || []);
                     setTotal(res.Total || 0);
+                    if (res.Counts) setCounts(res.Counts);
                 } else {
                     toast.error(res.Message || "Failed to load requests");
                 }
@@ -62,7 +79,7 @@ function PhotoOrders() {
     useEffect(() => {
         fetchRequests();
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedStatus, page, reloadKey]);
+    }, [selectedStatus, page, reloadKey, group]);
 
     const hasFilters = selectedStatus !== "ALL" || searchTerm || startDate || endDate;
     const clearFilters = () => {
@@ -95,6 +112,16 @@ function PhotoOrders() {
                     <p className={styles.headerSubtitle}>
                         Review uploaded customer photos, prepare priced catalog proposals, and track confirmations.
                     </p>
+
+                    {/* Current / Past, same as the normal orders page */}
+                    <div className={dashboardclasses["orders-navbar"]} style={{ marginBottom: 14 }}>
+                        <button type="button" className={group === "current" ? dashboardclasses["order-active"] : undefined} onClick={() => switchGroup("current")}>
+                            Current ({counts.Current})
+                        </button>
+                        <button type="button" className={group === "past" ? dashboardclasses["order-active"] : undefined} onClick={() => switchGroup("past")}>
+                            Past ({counts.Past})
+                        </button>
+                    </div>
 
                     {/* Search & Date Filter Bar */}
                     <form className={styles.filterBar} onSubmit={handleSearch}>

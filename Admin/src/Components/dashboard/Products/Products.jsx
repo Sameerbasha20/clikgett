@@ -56,7 +56,9 @@ function Warehouse() {
         no_cashback: false,
         no_coupon: false,
         no_membership: false,
-        no_free_delivery: false
+        no_free_delivery: false,
+        no_referral: false,
+        no_welcome_offer: false
     });
 
     // Flash Sale Modal State
@@ -391,7 +393,9 @@ function Warehouse() {
             no_cashback: false,
             no_coupon: false,
             no_membership: false,
-            no_free_delivery: false
+            no_free_delivery: false,
+            no_referral: false,
+            no_welcome_offer: false
         });
 
         Services.getProductRestrictions("GET", null, token, `?ProductID=${product.ProductID}`)
@@ -408,7 +412,9 @@ function Warehouse() {
                         no_cashback: !!activeTypes.no_cashback,
                         no_coupon: !!activeTypes.no_coupon,
                         no_membership: !!activeTypes.no_membership,
-                        no_free_delivery: !!activeTypes.no_free_delivery
+                        no_free_delivery: !!activeTypes.no_free_delivery,
+                        no_referral: !!activeTypes.no_referral,
+                        no_welcome_offer: !!activeTypes.no_welcome_offer
                     });
                 }
             })
@@ -1369,6 +1375,80 @@ function Warehouse() {
                                             </div>
                                             <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "#64748b", lineHeight: 1.4 }}>
                                                 Any order with this product pays the delivery fee (no free delivery from the minimum order, offers or membership).
+                                            </p>
+                                        </div>
+                                    </div>
+                                    {/* 5. Referral reward not applicable */}
+                                    <div
+                                        style={{
+                                            border: restrictionsState.no_referral ? "1.5px solid #7c3aed" : "1px solid #e2e8f0",
+                                            background: restrictionsState.no_referral ? "#f5f3ff" : "#fff",
+                                            borderRadius: "10px",
+                                            padding: "14px 16px",
+                                            display: "flex",
+                                            alignItems: "flex-start",
+                                            gap: "14px",
+                                            cursor: "pointer",
+                                            transition: "all 0.15s ease"
+                                        }}
+                                        onClick={() => setRestrictionsState(prev => ({ ...prev, no_referral: !prev.no_referral }))}>
+                                        <input
+                                            type="checkbox"
+                                            id="cb_no_referral"
+                                            checked={restrictionsState.no_referral}
+                                            onChange={() => {}}
+                                            style={{ marginTop: "3px", width: "18px", height: "18px", cursor: "pointer", accentColor: "#7c3aed" }}
+                                        />
+                                        <div style={{ flex: 1 }}>
+                                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                                <label htmlFor="cb_no_referral" style={{ fontWeight: 700, fontSize: "0.95rem", color: "#1e293b", margin: 0, cursor: "pointer" }}>
+                                                    Referral reward not applicable
+                                                </label>
+                                                {restrictionsState.no_referral && (
+                                                    <span style={{ fontSize: "0.7rem", padding: "2px 6px", background: "#fef3c7", color: "#b45309", borderRadius: "4px", fontWeight: 700 }}>
+                                                        ACTIVE EXCLUSION
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "#64748b", lineHeight: 1.4 }}>
+                                                This product does not count towards the referral first-order minimum, so buying only this cannot earn the referral reward.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    {/* 6. Welcome offer not applicable */}
+                                    <div
+                                        style={{
+                                            border: restrictionsState.no_welcome_offer ? "1.5px solid #db2777" : "1px solid #e2e8f0",
+                                            background: restrictionsState.no_welcome_offer ? "#fdf2f8" : "#fff",
+                                            borderRadius: "10px",
+                                            padding: "14px 16px",
+                                            display: "flex",
+                                            alignItems: "flex-start",
+                                            gap: "14px",
+                                            cursor: "pointer",
+                                            transition: "all 0.15s ease"
+                                        }}
+                                        onClick={() => setRestrictionsState(prev => ({ ...prev, no_welcome_offer: !prev.no_welcome_offer }))}>
+                                        <input
+                                            type="checkbox"
+                                            id="cb_no_welcome_offer"
+                                            checked={restrictionsState.no_welcome_offer}
+                                            onChange={() => {}}
+                                            style={{ marginTop: "3px", width: "18px", height: "18px", cursor: "pointer", accentColor: "#db2777" }}
+                                        />
+                                        <div style={{ flex: 1 }}>
+                                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                                <label htmlFor="cb_no_welcome_offer" style={{ fontWeight: 700, fontSize: "0.95rem", color: "#1e293b", margin: 0, cursor: "pointer" }}>
+                                                    Welcome offer not applicable
+                                                </label>
+                                                {restrictionsState.no_welcome_offer && (
+                                                    <span style={{ fontSize: "0.7rem", padding: "2px 6px", background: "#fef3c7", color: "#b45309", borderRadius: "4px", fontWeight: 700 }}>
+                                                        ACTIVE EXCLUSION
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p style={{ margin: "4px 0 0", fontSize: "0.82rem", color: "#64748b", lineHeight: 1.4 }}>
+                                                This product does not count towards the welcome offer (first orders discount); the discount is worked out on the other items.
                                             </p>
                                         </div>
                                     </div>

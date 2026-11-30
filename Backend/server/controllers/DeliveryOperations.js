@@ -1,5 +1,8 @@
 const pool = require('../utils/db.js');
 const moment = require('moment');
+// ETA for timeline notes: stored times are UTC ('YYYY-MM-DD HH:mm:ss'); notes show India time.
+const etaNoteText = (utcText) => moment.utc(utcText, 'YYYY-MM-DD HH:mm:ss').utcOffset(330).format('DD MMM YYYY, hh:mm A');
+
 const OrderLifecycle = require('../services/OrderLifecycle');
 
 // Helper to execute MySQL queries with promises
@@ -411,7 +414,7 @@ const DeliveryOperations = {
             );
 
             // Log operational timeline event
-            const noteText = `Rider reported delay: ${Reason.replace(/_/g, ' ')} (+${minutes} mins, New ETA: ${formattedNewETA}). ${Remarks ? 'Remarks: ' + Remarks : ''}`;
+            const noteText = `Rider reported delay: ${Reason.replace(/_/g, ' ')} (+${minutes} mins, New ETA: ${etaNoteText(formattedNewETA)}). ${Remarks ? 'Remarks: ' + Remarks : ''}`;
             await queryAsync(
                 "INSERT INTO OrderStatusTimeline (OrderID, OrderStatus, Notes, CreatedAt) VALUES (?, ?, ?, NOW())",
                 [OrderID, order.OrderStatus, noteText]
@@ -661,7 +664,7 @@ const DeliveryOperations = {
                     [targetMinutes, adminId, adminReason || null, delayId]
                 );
 
-                const timelineNote = `Admin adjusted rider delay to +${targetMinutes} mins (New ETA: ${formattedNewETA}). ${adminReason ? 'Reason: ' + adminReason : ''}`;
+                const timelineNote = `Admin adjusted rider delay to +${targetMinutes} mins (New ETA: ${etaNoteText(formattedNewETA)}). ${adminReason ? 'Reason: ' + adminReason : ''}`;
                 await queryAsync(
                     "INSERT INTO OrderStatusTimeline (OrderID, OrderStatus, Notes, CreatedAt) VALUES (?, ?, ?, NOW())",
                     [delay.OrderID, order.OrderStatus || 2, timelineNote]
