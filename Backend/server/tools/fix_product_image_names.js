@@ -1,15 +1,17 @@
-// Fixes product pictures whose stored file name lost its extension (found by the Nov 2026 broken
-// link check): the file is on S3/CloudFront as "<name>.png" but Products.ProductImages has "<name>",
-// so the app shows a broken picture.
+// Fixes the 24 broken product pictures found by the Nov 2026 broken link check. They are in the
+// older Products.ImageUrl field (still used by the admin Home Sections screen and deal banners);
+// the main pictures (ProductImages) of these products are fine.
+//   - 14: the file exists as "<name>.png" but ImageUrl has "<name>" -> corrected name
+//   - 10: the file does not exist at all -> the product's own first picture (ProductImages[0])
 //
 //   node server/tools/fix_product_image_names.js            # shows what would change
 //   node server/tools/fix_product_image_names.js --apply    # changes it
 //
-// Safe to run again: only exact old names are replaced.
+// Safe: a product is only changed while ImageUrl still holds the exact broken value.
 const pool = require('../utils/db');
 
-// ProductID -> [stored name, name of the file that exists]
-const FIXES = {
+// ProductID -> [broken ImageUrl, name of the file that exists]
+const RENAME = {
     68: ['INDHULEKHA 100ml front', 'INDHULEKHA 100ml front.png'],
     67: ['INDHULEKHA 50ml front', 'INDHULEKHA 50ml front.png'],
     100: ['MAAZA tetra pack front', 'MAAZA tetra pack front.png'],
@@ -25,32 +27,42 @@ const FIXES = {
     126: ['SURFEXCEL front load 1l frontpng', 'SURFEXCEL front load 1l frontpng.png'],
     135: ['VIM 15rs pouch frontpng', 'VIM 15rs pouch frontpng.png'],
 };
+// ProductID -> broken ImageUrl (file missing): use the product's first main picture instead
+const USE_MAIN_PICTURE = {
+    73: 'parachute onion oil front',
+    30: 'BOOSSTT FT.png',
+    10: 'TAJ MAHAL FT.png',
+    11: 'TAJ MAHAL FT.png', // same missing file as #10 (found on the re-check)
+    184: 'MARIE GOLD FT 00.png',
+    107: 'SURFEXCEL 500g front quick',
+    124: 'SURF EXCEL fronl load front 10rs.png',
+    128: 'SURF EXCEL 10rs TL pouch.png',
+    400: 'NIPPO GOLD FT.png',
+    230: 'BADSHAH FT 01.png',
+};
 
 const query = (sql, params = []) => new Promise((resolve, reject) => pool.query(sql, params, (e, r) => (e ? reject(e) : resolve(r))));
 const apply = process.argv.includes('--apply');
-
-// A stored entry may be a bare name or a full/portable address ending in the name.
-const fixEntry = (entry, from, to) => {
-    if (typeof entry !== 'string') return entry;
-    const cut = entry.lastIndexOf('/') + 1;          // keep everything up to the file name
-    const last = entry.slice(cut);
-    let name = last;
-    try { name = decodeURIComponent(last); } catch (e) { /* keep as is */ }
-    if (name !== from) return entry;
-    return entry.slice(0, cut) + (last.includes('%') ? encodeURIComponent(to) : to);
-};
+const ids = [...Object.keys(RENAME), ...Object.keys(USE_MAIN_PICTURE)].map(Number);
 
 (async () => {
     let changed = 0;
-    for (const [id, [from, to]] of Object.entries(FIXES)) {
-        const [row] = await query('SELECT ProductID, ProductName, ProductImages FROM Products WHERE ProductID = ?', [id]);
-        if (!row) { console.log(`#${id}: product not found`); continue; }
-        let images;
-        try { images = JSON.parse(row.ProductImages || '[]'); } catch (e) { console.log(`#${id}: images are not a list, skipped`); continue; }
-        const next = Array.isArray(images) ? images.map((x) => fixEntry(x, from, to)) : images;
-        if (JSON.stringify(next) === JSON.stringify(images)) { console.log(`#${id} ${row.ProductName}: nothing to change`); continue; }
-        console.log(`#${id} ${row.ProductName}:\n   ${JSON.stringify(images)}\n-> ${JSON.stringify(next)}`);
-        if (apply) await query('UPDATE Products SET ProductImages = ? WHERE ProductID = ?', [JSON.stringify(next), id]);
+    const rows = await query('SELECT ProductID, ProductName, ImageUrl, ProductImages FROM Products WHERE ProductID IN (?)', [ids]);
+    for (const row of rows) {
+        const id = row.ProductID;
+        const broken = RENAME[id] ? RENAME[id][0] : USE_MAIN_PICTURE[id];
+        if (row.ImageUrl !== broken) { console.log(`#${id} ${row.ProductName}: already changed ("${row.ImageUrl}"), skipped`); continue; }
+        let next = null;
+        if (RENAME[id]) {
+            next = RENAME[id][1];
+        } else {
+            let images = [];
+            try { images = JSON.parse(row.ProductImages || '[]'); } catch (e) { /* none */ }
+            next = Array.isArray(images) && typeof images[0] === 'string' && images[0].trim() ? images[0] : null;
+            if (!next) { console.log(`#${id} ${row.ProductName}: no main picture to use, skipped (upload one in admin)`); continue; }
+        }
+        console.log(`#${id} ${row.ProductName}: "${row.ImageUrl}" -> "${next}"`);
+        if (apply) await query('UPDATE Products SET ImageUrl = ? WHERE ProductID = ? AND ImageUrl = ?', [next, id, broken]);
         changed += 1;
     }
     console.log(`\n${changed} product(s) ${apply ? 'updated' : 'would be updated (run with --apply)'}`);
