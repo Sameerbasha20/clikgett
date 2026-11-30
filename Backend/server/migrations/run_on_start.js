@@ -34,7 +34,27 @@ const MIGRATIONS = [
     require('./deals_milestones_closures_migration'),
 ];
 
+// Tables only docker/mysql/init.sql creates (MySQL runs it once, on an empty database). If one is
+// missing, the database was made by an older version of the code; the migrations cannot fix that.
+const BASE_TABLES = ['product_unlocks', 'Rewards', 'AdminShopToggleSettings', 'OrderStatusTimeline'];
+
+async function checkBaseTables() {
+    const pool = require('../utils/db');
+    const rows = await new Promise((resolve, reject) => pool.query(
+        'SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (?)',
+        [BASE_TABLES], (e, r) => (e ? reject(e) : resolve(r))));
+    const have = new Set(rows.map((r) => r.TABLE_NAME));
+    const missing = BASE_TABLES.filter((t) => !have.has(t));
+    if (missing.length) {
+        console.error(`[migrations] This database is missing tables (${missing.join(', ')}): it was created by an older version of the code.`);
+        console.error('[migrations] Local Docker: reset the local database with  docker compose down -v  then  docker compose up -d --build');
+        console.error('[migrations] (this deletes only the local Docker database; never do it on the live server).');
+        process.exit(1);
+    }
+}
+
 (async () => {
+    await checkBaseTables();
     for (const migration of MIGRATIONS) {
         await migration.run();
     }
