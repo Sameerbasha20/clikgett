@@ -22,11 +22,14 @@ services:
       - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ./docker/mysql/schema_sync_rds.sql:/docker-entrypoint-initdb.d/02-schema-sync-rds.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "clikgett_user", "-pclikgett_dev_password"]
+      # 127.0.0.1 (TCP), not localhost (socket): on the first start MySQL builds the database with a
+      # temporary server that only listens on the socket; "localhost" reported healthy then and the
+      # backend started too early (ECONNREFUSED). The first start can take a few minutes.
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
       interval: 10s
       timeout: 5s
-      retries: 5
-      start_period: 15s
+      retries: 30
+      start_period: 60s
     networks:
       - clikgett_network
 

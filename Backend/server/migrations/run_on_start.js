@@ -53,7 +53,23 @@ async function checkBaseTables() {
     }
 }
 
+// Waits for the database (up to 2 minutes): right after a fresh start MySQL may still be getting ready.
+async function waitForDatabase() {
+    const pool = require('../utils/db');
+    const ping = () => new Promise((resolve, reject) => pool.query('SELECT 1', (e) => (e ? reject(e) : resolve())));
+    const deadline = Date.now() + 120000;
+    for (let attempt = 1; ; attempt++) {
+        try { await ping(); return; } catch (err) {
+            const notReady = ['ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENOTFOUND', 'PROTOCOL_CONNECTION_LOST', 'ER_CON_COUNT_ERROR'].includes(err.code);
+            if (!notReady || Date.now() > deadline) throw err;
+            if (attempt === 1 || attempt % 5 === 0) console.log(`[migrations] waiting for the database (${err.code})...`);
+            await new Promise((r) => setTimeout(r, 3000));
+        }
+    }
+}
+
 (async () => {
+    await waitForDatabase();
     await checkBaseTables();
     for (const migration of MIGRATIONS) {
         await migration.run();
