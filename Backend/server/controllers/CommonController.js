@@ -1248,7 +1248,85 @@ CommonController.orderAlertMessage = async (ref, env = process.env) => {
     return { templateId: customId, sender: /^[A-Z]{6}$/.test(customSender) ? customSender : 'CLKGET', text };
 };
 
+// Telegram alert for new orders (a temporary second channel while the DLT SMS template is sorted out).
+// Free text, so no DLT approval. Off unless both are set in the server's .env:
+//   TELEGRAM_BOT_TOKEN   the bot's token from @BotFather
+//   TELEGRAM_CHAT_IDS    chat id(s) to alert, comma separated (a person or a group)
+const inr = (v) => { const n = Number(v); return Number.isFinite(n) ? (n % 1 ? n.toFixed(2) : String(n)) : '-'; };
+const istTime = (v) => {
+    if (!v) return '';
+    const d = v instanceof Date ? v : new Date(String(v).includes('T') || /Z$/.test(String(v)) ? v : String(v).replace(' ', 'T') + 'Z');
+    return Number.isNaN(d.getTime()) ? String(v) : d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: true });
+};
+const nameOf = (r) => [r.FirstName, r.LastName].filter((x) => x && x !== 'NA').join(' ');
+
+/** The Telegram text for an order. ref: an OrderID or "photo <code>". */
+CommonController.orderTelegramText = async (ref) => {
+    const photo = String(ref).match(/^photo (.+)$/);
+    if (photo) {
+        const [r] = await CommonController.commonget(
+            `SELECT r.RequestCode, u.FirstName, u.LastName, u.MobileNumber FROM PhotoOrderRequests r
+               LEFT JOIN Users u ON u.UserID = r.UserID WHERE r.RequestCode = ? LIMIT 1`, [photo[1]]);
+        return [
+            `📷 New photo order ${photo[1]}`,
+            `Customer: ${(r && nameOf(r)) || '-'}`,
+            `Mobile: ${(r && r.MobileNumber) || '-'}`,
+            'Amount: to be priced',
+            '',
+            'Open the Admin Dashboard → Photo Orders.',
+        ].join('\n');
+    }
+    const [o] = await CommonController.commonget(
+        `SELECT o.OrderID, o.GrandTotal, o.PaymentMethod, o.Address, o.FlatNo, o.LandMark, o.ScheduleStatus, o.ScheduledDateTime,
+                o.ReceiverName, o.ReceiverMobile, u.FirstName, u.LastName, u.MobileNumber
+           FROM Orders o LEFT JOIN Users u ON u.UserID = o.UserID WHERE o.OrderID = ? LIMIT 1`, [ref]);
+    if (!o) return `🛒 New order #${ref}\nOpen the Admin Dashboard for the details.`;
+    const items = await CommonController.commonget(
+        'SELECT ProductName, Quantity, metricvalue, metrictype FROM OrderItems WHERE OrderID = ? ORDER BY OrderItemID', [ref]).catch(() => []);
+    const lines = [
+        `🛒 New order #${o.OrderID}`,
+        `Customer: ${nameOf(o) || o.ReceiverName || '-'}`,
+        `Mobile: ${o.MobileNumber || o.ReceiverMobile || '-'}`,
+    ];
+    if (o.ReceiverName && o.ReceiverName !== nameOf(o)) lines.push(`Receiver: ${o.ReceiverName}${o.ReceiverMobile ? ', ' + o.ReceiverMobile : ''}`);
+    lines.push(`Amount: Rs.${inr(o.GrandTotal)}${o.PaymentMethod ? ' (' + o.PaymentMethod + ')' : ''}`);
+    if (o.ScheduleStatus === 'Scheduled' && o.ScheduledDateTime) lines.push(`Scheduled for: ${istTime(o.ScheduledDateTime)}`);
+    const address = [o.FlatNo, o.Address, o.LandMark && o.LandMark !== 'NA' ? 'near ' + o.LandMark : ''].filter((x) => x && String(x).trim()).join(', ');
+    if (address) lines.push(`Address: ${address}`);
+    if (items && items.length) {
+        lines.push('', `Items (${items.length}):`);
+        items.slice(0, 25).forEach((i) => {
+            const pack = i.metricvalue && i.metrictype ? ` (${i.metricvalue} ${i.metrictype})` : '';
+            lines.push(`• ${i.ProductName}${pack} ×${i.Quantity}`);
+        });
+        if (items.length > 25) lines.push(`… and ${items.length - 25} more`);
+    }
+    lines.push('', 'Open the Admin Dashboard to accept it.');
+    return lines.join('\n');
+};
+
+CommonController.sendTelegramForNewOrder = async (ref, env = process.env) => {
+    const token = (env.TELEGRAM_BOT_TOKEN || '').trim();
+    const chats = (env.TELEGRAM_CHAT_IDS || '').split(',').map((c) => c.trim()).filter((c) => /^-?[0-9]{3,20}$/.test(c));
+    if (!token || !chats.length) return;
+    // The order's items are saved just after the order row; give them a moment.
+    await new Promise((r) => setTimeout(r, 2000));
+    const text = await CommonController.orderTelegramText(ref);
+    for (const chat of chats) {
+        try {
+            const r = await axios.post(`https://api.telegram.org/bot${token}/sendMessage`,
+                { chat_id: chat, text, disable_web_page_preview: true }, { timeout: 10000 });
+            console.warn(`[order-telegram] ${ref}: chat ${chat} ok=${r.data && r.data.ok}`);
+        } catch (e) {
+            const why = (e.response && e.response.data && e.response.data.description) || e.message;
+            console.warn(`[order-telegram] ${ref}: chat ${chat} failed: ${why}`);
+        }
+    }
+};
+
 CommonController.sendSmsForNewOrder = async (orderId) => {
+    // Telegram runs on its own: an SMS problem (or no SMS number) never stops it.
+    CommonController.sendTelegramForNewOrder(orderId).catch((e) => console.warn(`[order-telegram] ${orderId}: ${e.message}`));
     // Store owner's number for new-order alerts. Local development sends none unless configured.
     const alertNumber = process.env.ADMIN_ALERT_MOBILE || (process.env.NODE_ENV === 'production' ? '9133446636' : '');
     if (!/^[6-9][0-9]{9}$/.test(alertNumber)) {

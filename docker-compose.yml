@@ -160,6 +160,8 @@ services:
       OrderPlace: ${OrderPlace:-3}
       OrderCancel: ${OrderCancel:-4}
       ADMIN_ALERT_MOBILE: ${ADMIN_ALERT_MOBILE:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_IDS: ${TELEGRAM_CHAT_IDS:-}
       GOOGLE_APIKEY: ${GOOGLE_APIKEY:-}
       SMS_APIKEY: ${SMS_APIKEY:-}
       CRON_SECRET: ${CRON_SECRET:-}
