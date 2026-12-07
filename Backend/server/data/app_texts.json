@@ -482,12 +482,6 @@
    "default": "Add To Cart"
   },
   {
-   "key": "product.also_known_as",
-   "section": "Product page",
-   "label": "Also known as",
-   "default": "Also known as: "
-  },
-  {
    "key": "product.choose_variant",
    "section": "Product page",
    "label": "Choose variant",
@@ -726,6 +720,18 @@
    "section": "Product cards",
    "label": "See all",
    "default": "See all"
+  },
+  {
+   "key": "flash.ends_in",
+   "section": "Flash sale",
+   "label": "Ends in",
+   "default": "Ends in {time}"
+  },
+  {
+   "key": "flash.ends_in_days",
+   "section": "Flash sale",
+   "label": "Ends in days",
+   "default": "Ends in {days}d {hours}h"
   },
   {
    "key": "cart.add_items_from_the_store_to_place_an",

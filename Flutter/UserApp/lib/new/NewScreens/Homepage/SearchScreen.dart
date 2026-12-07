@@ -347,7 +347,7 @@ class _SearchScreenState extends State<SearchScreen> {
           title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w500, color: tColor)),
           subtitle: Text(
-              s.keywords.isEmpty ? s.category : 'Also: ${s.keywords.join(', ')}',
+              s.category,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.poppins(fontSize: 11.5, color: grey70)),

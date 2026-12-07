@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:fav_app/new/Constants/colors.dart';
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Controllers/home_controller.dart';
 import 'package:fav_app/new/NewModel/sale_model.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/home_sections/clikgett_product_card.dart';
@@ -129,6 +132,13 @@ class FlashSaleSection extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 3),
+                      if (campaign.endDate != null) ...[
+                        _SaleCountdown(
+                          endsAt: campaign.endDate!,
+                          onEnded: () => Get.find<HomeController>().activeSales.remove(campaign),
+                        ),
+                        const SizedBox(height: 3),
+                      ],
                       Text(
                         subtitle,
                         style: GoogleFonts.montserrat(
@@ -156,6 +166,77 @@ class FlashSaleSection extends StatelessWidget {
               width: 150,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Ends in 02:14:09" under the sale name, ticking every second. More than a day left: "Ends in 2d 4h".
+class _SaleCountdown extends StatefulWidget {
+  const _SaleCountdown({required this.endsAt, required this.onEnded});
+
+  final DateTime endsAt;
+  final VoidCallback onEnded;
+
+  @override
+  State<_SaleCountdown> createState() => _SaleCountdownState();
+}
+
+class _SaleCountdownState extends State<_SaleCountdown> {
+  Timer? _timer;
+  Duration _left = Duration.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _tick();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+  }
+
+  void _tick() {
+    final left = widget.endsAt.difference(DateTime.now());
+    if (left <= Duration.zero) {
+      _timer?.cancel();
+      // After this frame: the list it lives in is being built.
+      WidgetsBinding.instance.addPostFrameCallback((_) => widget.onEnded());
+      return;
+    }
+    if (mounted) setState(() => _left = left);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String get _text {
+    String two(int n) => n.toString().padLeft(2, '0');
+    if (_left.inHours >= 24) {
+      return AppText.t('flash.ends_in_days', 'Ends in {days}d {hours}h', {'days': _left.inDays, 'hours': _left.inHours % 24});
+    }
+    return AppText.t('flash.ends_in', 'Ends in {time}',
+        {'time': '${two(_left.inHours)}:${two(_left.inMinutes % 60)}:${two(_left.inSeconds % 60)}'});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_left <= Duration.zero) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFEBEE),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: const Color(0xFFFFCDD2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.timer_outlined, size: 13, color: Color(0xFFC62828)),
+          const SizedBox(width: 4),
+          Text(_text,
+              style: GoogleFonts.robotoMono(fontSize: 11.5, fontWeight: FontWeight.w700, color: const Color(0xFFC62828))),
         ],
       ),
     );

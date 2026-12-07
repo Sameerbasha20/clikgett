@@ -460,14 +460,14 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                       bottom: 6,
                       left: 6,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                         decoration: BoxDecoration(
                           color: const Color(0xFFFFF3E0),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFFFFB74D)),
+                          borderRadius: BorderRadius.circular(5),
+                          border: Border.all(color: const Color(0xFFFFB74D), width: 0.8),
                         ),
                         child: Text(AppText.t('card.only_left', 'Only {few_left} left', {'few_left': _fewLeft}),
-                            style: GoogleFonts.poppins(color: const Color(0xFFE65100), fontSize: 10, fontWeight: FontWeight.w700)),
+                            style: GoogleFonts.poppins(color: const Color(0xFFE65100), fontSize: 8.5, fontWeight: FontWeight.w600)),
                       ),
                     ),
                   if (_isOutOfStock)
@@ -567,12 +567,21 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
+                              // Members see their own price first, in bold, with the regular price struck through.
+                              if (memberPrice != null) ...[
+                                Text(shelfPrice(memberPrice),
+                                    style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w800, color: primaryDark)),
+                                Text(shelfPrice(_mrp > memberPrice ? _mrp : _sellingPrice),
+                                    style: GoogleFonts.poppins(
+                                        fontSize: 10.5, color: grey70, decoration: TextDecoration.lineThrough)),
+                              ] else ...[
                               Text(shelfPrice(_sellingPrice),
                                   style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w700, color: tColor)),
                               if (_discountPercent > 0)
                                 Text(shelfPrice(_mrp),
                                     style: GoogleFonts.poppins(
                                         fontSize: 10.5, color: grey70, decoration: TextDecoration.lineThrough)),
+                              ],
                             ],
                           ),
                         ),

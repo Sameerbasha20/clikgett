@@ -218,7 +218,7 @@ class _ProfileState extends State<Profile> {
               const SectionTitle('Your account'),
               MenuGroup([
                 MenuTile(icon: Icons.forum_outlined, title: AppText.t('profile.my_requests', 'My requests'), subtitle: AppText.t('profile.product_requests_and_messages_to_us', 'Product requests and messages to us'), onTap: () => _push(const MyRequestsScreen())),
-                MenuTile(icon: Icons.photo_camera_outlined, title: AppText.t('profile.photo_orders', 'Photo orders'), subtitle: AppText.t('profile.orders_you_sent_as_a_photo_of_your', 'Orders you sent as a photo of your list'), onTap: () => _push(const PhotoOrdersListScreen())),
+                MenuTile(icon: Icons.document_scanner_outlined, title: AppText.t('profile.photo_orders', 'Photo orders'), subtitle: AppText.t('profile.orders_you_sent_as_a_photo_of_your', 'Orders you sent as a photo of your list'), onTap: () => _push(const PhotoOrdersListScreen())),
                 MenuTile(icon: Icons.location_on_outlined, title: AppText.t('profile.saved_addresses', 'Saved addresses'), onTap: () => _push(ManageAddress())),
                 MenuTile(icon: Icons.notifications_none_rounded, title: AppText.t('profile.notifications', 'Notifications'), onTap: () => _push(const Notifications())),
                 MenuTile(icon: Icons.tune_rounded, title: AppText.t('profile.notification_settings', 'Notification settings'), subtitle: AppText.t('profile.order_updates_and_offers', 'Order updates and offers'), onTap: () => _push(const NotificationSettingsScreen())),

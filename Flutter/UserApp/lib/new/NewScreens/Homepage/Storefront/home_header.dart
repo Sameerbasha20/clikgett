@@ -296,7 +296,7 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(12, 6, 14, 6),
                   child: Stack(clipBehavior: Clip.none, children: [
-                    const Icon(Icons.photo_camera_outlined, color: primaryDark, size: 24),
+                    const Icon(Icons.document_scanner_outlined, color: primaryDark, size: 24),
                     Positioned(
                       right: -12,
                       top: -9,
