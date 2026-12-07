@@ -18,6 +18,16 @@ async function run() {
             console.log(`Notification preferences: added ${name}`);
         }
     }
+    // WhatsApp messages consent (asked once after sign-up): NULL = not asked, 1 yes, 0 no.
+    for (const [name, type] of [['WhatsAppConsent', 'TINYINT(1) NULL'], ['WhatsAppConsentAt', 'DATETIME NULL']]) {
+        const [col] = await query(
+            `SELECT COUNT(*) AS n FROM information_schema.COLUMNS
+              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Users' AND COLUMN_NAME = ?`, [name]);
+        if (!col.n) {
+            await query(`ALTER TABLE Users ADD COLUMN ${name} ${type}`);
+            console.log(`Notification preferences: added ${name}`);
+        }
+    }
     console.log('Notification preferences migration complete');
 }
 

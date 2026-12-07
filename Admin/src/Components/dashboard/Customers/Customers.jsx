@@ -257,6 +257,18 @@ function Warehouse() {
                 return { ...headerstyles };
             },
         },
+        {
+            dataField: "WhatsAppConsent",
+            text: "WHATSAPP",
+            sort: false,
+            // Asked once after sign-up in the app: yes, no, or not asked yet.
+            formatter: (col) => (col === 1
+                ? <span style={{ color: "#047857", fontWeight: 700 }}>Yes</span>
+                : col === 0 ? <span style={{ color: "#b91c1c" }}>No</span> : <span style={{ color: "#94a3b8" }}>Not asked</span>),
+            headerStyle: (colum, colIndex) => {
+                return { ...headerstyles };
+            },
+        },
         /*  {
             dataField: "userType",
             text: "USER TYPE",
