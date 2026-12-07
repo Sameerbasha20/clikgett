@@ -49,6 +49,7 @@ const Productcsvrouter = require('./routes/Productcsv');
 const AdminTimingRouter = require('./routes/AdminTiming');
 const salesRouter = require('./routes/Sales');
 const promotionsRouter = require('./routes/Promotions');
+const scheduledNotificationsRouter = require('./routes/ScheduledNotifications');
 const rewardsRouter = require('./routes/Rewards');
 const buyMoreRouter = require('./routes/BuyMore');
 const restrictionsRouter = require('./routes/ProductRestrictions');
@@ -161,6 +162,7 @@ try {
     app.use('/api/admintiming', AdminTimingRouter);
     app.use('/api/sales', salesRouter);
     app.use('/api/promotions', promotionsRouter);
+    app.use('/api/scheduled-notifications', scheduledNotificationsRouter);
     app.use('/api/rewards', rewardsRouter);
     app.use('/api/milestones', rewardsRouter);
     app.use('/api/buymore', buyMoreRouter);
@@ -215,6 +217,7 @@ try {
             PaymentRecovery.start();
             require('./services/CustomerRewards').start();
             require('./services/Housekeeping').start();
+            require('./services/ScheduledPushes').start();
             // Abandoned-cart detection and reminders (active 0-4h, grace 4-6h, abandoned 6h+).
             require('./services/RetentionEngine').startAbandonedCartRunner();
         }

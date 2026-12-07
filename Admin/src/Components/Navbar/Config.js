@@ -6,7 +6,7 @@ import { IoPricetagsOutline } from "react-icons/io5";
 import { FiSettings, FiDownload } from "react-icons/fi";
 import {
     FaUserFriends, FaIdCard, FaPercent, FaSearch, FaCommentDots, FaStore, FaUnlockAlt, FaCoins,
-    FaCamera, FaClipboardList, FaCrown, FaUserShield, FaBell, FaClock, FaGift, FaBalanceScale, FaQuestionCircle, FaUserPlus,
+    FaCamera, FaClipboardList, FaCrown, FaUserShield, FaBell, FaClock, FaGift, FaBalanceScale, FaQuestionCircle, FaUserPlus, FaCalendarAlt,
 } from "react-icons/fa";
 
 // Sidebar, grouped by job. `active` must match the page's <SideNav isactive="..."> value.
@@ -52,6 +52,7 @@ export const menuSections = [
             { name: "Cart Offers", menuLink: "/cart-offers", area: "marketing", active: "cartoffers", icon: FaPercent },
             { name: "Abandoned Carts", menuLink: "/abandoned-carts", area: "marketing", active: "abandoned-carts", icon: CgShoppingCart },
             { name: "Send Notification", menuLink: "/notification", area: "marketing", active: "notification", icon: FaBell },
+            { name: "Scheduled Notifications", menuLink: "/scheduled-notifications", area: "marketing", active: "scheduled-notifications", icon: FaCalendarAlt },
         ],
     },
     {
