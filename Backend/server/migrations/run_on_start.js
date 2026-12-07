@@ -33,6 +33,7 @@ const MIGRATIONS = [
     require('./product_shelf_life_migration'),
     require('./deals_milestones_closures_migration'),
     require('./audience_targeting_migration'),
+    require('./push_token_dedupe_migration'),
 ];
 
 // Tables only docker/mysql/init.sql creates (MySQL runs it once, on an empty database). If one is

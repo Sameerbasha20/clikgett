@@ -588,6 +588,9 @@ const usercontroller = {
             setField('FirstName', Body.FirstName);
             setField('FCMToken', Body.FCMToken);
             setField('LastName', Body.LastName);
+            // One phone = one account for pushes: otherwise a phone that used two accounts gets every
+            // broadcast twice.
+            if (Body.FCMToken && Body.FCMToken !== 'NA') await releaseTokenFromOthers(Body.FCMToken, req.UserID);
             setField('ReferredBy', Body.ReferredBy);
 
             if (Body.EmailID != null || Body.EmailID != undefined) {
@@ -1386,7 +1389,16 @@ function ConvertImage(UserID, ProfilePic) {
 }
 
 
-function updateFCMToken(FCMToken, UserID) {
+/** The phone's push token belongs to the account using it now: take it off any other account. */
+function releaseTokenFromOthers(FCMToken, UserID) {
+    return new Promise((resolve) => pool.query(
+        "UPDATE Users SET FCMToken = 'NA' WHERE FCMToken = ? AND UserID <> ?", [FCMToken, UserID],
+        (err) => { if (err) console.error('FCM token release failed:', err.message); resolve(); }));
+}
+
+async function updateFCMToken(FCMToken, UserID) {
+    // One phone = one account for pushes (otherwise broadcasts arrive twice).
+    if (FCMToken && FCMToken !== 'NA') await releaseTokenFromOthers(FCMToken, UserID);
     try {
         return new Promise(function (resolve, reject) {
 
