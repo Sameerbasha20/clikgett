@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -242,7 +243,7 @@ class _DeliveredTimeBannerState extends State<DeliveredTimeBanner> with TickerPr
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       _chip(),
       const SizedBox(height: 6),
-      Text('Delivered in just', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w800, fontStyle: FontStyle.italic, color: _ink, height: 1.1)),
+      Text(AppText.t('tracking.delivered_in_just', 'Delivered in just'), style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w800, fontStyle: FontStyle.italic, color: _ink, height: 1.1)),
       const SizedBox(height: 4),
       ScaleTransition(
         scale: pop,
@@ -250,12 +251,12 @@ class _DeliveredTimeBannerState extends State<DeliveredTimeBanner> with TickerPr
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
           decoration: BoxDecoration(color: const Color(0xFFFDE047), borderRadius: BorderRadius.circular(10)),
-          child: Text('$mins min${mins == 1 ? '' : 's'}!',
+          child: Text(AppText.t('tracking.min', '{mins} min{s}!', {'mins': mins, 's': mins == 1 ? '' : 's'}),
               style: GoogleFonts.poppins(fontSize: 22, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic, color: _greenDark, height: 1.2)),
         ),
       ),
       const SizedBox(height: 6),
-      Text('Enjoy! Thanks for shopping with ClikGett.', style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFF334155))),
+      Text(AppText.t('tracking.enjoy_thanks_for_shopping_with', 'Enjoy! Thanks for shopping with ClikGett.'), style: GoogleFonts.poppins(fontSize: 12, color: const Color(0xFF334155))),
     ]);
   }
 
@@ -341,7 +342,7 @@ class _DeliveredTimeBannerState extends State<DeliveredTimeBanner> with TickerPr
     return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
       _rise(0.15, _chip()),
       const SizedBox(height: 6),
-      _rise(0.25, Text('Delivered in ${_duration(mins).text}',
+      _rise(0.25, Text(AppText.t('tracking.delivered_in', 'Delivered in {value}', {'value': _duration(mins).text}),
           style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w800, fontStyle: FontStyle.italic, color: _ink, height: 1.15))),
       const SizedBox(height: 6),
       _rise(0.4, FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: AnimatedBuilder(
@@ -377,12 +378,12 @@ class _DeliveredTimeBannerState extends State<DeliveredTimeBanner> with TickerPr
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.info_rounded, size: 16, color: _orangeDark),
             const SizedBox(width: 5),
-            Text('Sorry for the delay!', style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w700, color: _orangeDark)),
+            Text(AppText.t('tracking.sorry_for_the_delay', 'Sorry for the delay!'), style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w700, color: _orangeDark)),
           ]),
         ),
       ))),
       const SizedBox(height: 6),
-      _rise(0.55, Text('We appreciate your patience and thank you for shopping with ClikGett.',
+      _rise(0.55, Text(AppText.t('tracking.we_appreciate_your_patience_and', 'We appreciate your patience and thank you for shopping with ClikGett.'),
           style: GoogleFonts.poppins(fontSize: 11.5, color: const Color(0xFF334155), height: 1.3))),
     ]);
   }

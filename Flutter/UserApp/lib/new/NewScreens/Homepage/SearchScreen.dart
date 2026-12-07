@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/number_format.dart';
 import 'dart:async';
@@ -223,7 +224,7 @@ class _SearchScreenState extends State<SearchScreen> {
             style: GoogleFonts.poppins(fontSize: 14, color: tColor),
             decoration: InputDecoration(
               border: InputBorder.none,
-              hintText: 'Search for products',
+              hintText: AppText.t('search.search_for_products', 'Search for products'),
               hintStyle: GoogleFonts.poppins(fontSize: 14, color: grey70),
               prefixIcon: const Icon(Icons.search_rounded, color: tColor3),
               suffixIcon: _query.text.isEmpty
@@ -273,7 +274,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Categories', style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w700, color: tColor3, letterSpacing: 0.4)),
+        Text(AppText.t('search.categories', 'Categories'), style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w700, color: tColor3, letterSpacing: 0.4)),
         const SizedBox(height: 8),
         for (final c in _categoryHits)
           Padding(
@@ -329,7 +330,7 @@ class _SearchScreenState extends State<SearchScreen> {
         if (i == _suggestions.length) {
           return ListTile(
             leading: const Icon(Icons.search_rounded, color: primaryDark),
-            title: Text('See all results for "${_query.text.trim()}"',
+            title: Text(AppText.t('search.see_all_results_for', 'See all results for "{value}"', {'value': _query.text.trim()}),
                 style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w600, color: primaryDark)),
             onTap: () => _search(_query.text),
           );
@@ -374,7 +375,7 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           const Icon(Icons.search_off_rounded, size: 52, color: grey70),
           const SizedBox(height: 10),
-          Text('No results for "$_resultsFor"',
+          Text(AppText.t('search.no_results_for', 'No results for "{results_for}"', {'results_for': _resultsFor}),
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600, color: tColor)),
           const SizedBox(height: 16),
@@ -391,7 +392,7 @@ class _SearchScreenState extends State<SearchScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-            child: Text('${results.length} results for "$_resultsFor"',
+            child: Text(AppText.t('search.results_for', '{length} results for "{results_for}"', {'length': results.length, 'results_for': _resultsFor}),
                 style: GoogleFonts.poppins(fontSize: 13, color: tColor3)),
           ),
         ),
@@ -405,7 +406,7 @@ class _SearchScreenState extends State<SearchScreen> {
     return CustomScrollView(
       slivers: [
         if (_recent.isNotEmpty) ...[
-          SliverToBoxAdapter(child: _heading('Recent searches', action: TextButton(onPressed: _clearRecent, child: const Text('Clear')))),
+          SliverToBoxAdapter(child: _heading('Recent searches', action: TextButton(onPressed: _clearRecent, child: Text(AppText.t('search.clear', 'Clear'))))),
           SliverToBoxAdapter(child: _chips(_recent, Icons.history_rounded)),
         ],
         if (_popular.isNotEmpty) ...[

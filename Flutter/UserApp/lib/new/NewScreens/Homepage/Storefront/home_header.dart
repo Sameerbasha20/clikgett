@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/number_format.dart';
 import 'dart:async';
 import 'package:fav_app/new/Constants/colors.dart';
@@ -19,7 +20,7 @@ Future<bool> _requireLogin(BuildContext context, String reason) async {
   final token = await CommonServices.getToken();
   if (token.isNotEmpty) return true;
   if (!context.mounted) return false;
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Please login to $reason')));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppText.t('home.please_login_to', 'Please login to {reason}', {'reason': reason}))));
   Navigator.of(context).push(MaterialPageRoute(builder: (_) => Login()));
   return false;
 }
@@ -135,7 +136,7 @@ Future<void> showDeliveryAddressPicker(BuildContext context) async {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                child: Text('Select delivery address',
+                child: Text(AppText.t('home.select_delivery_address', 'Select delivery address'),
                     style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700, color: tColor)),
               ),
               Flexible(
@@ -144,7 +145,7 @@ Future<void> showDeliveryAddressPicker(BuildContext context) async {
                   if (list.isEmpty) {
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      child: Text('You have no saved addresses yet.',
+                      child: Text(AppText.t('home.you_have_no_saved_addresses_yet', 'You have no saved addresses yet.'),
                           style: GoogleFonts.poppins(fontSize: 13, color: tColor3)),
                     );
                   }
@@ -184,7 +185,7 @@ Future<void> showDeliveryAddressPicker(BuildContext context) async {
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.add_location_alt_outlined, color: primary),
-                title: Text('Add or manage addresses',
+                title: Text(AppText.t('home.add_or_manage_addresses', 'Add or manage addresses'),
                     style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: primaryDark)),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -272,7 +273,7 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
                       children: [
                         const Icon(Icons.search_rounded, color: tColor3, size: 22),
                         const SizedBox(width: 8),
-                        Text('Search ', style: GoogleFonts.poppins(fontSize: 13.5, height: 1.2, color: grey70)),
+                        Text(AppText.t('home.search', 'Search '), style: GoogleFonts.poppins(fontSize: 13.5, height: 1.2, color: grey70)),
                         Expanded(
                           child: IgnorePointer(
                             child: _RotatingHint(key: ValueKey(shownHints.join('|')), hints: shownHints),
@@ -302,7 +303,7 @@ class StickySearchBarDelegate extends SliverPersistentHeaderDelegate {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                         decoration: BoxDecoration(color: red, borderRadius: BorderRadius.circular(6)),
-                        child: Text('NEW', style: GoogleFonts.poppins(fontSize: 7.5, fontWeight: FontWeight.w800, color: white)),
+                        child: Text(AppText.t('home.new', 'NEW'), style: GoogleFonts.poppins(fontSize: 7.5, fontWeight: FontWeight.w800, color: white)),
                       ),
                     ),
                   ]),

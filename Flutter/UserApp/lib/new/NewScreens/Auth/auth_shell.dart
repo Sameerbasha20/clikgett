@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/validators.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/imageslist.dart';
@@ -80,8 +81,8 @@ class AuthShell extends StatelessWidget {
                 child: Image.asset(logo, fit: BoxFit.cover),
               ),
               const SizedBox(height: 12),
-              Text('ClikGett', style: GoogleFonts.poppins(fontSize: 28, fontWeight: FontWeight.w800, color: white, letterSpacing: 0.3)),
-              Text('Fresh groceries at your door in minutes',
+              Text(AppText.t('signup.clikgett', 'ClikGett'), style: GoogleFonts.poppins(fontSize: 28, fontWeight: FontWeight.w800, color: white, letterSpacing: 0.3)),
+              Text(AppText.t('signup.fresh_groceries_at_your_door_in', 'Fresh groceries at your door in minutes'),
                   style: GoogleFonts.poppins(fontSize: 13, color: white.withOpacity(0.88))),
             ]),
           ),

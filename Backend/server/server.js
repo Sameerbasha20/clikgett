@@ -50,6 +50,7 @@ const AdminTimingRouter = require('./routes/AdminTiming');
 const salesRouter = require('./routes/Sales');
 const promotionsRouter = require('./routes/Promotions');
 const scheduledNotificationsRouter = require('./routes/ScheduledNotifications');
+const appTextsRouter = require('./routes/AppTexts');
 const rewardsRouter = require('./routes/Rewards');
 const buyMoreRouter = require('./routes/BuyMore');
 const restrictionsRouter = require('./routes/ProductRestrictions');
@@ -163,6 +164,7 @@ try {
     app.use('/api/sales', salesRouter);
     app.use('/api/promotions', promotionsRouter);
     app.use('/api/scheduled-notifications', scheduledNotificationsRouter);
+    app.use('/api/app-texts', appTextsRouter);
     app.use('/api/rewards', rewardsRouter);
     app.use('/api/milestones', rewardsRouter);
     app.use('/api/buymore', buyMoreRouter);

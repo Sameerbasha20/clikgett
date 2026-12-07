@@ -1,0 +1,3359 @@
+{
+ "note": "Made by server/tools/extract_app_texts.js from the app code. Do not edit by hand.",
+ "texts": [
+  {
+   "key": "common.buy_1",
+   "section": "Everywhere",
+   "label": "Buy 1",
+   "default": "Buy 1"
+  },
+  {
+   "key": "common.buy_2",
+   "section": "Everywhere",
+   "label": "Buy 2",
+   "default": "Buy 2"
+  },
+  {
+   "key": "common.choose_quantity",
+   "section": "Everywhere",
+   "label": "Choose quantity",
+   "default": "Choose Quantity"
+  },
+  {
+   "key": "common.maximum_quantity_reached",
+   "section": "Everywhere",
+   "label": "Maximum quantity reached",
+   "default": "Maximum quantity reached"
+  },
+  {
+   "key": "common.no_notifications_found",
+   "section": "Everywhere",
+   "label": "No notifications found",
+   "default": "No Notifications Found"
+  },
+  {
+   "key": "common.notifications",
+   "section": "Everywhere",
+   "label": "Notifications",
+   "default": "Notifications"
+  },
+  {
+   "key": "common.only_available_in_stock",
+   "section": "Everywhere",
+   "label": "Only available in stock",
+   "default": "Only {current_cart_qty} available in stock"
+  },
+  {
+   "key": "common.our_app_lower",
+   "section": "Everywhere",
+   "label": "Our app lower",
+   "default": "Our app: {percent}% lower"
+  },
+  {
+   "key": "common.out",
+   "section": "Everywhere",
+   "label": "Out",
+   "default": "Out"
+  },
+  {
+   "key": "common.save",
+   "section": "Everywhere",
+   "label": "Save",
+   "default": "Save {savings}"
+  },
+  {
+   "key": "common.select_option",
+   "section": "Everywhere",
+   "label": "Select option",
+   "default": "Select Option"
+  },
+  {
+   "key": "common.this_item_is_out_of_stock",
+   "section": "Everywhere",
+   "label": "This item is out of stock",
+   "default": "This item is out of stock"
+  },
+  {
+   "key": "common.view_cart",
+   "section": "Everywhere",
+   "label": "View cart",
+   "default": "View cart"
+  },
+  {
+   "key": "common.view_order",
+   "section": "Everywhere",
+   "label": "View order",
+   "default": "View order #{order_id}"
+  },
+  {
+   "key": "signup.clikgett",
+   "section": "Sign-up and login",
+   "label": "Clikgett",
+   "default": "ClikGett"
+  },
+  {
+   "key": "signup.continue_as_guest",
+   "section": "Sign-up and login",
+   "label": "Continue as guest",
+   "default": "Continue as guest"
+  },
+  {
+   "key": "signup.create_your_account",
+   "section": "Sign-up and login",
+   "label": "Create your account",
+   "default": "Create your account"
+  },
+  {
+   "key": "signup.didn_t_receive_code",
+   "section": "Sign-up and login",
+   "label": "Didn t receive code",
+   "default": "Didn’t receive code ?"
+  },
+  {
+   "key": "signup.enter_the_code",
+   "section": "Sign-up and login",
+   "label": "Enter the code",
+   "default": "Enter the code"
+  },
+  {
+   "key": "signup.fresh_groceries_at_your_door_in",
+   "section": "Sign-up and login",
+   "label": "Fresh groceries at your door in",
+   "default": "Fresh groceries at your door in minutes"
+  },
+  {
+   "key": "signup.full_name",
+   "section": "Sign-up and login",
+   "label": "Full name",
+   "default": "Full name"
+  },
+  {
+   "key": "signup.groceries_essentials_and_prints",
+   "section": "Sign-up and login",
+   "label": "Groceries essentials and prints",
+   "default": "Groceries, essentials and prints, delivered in minutes."
+  },
+  {
+   "key": "signup.have_a_referral_code",
+   "section": "Sign-up and login",
+   "label": "Have a referral code",
+   "default": "Have a referral code?"
+  },
+  {
+   "key": "signup.i_agree_to_the",
+   "section": "Sign-up and login",
+   "label": "I agree to the",
+   "default": "I agree to the "
+  },
+  {
+   "key": "signup.invalid_otp",
+   "section": "Sign-up and login",
+   "label": "Invalid otp",
+   "default": "Invalid Otp"
+  },
+  {
+   "key": "signup.log_in_with_your_mobile_number_we_ll",
+   "section": "Sign-up and login",
+   "label": "Log in with your mobile number we ll",
+   "default": "Log in with your mobile number. We'll send you a one-time code."
+  },
+  {
+   "key": "signup.mobile_number",
+   "section": "Sign-up and login",
+   "label": "Mobile number",
+   "default": "Mobile number"
+  },
+  {
+   "key": "signup.please_accept_the_terms_and",
+   "section": "Sign-up and login",
+   "label": "Please accept the terms and",
+   "default": "Please accept the Terms and Conditions"
+  },
+  {
+   "key": "signup.please_enter_otp",
+   "section": "Sign-up and login",
+   "label": "Please enter otp",
+   "default": "Please Enter Otp"
+  },
+  {
+   "key": "signup.referral_code_optional",
+   "section": "Sign-up and login",
+   "label": "Referral code optional",
+   "default": "Referral code (optional)"
+  },
+  {
+   "key": "signup.resend",
+   "section": "Sign-up and login",
+   "label": "Resend",
+   "default": "Resend"
+  },
+  {
+   "key": "signup.resend_otp_in",
+   "section": "Sign-up and login",
+   "label": "Resend otp in",
+   "default": "Resend OTP In "
+  },
+  {
+   "key": "signup.send_otp",
+   "section": "Sign-up and login",
+   "label": "Send otp",
+   "default": "Send OTP"
+  },
+  {
+   "key": "signup.sign_up",
+   "section": "Sign-up and login",
+   "label": "Sign up",
+   "default": "Sign up"
+  },
+  {
+   "key": "signup.terms_conditions",
+   "section": "Sign-up and login",
+   "label": "Terms conditions",
+   "default": "Terms & Conditions"
+  },
+  {
+   "key": "signup.verify_otp",
+   "section": "Sign-up and login",
+   "label": "Verify otp",
+   "default": "Verify OTP"
+  },
+  {
+   "key": "signup.we_sent_a_digit_code_to",
+   "section": "Sign-up and login",
+   "label": "We sent a digit code to",
+   "default": "We sent a {otp_length}-digit code to {shown}"
+  },
+  {
+   "key": "signup.welcome_back",
+   "section": "Sign-up and login",
+   "label": "Welcome back",
+   "default": "Welcome back 👋"
+  },
+  {
+   "key": "signup.wrong_number_change_it",
+   "section": "Sign-up and login",
+   "label": "Wrong number change it",
+   "default": "Wrong number? Change it"
+  },
+  {
+   "key": "signup.your_number_is_only_used_to_log_in",
+   "section": "Sign-up and login",
+   "label": "Your number is only used to log in",
+   "default": "Your number is only used to log in and to update you about orders."
+  },
+  {
+   "key": "promise.every_order_every_day",
+   "section": "Our promise (sign-up)",
+   "label": "Every order every day",
+   "default": "Every order, every day."
+  },
+  {
+   "key": "promise.our_promise_to_you",
+   "section": "Our promise (sign-up)",
+   "label": "Our promise to you",
+   "default": "Our promise\nto you"
+  },
+  {
+   "key": "promise.start_shopping",
+   "section": "Our promise (sign-up)",
+   "label": "Start shopping",
+   "default": "Start shopping"
+  },
+  {
+   "key": "promise.welcome_to_clikgett",
+   "section": "Our promise (sign-up)",
+   "label": "Welcome to clikgett",
+   "default": "Welcome to ClikGett"
+  },
+  {
+   "key": "home.add_or_manage_addresses",
+   "section": "Home screen",
+   "label": "Add or manage addresses",
+   "default": "Add or manage addresses"
+  },
+  {
+   "key": "home.bestsellers",
+   "section": "Home screen",
+   "label": "Bestsellers",
+   "default": "Bestsellers"
+  },
+  {
+   "key": "home.buy_more_save_more",
+   "section": "Home screen",
+   "label": "Buy more save more",
+   "default": "Buy more, save more"
+  },
+  {
+   "key": "home.categories",
+   "section": "Home screen",
+   "label": "Categories",
+   "default": "Categories"
+  },
+  {
+   "key": "home.lower_than_other_apps",
+   "section": "Home screen",
+   "label": "Lower than other apps",
+   "default": "Lower than other apps"
+  },
+  {
+   "key": "home.new",
+   "section": "Home screen",
+   "label": "New",
+   "default": "NEW"
+  },
+  {
+   "key": "home.no_bulk_offers_right_now",
+   "section": "Home screen",
+   "label": "No bulk offers right now",
+   "default": "No bulk offers right now"
+  },
+  {
+   "key": "home.no_categories_found",
+   "section": "Home screen",
+   "label": "No categories found",
+   "default": "No Categories Found"
+  },
+  {
+   "key": "home.order_with_a_photo",
+   "section": "Home screen",
+   "label": "Order with a photo",
+   "default": "Order with a photo"
+  },
+  {
+   "key": "home.please_login_to",
+   "section": "Home screen",
+   "label": "Please login to",
+   "default": "Please login to {reason}"
+  },
+  {
+   "key": "home.please_login_to_order_with_a_photo",
+   "section": "Home screen",
+   "label": "Please login to order with a photo",
+   "default": "Please login to order with a photo"
+  },
+  {
+   "key": "home.please_login_to_see_your_orders_and",
+   "section": "Home screen",
+   "label": "Please login to see your orders and",
+   "default": "Please login to see your orders and profile"
+  },
+  {
+   "key": "home.popular_in",
+   "section": "Home screen",
+   "label": "Popular in",
+   "default": "Popular in {name}"
+  },
+  {
+   "key": "home.previously_bought",
+   "section": "Home screen",
+   "label": "Previously bought",
+   "default": "Previously bought"
+  },
+  {
+   "key": "home.print",
+   "section": "Home screen",
+   "label": "Print",
+   "default": "Print"
+  },
+  {
+   "key": "home.retry",
+   "section": "Home screen",
+   "label": "Retry",
+   "default": "Retry"
+  },
+  {
+   "key": "home.same_items_better_prices_on_clikgett",
+   "section": "Home screen",
+   "label": "Same items better prices on clikgett",
+   "default": "Same items, better prices on ClikGett"
+  },
+  {
+   "key": "home.search",
+   "section": "Home screen",
+   "label": "Search",
+   "default": "Search "
+  },
+  {
+   "key": "home.select_delivery_address",
+   "section": "Home screen",
+   "label": "Select delivery address",
+   "default": "Select delivery address"
+  },
+  {
+   "key": "home.shop_by_category",
+   "section": "Home screen",
+   "label": "Shop by category",
+   "default": "Shop by category"
+  },
+  {
+   "key": "home.snap_your_shopping_list_we_pack_it",
+   "section": "Home screen",
+   "label": "Snap your shopping list we pack it",
+   "default": "Snap your shopping list, we pack it for you"
+  },
+  {
+   "key": "home.sort",
+   "section": "Home screen",
+   "label": "Sort",
+   "default": "Sort"
+  },
+  {
+   "key": "home.sort_by",
+   "section": "Home screen",
+   "label": "Sort by",
+   "default": "Sort by"
+  },
+  {
+   "key": "home.start_shopping",
+   "section": "Home screen",
+   "label": "Start shopping",
+   "default": "Start shopping"
+  },
+  {
+   "key": "home.the_price_drops_when_you_add_more_to",
+   "section": "Home screen",
+   "label": "The price drops when you add more to",
+   "default": "The price drops when you add more to your cart"
+  },
+  {
+   "key": "home.you_have_no_saved_addresses_yet",
+   "section": "Home screen",
+   "label": "You have no saved addresses yet",
+   "default": "You have no saved addresses yet."
+  },
+  {
+   "key": "home.your_usuals_ready_to_add_again",
+   "section": "Home screen",
+   "label": "Your usuals ready to add again",
+   "default": "Your usuals, ready to add again"
+  },
+  {
+   "key": "search.categories",
+   "section": "Search",
+   "label": "Categories",
+   "default": "Categories"
+  },
+  {
+   "key": "search.clear",
+   "section": "Search",
+   "label": "Clear",
+   "default": "Clear"
+  },
+  {
+   "key": "search.no_results_for",
+   "section": "Search",
+   "label": "No results for",
+   "default": "No results for \"{results_for}\""
+  },
+  {
+   "key": "search.results_for",
+   "section": "Search",
+   "label": "Results for",
+   "default": "{length} results for \"{results_for}\""
+  },
+  {
+   "key": "search.search_for_products",
+   "section": "Search",
+   "label": "Search for products",
+   "default": "Search for products"
+  },
+  {
+   "key": "search.see_all_results_for",
+   "section": "Search",
+   "label": "See all results for",
+   "default": "See all results for \"{value}\""
+  },
+  {
+   "key": "product.add",
+   "section": "Product page",
+   "label": "Add",
+   "default": "Add"
+  },
+  {
+   "key": "product.add_to_cart",
+   "section": "Product page",
+   "label": "Add to cart",
+   "default": "Add to Cart"
+  },
+  {
+   "key": "product.add_to_cart_2",
+   "section": "Product page",
+   "label": "Add to cart 2",
+   "default": "Add To Cart"
+  },
+  {
+   "key": "product.also_known_as",
+   "section": "Product page",
+   "label": "Also known as",
+   "default": "Also known as: "
+  },
+  {
+   "key": "product.choose_variant",
+   "section": "Product page",
+   "label": "Choose variant",
+   "default": "Choose Variant"
+  },
+  {
+   "key": "product.description",
+   "section": "Product page",
+   "label": "Description",
+   "default": "Description"
+  },
+  {
+   "key": "product.expire_date",
+   "section": "Product page",
+   "label": "Expire date",
+   "default": "Expire Date: {expiry_date}"
+  },
+  {
+   "key": "product.item_total",
+   "section": "Product page",
+   "label": "Item total",
+   "default": "Item Total"
+  },
+  {
+   "key": "product.items",
+   "section": "Product page",
+   "label": "Items",
+   "default": "{count} Items"
+  },
+  {
+   "key": "product.maximum_quantity_reached",
+   "section": "Product page",
+   "label": "Maximum quantity reached",
+   "default": "Maximum quantity reached"
+  },
+  {
+   "key": "product.no_images_available",
+   "section": "Product page",
+   "label": "No images available",
+   "default": "No Images Available"
+  },
+  {
+   "key": "product.no_product_details_found",
+   "section": "Product page",
+   "label": "No product details found",
+   "default": "No Product Details Found"
+  },
+  {
+   "key": "product.off",
+   "section": "Product page",
+   "label": "Off",
+   "default": "{off_percent}% OFF"
+  },
+  {
+   "key": "product.off_2",
+   "section": "Product page",
+   "label": "Off 2",
+   "default": "{value}% OFF"
+  },
+  {
+   "key": "product.out",
+   "section": "Product page",
+   "label": "Out",
+   "default": "Out"
+  },
+  {
+   "key": "product.out_of_stock",
+   "section": "Product page",
+   "label": "Out of stock",
+   "default": "Out of Stock"
+  },
+  {
+   "key": "product.please_login_to_add_items_to_your",
+   "section": "Product page",
+   "label": "Please login to add items to your",
+   "default": "Please login to add items to your cart"
+  },
+  {
+   "key": "product.quantity_not_available",
+   "section": "Product page",
+   "label": "Quantity not available",
+   "default": "Quantity not available"
+  },
+  {
+   "key": "product.select_a_quantity",
+   "section": "Product page",
+   "label": "Select a quantity",
+   "default": "Select A Quantity"
+  },
+  {
+   "key": "product.similar_products",
+   "section": "Product page",
+   "label": "Similar products",
+   "default": "Similar products"
+  },
+  {
+   "key": "product.view_cart",
+   "section": "Product page",
+   "label": "View cart",
+   "default": "View Cart"
+  },
+  {
+   "key": "card.add_to_cart",
+   "section": "Product cards",
+   "label": "Add to cart",
+   "default": "Add to cart"
+  },
+  {
+   "key": "card.added",
+   "section": "Product cards",
+   "label": "Added",
+   "default": "Added"
+  },
+  {
+   "key": "card.added_to_cart",
+   "section": "Product cards",
+   "label": "Added to cart",
+   "default": "{label} added to cart"
+  },
+  {
+   "key": "card.buy",
+   "section": "Product cards",
+   "label": "Buy",
+   "default": "Buy {quantity}"
+  },
+  {
+   "key": "card.buy_more_pay_less_per_pack",
+   "section": "Product cards",
+   "label": "Buy more pay less per pack",
+   "default": "Buy more, pay less per pack{each}"
+  },
+  {
+   "key": "card.buy_more_save_more",
+   "section": "Product cards",
+   "label": "Buy more save more",
+   "default": "BUY MORE, SAVE MORE"
+  },
+  {
+   "key": "card.buy_more_save_more_2",
+   "section": "Product cards",
+   "label": "Buy more save more 2",
+   "default": "Buy more, save more"
+  },
+  {
+   "key": "card.chilled",
+   "section": "Product cards",
+   "label": "Chilled",
+   "default": "🧊 Chilled"
+  },
+  {
+   "key": "card.choose_a_pack_size",
+   "section": "Product cards",
+   "label": "Choose a pack size",
+   "default": "Choose a pack size"
+  },
+  {
+   "key": "card.each",
+   "section": "Product cards",
+   "label": "Each",
+   "default": "{quantity} each"
+  },
+  {
+   "key": "card.member_price",
+   "section": "Product cards",
+   "label": "Member price",
+   "default": "Member price"
+  },
+  {
+   "key": "card.mrp",
+   "section": "Product cards",
+   "label": "Mrp",
+   "default": "MRP {mrp}"
+  },
+  {
+   "key": "card.off",
+   "section": "Product cards",
+   "label": "Off",
+   "default": "{discount_percent}%\nOFF"
+  },
+  {
+   "key": "card.only_available",
+   "section": "Product cards",
+   "label": "Only available",
+   "default": "Only {max_allowed} available"
+  },
+  {
+   "key": "card.only_available_2",
+   "section": "Product cards",
+   "label": "Only available 2",
+   "default": "Only {max_qty} available"
+  },
+  {
+   "key": "card.only_left",
+   "section": "Product cards",
+   "label": "Only left",
+   "default": "Only {few_left} left"
+  },
+  {
+   "key": "card.out_of_stock",
+   "section": "Product cards",
+   "label": "Out of stock",
+   "default": "Out of stock"
+  },
+  {
+   "key": "card.pick_a_pack_and_add_it_to_your_cart",
+   "section": "Product cards",
+   "label": "Pick a pack and add it to your cart",
+   "default": "Pick a pack and add it to your cart"
+  },
+  {
+   "key": "card.please_login_to_add_items_to_your",
+   "section": "Product cards",
+   "label": "Please login to add items to your",
+   "default": "Please login to add items to your cart"
+  },
+  {
+   "key": "card.retry",
+   "section": "Product cards",
+   "label": "Retry",
+   "default": "Retry"
+  },
+  {
+   "key": "card.save",
+   "section": "Product cards",
+   "label": "Save",
+   "default": "Save {total}"
+  },
+  {
+   "key": "card.save_2",
+   "section": "Product cards",
+   "label": "Save 2",
+   "default": "Save {saving}"
+  },
+  {
+   "key": "card.see_all",
+   "section": "Product cards",
+   "label": "See all",
+   "default": "See all"
+  },
+  {
+   "key": "cart.add_items_from_the_store_to_place_an",
+   "section": "Cart",
+   "label": "Add items from the store to place an",
+   "default": "Add items from the store to place an order."
+  },
+  {
+   "key": "cart.add_more_to_get_cashback_with_the",
+   "section": "Cart",
+   "label": "Add more to get cashback with the",
+   "default": "Add {welcome_amount_needed} more to get {welcome_next_discount} cashback with the welcome offer 🎉"
+  },
+  {
+   "key": "cart.add_more_to_unlock",
+   "section": "Cart",
+   "label": "Add more to unlock",
+   "default": "Add more to unlock"
+  },
+  {
+   "key": "cart.add_more_to_unlock_2",
+   "section": "Cart",
+   "label": "Add more to unlock 2",
+   "default": "Add {amount_needed} more to unlock"
+  },
+  {
+   "key": "cart.add_tip",
+   "section": "Cart",
+   "label": "Add tip",
+   "default": "Add tip"
+  },
+  {
+   "key": "cart.amount",
+   "section": "Cart",
+   "label": "Amount",
+   "default": "Amount"
+  },
+  {
+   "key": "cart.apply",
+   "section": "Cart",
+   "label": "Apply",
+   "default": "Apply"
+  },
+  {
+   "key": "cart.apply_2",
+   "section": "Cart",
+   "label": "Apply 2",
+   "default": "APPLY"
+  },
+  {
+   "key": "cart.checkout",
+   "section": "Cart",
+   "label": "Checkout",
+   "default": "Checkout"
+  },
+  {
+   "key": "cart.clear_cart",
+   "section": "Cart",
+   "label": "Clear cart",
+   "default": "Clear cart"
+  },
+  {
+   "key": "cart.clear_cart_2",
+   "section": "Cart",
+   "label": "Clear cart 2",
+   "default": "Clear cart?"
+  },
+  {
+   "key": "cart.could_not_apply_the_coupon_please",
+   "section": "Cart",
+   "label": "Could not apply the coupon please",
+   "default": "Could not apply the coupon. Please try again."
+  },
+  {
+   "key": "cart.could_not_load_your_cart",
+   "section": "Cart",
+   "label": "Could not load your cart",
+   "default": "Could not load your cart"
+  },
+  {
+   "key": "cart.could_not_open_the_payment_page",
+   "section": "Cart",
+   "label": "Could not open the payment page",
+   "default": "Could not open the payment page"
+  },
+  {
+   "key": "cart.coupon_applied_you_save",
+   "section": "Cart",
+   "label": "Coupon applied you save",
+   "default": "Coupon applied. You save {coupon_discount}"
+  },
+  {
+   "key": "cart.coupon_available_for_this_order",
+   "section": "Cart",
+   "label": "Coupon available for this order",
+   "default": "{length} coupon{s} available for this order"
+  },
+  {
+   "key": "cart.coupons",
+   "section": "Cart",
+   "label": "Coupons",
+   "default": "Coupons"
+  },
+  {
+   "key": "cart.custom_tip",
+   "section": "Cart",
+   "label": "Custom tip",
+   "default": "Custom tip"
+  },
+  {
+   "key": "cart.edit",
+   "section": "Cart",
+   "label": "Edit",
+   "default": "Edit"
+  },
+  {
+   "key": "cart.enter_coupon_code",
+   "section": "Cart",
+   "label": "Enter coupon code",
+   "default": "Enter coupon code"
+  },
+  {
+   "key": "cart.how_would_you_like_to_pay",
+   "section": "Cart",
+   "label": "How would you like to pay",
+   "default": "How would you like to pay?"
+  },
+  {
+   "key": "cart.keep_items",
+   "section": "Cart",
+   "label": "Keep items",
+   "default": "Keep items"
+  },
+  {
+   "key": "cart.minimum_order_is_add_more_to_place",
+   "section": "Cart",
+   "label": "Minimum order is add more to place",
+   "default": "Minimum order is {min_order_value}. Add {amount_for_min_order} more to place your order."
+  },
+  {
+   "key": "cart.next_choose_their_address",
+   "section": "Cart",
+   "label": "Next choose their address",
+   "default": "Next: choose their address"
+  },
+  {
+   "key": "cart.no_coupons_right_now",
+   "section": "Cart",
+   "label": "No coupons right now",
+   "default": "No coupons right now."
+  },
+  {
+   "key": "cart.no_tip",
+   "section": "Cart",
+   "label": "No tip",
+   "default": "No tip"
+  },
+  {
+   "key": "cart.on_this_order",
+   "section": "Cart",
+   "label": "On this order",
+   "default": " on this order"
+  },
+  {
+   "key": "cart.online_payment_is_not_available",
+   "section": "Cart",
+   "label": "Online payment is not available",
+   "default": "Online payment is not available right now. Please try again later."
+  },
+  {
+   "key": "cart.only_available",
+   "section": "Cart",
+   "label": "Only available",
+   "default": "Only {limit} available"
+  },
+  {
+   "key": "cart.ordering_for",
+   "section": "Cart",
+   "label": "Ordering for",
+   "default": "Ordering for"
+  },
+  {
+   "key": "cart.our_rider_will_call_them_and_deliver",
+   "section": "Cart",
+   "label": "Our rider will call them and deliver",
+   "default": "Our rider will call them and deliver to their address."
+  },
+  {
+   "key": "cart.pay_using",
+   "section": "Cart",
+   "label": "Pay using",
+   "default": "PAY USING"
+  },
+  {
+   "key": "cart.payment_was_not_completed_no_money",
+   "section": "Cart",
+   "label": "Payment was not completed no money",
+   "default": "Payment was not completed. No money was taken for this order."
+  },
+  {
+   "key": "cart.receiver_mobile_number",
+   "section": "Cart",
+   "label": "Receiver mobile number",
+   "default": "Receiver mobile number"
+  },
+  {
+   "key": "cart.receiver_name",
+   "section": "Cart",
+   "label": "Receiver name",
+   "default": "Receiver name"
+  },
+  {
+   "key": "cart.remove",
+   "section": "Cart",
+   "label": "Remove",
+   "default": "Remove"
+  },
+  {
+   "key": "cart.retry",
+   "section": "Cart",
+   "label": "Retry",
+   "default": "Retry"
+  },
+  {
+   "key": "cart.similar_to_your_items",
+   "section": "Cart",
+   "label": "Similar to your items",
+   "default": "Similar to your items"
+  },
+  {
+   "key": "cart.start_shopping",
+   "section": "Cart",
+   "label": "Start shopping",
+   "default": "Start shopping"
+  },
+  {
+   "key": "cart.the_full_tip_goes_to_the_person",
+   "section": "Cart",
+   "label": "The full tip goes to the person",
+   "default": "The full tip goes to the person delivering your order."
+  },
+  {
+   "key": "cart.the_receiver_s_name",
+   "section": "Cart",
+   "label": "The receiver s name",
+   "default": "the receiver's name"
+  },
+  {
+   "key": "cart.tip_can_be_at_most_1000",
+   "section": "Cart",
+   "label": "Tip can be at most 1000",
+   "default": "Tip can be at most ₹1000"
+  },
+  {
+   "key": "cart.total",
+   "section": "Cart",
+   "label": "Total",
+   "default": "TOTAL"
+  },
+  {
+   "key": "cart.use_clikgett_cash",
+   "section": "Cart",
+   "label": "Use clikgett cash",
+   "default": "Use ClikGett Cash"
+  },
+  {
+   "key": "cart.welcome_cashback_clikgett_cash_goes",
+   "section": "Cart",
+   "label": "Welcome cashback clikgett cash goes",
+   "default": "Welcome cashback{welcome_step}: {welcome_cashback} ClikGett Cash goes to your wallet after delivery"
+  },
+  {
+   "key": "cart.who_is_receiving_this_order",
+   "section": "Cart",
+   "label": "Who is receiving this order",
+   "default": "Who is receiving this order?"
+  },
+  {
+   "key": "cart.yay_you_saved",
+   "section": "Cart",
+   "label": "Yay you saved",
+   "default": "Yay! You saved "
+  },
+  {
+   "key": "cart.you_can_change_this_before_placing",
+   "section": "Cart",
+   "label": "You can change this before placing",
+   "default": "You can change this before placing the order."
+  },
+  {
+   "key": "cart.you_will_get_cashback_in_your",
+   "section": "Cart",
+   "label": "You will get cashback in your",
+   "default": "You will get {cashback_earned} cashback in your ClikGett Cash after delivery."
+  },
+  {
+   "key": "cart.your_cart_is_empty",
+   "section": "Cart",
+   "label": "Your cart is empty",
+   "default": "Your cart is empty"
+  },
+  {
+   "key": "checkout.arriving_by",
+   "section": "Checkout and payment",
+   "label": "Arriving by",
+   "default": "Arriving by "
+  },
+  {
+   "key": "checkout.arriving_soon",
+   "section": "Checkout and payment",
+   "label": "Arriving soon",
+   "default": "Arriving soon"
+  },
+  {
+   "key": "checkout.calendar",
+   "section": "Checkout and payment",
+   "label": "Calendar",
+   "default": "Calendar"
+  },
+  {
+   "key": "checkout.continue_shopping",
+   "section": "Checkout and payment",
+   "label": "Continue shopping",
+   "default": "Continue shopping"
+  },
+  {
+   "key": "checkout.deliver_now",
+   "section": "Checkout and payment",
+   "label": "Deliver now",
+   "default": "Deliver now"
+  },
+  {
+   "key": "checkout.item",
+   "section": "Checkout and payment",
+   "label": "Item",
+   "default": "{item_count} item{s}"
+  },
+  {
+   "key": "checkout.on_this_order",
+   "section": "Checkout and payment",
+   "label": "On this order",
+   "default": " on this order"
+  },
+  {
+   "key": "checkout.order",
+   "section": "Checkout and payment",
+   "label": "Order",
+   "default": "Order #{order_id}"
+  },
+  {
+   "key": "checkout.order_placed",
+   "section": "Checkout and payment",
+   "label": "Order placed",
+   "default": "Order placed!"
+  },
+  {
+   "key": "checkout.pick_a_day_slot",
+   "section": "Checkout and payment",
+   "label": "Pick a day slot",
+   "default": "Pick a day & slot"
+  },
+  {
+   "key": "checkout.pick_date",
+   "section": "Checkout and payment",
+   "label": "Pick date",
+   "default": "+ Pick Date"
+  },
+  {
+   "key": "checkout.right_away",
+   "section": "Checkout and payment",
+   "label": "Right away",
+   "default": "Right away"
+  },
+  {
+   "key": "checkout.schedule",
+   "section": "Checkout and payment",
+   "label": "Schedule",
+   "default": "Schedule"
+  },
+  {
+   "key": "checkout.scheduled_delivery",
+   "section": "Checkout and payment",
+   "label": "Scheduled delivery",
+   "default": "Scheduled delivery"
+  },
+  {
+   "key": "checkout.select_delivery_day",
+   "section": "Checkout and payment",
+   "label": "Select delivery day",
+   "default": "Select Delivery Day"
+  },
+  {
+   "key": "checkout.select_time_slot",
+   "section": "Checkout and payment",
+   "label": "Select time slot",
+   "default": "Select Time Slot"
+  },
+  {
+   "key": "checkout.thank_you_for_shopping_with_clikgett",
+   "section": "Checkout and payment",
+   "label": "Thank you for shopping with clikgett",
+   "default": "Thank you for shopping with ClikGett.\nWe're getting your items ready."
+  },
+  {
+   "key": "checkout.when_should_we_deliver",
+   "section": "Checkout and payment",
+   "label": "When should we deliver",
+   "default": "When should we deliver?"
+  },
+  {
+   "key": "checkout.you_saved",
+   "section": "Checkout and payment",
+   "label": "You saved",
+   "default": "You saved "
+  },
+  {
+   "key": "orders.browser",
+   "section": "My orders",
+   "label": "Browser",
+   "default": "BROWSER"
+  },
+  {
+   "key": "orders.cancelled_by_store",
+   "section": "My orders",
+   "label": "Cancelled by store",
+   "default": "Cancelled by store: {value}"
+  },
+  {
+   "key": "orders.cancelled_on",
+   "section": "My orders",
+   "label": "Cancelled on",
+   "default": "Cancelled on"
+  },
+  {
+   "key": "orders.check_your_internet_connection_and",
+   "section": "My orders",
+   "label": "Check your internet connection and",
+   "default": "Check your internet connection and try again."
+  },
+  {
+   "key": "orders.complete_orders_to_unlock_exclusive",
+   "section": "My orders",
+   "label": "Complete orders to unlock exclusive",
+   "default": "Complete orders to unlock exclusive milestone rewards & cashback!"
+  },
+  {
+   "key": "orders.could_not_open_the_receipt",
+   "section": "My orders",
+   "label": "Could not open the receipt",
+   "default": "Could not open the receipt"
+  },
+  {
+   "key": "orders.could_not_save_the_receipt_try",
+   "section": "My orders",
+   "label": "Could not save the receipt try",
+   "default": "Could not save the receipt. Try opening it in the browser."
+  },
+  {
+   "key": "orders.couldnt_load_the_invoice",
+   "section": "My orders",
+   "label": "Couldnt load the invoice",
+   "default": "Couldn't load the invoice"
+  },
+  {
+   "key": "orders.current",
+   "section": "My orders",
+   "label": "Current",
+   "default": "Current"
+  },
+  {
+   "key": "orders.every_delivered_order_counts_tap_the",
+   "section": "My orders",
+   "label": "Every delivered order counts tap the",
+   "default": "Every delivered order counts. Tap the card to see all rewards."
+  },
+  {
+   "key": "orders.invoice",
+   "section": "My orders",
+   "label": "Invoice",
+   "default": "Invoice"
+  },
+  {
+   "key": "orders.looks_like_you_haven_t_made_any",
+   "section": "My orders",
+   "label": "Looks like you haven t made any",
+   "default": "Looks like you haven’t made any orders in the past"
+  },
+  {
+   "key": "orders.looks_like_you_haven_t_made_your",
+   "section": "My orders",
+   "label": "Looks like you haven t made your",
+   "default": "Looks like you haven’t made your order yet"
+  },
+  {
+   "key": "orders.my_orders",
+   "section": "My orders",
+   "label": "My orders",
+   "default": "My Orders"
+  },
+  {
+   "key": "orders.my_rewards",
+   "section": "My orders",
+   "label": "My rewards",
+   "default": "My rewards"
+  },
+  {
+   "key": "orders.no_orders_found",
+   "section": "My orders",
+   "label": "No orders found",
+   "default": "No orders found"
+  },
+  {
+   "key": "orders.no_past_orders_found",
+   "section": "My orders",
+   "label": "No past orders found",
+   "default": "No past orders found"
+  },
+  {
+   "key": "orders.open",
+   "section": "My orders",
+   "label": "Open",
+   "default": "OPEN"
+  },
+  {
+   "key": "orders.open_in_browser",
+   "section": "My orders",
+   "label": "Open in browser",
+   "default": "Open in browser"
+  },
+  {
+   "key": "orders.order",
+   "section": "My orders",
+   "label": "Order",
+   "default": "Order #{order_sequence}"
+  },
+  {
+   "key": "orders.order_2",
+   "section": "My orders",
+   "label": "Order 2",
+   "default": "Order #{order_id}"
+  },
+  {
+   "key": "orders.order_id",
+   "section": "My orders",
+   "label": "Order id",
+   "default": "Order ID"
+  },
+  {
+   "key": "orders.order_milestone_rewards",
+   "section": "My orders",
+   "label": "Order milestone rewards",
+   "default": "Order Milestone Rewards"
+  },
+  {
+   "key": "orders.orders",
+   "section": "My orders",
+   "label": "Orders",
+   "default": "{total_orders} orders"
+  },
+  {
+   "key": "orders.orders_completed",
+   "section": "My orders",
+   "label": "Orders completed",
+   "default": "{milestone_name} · {total_orders} orders completed"
+  },
+  {
+   "key": "orders.page_of",
+   "section": "My orders",
+   "label": "Page of",
+   "default": "Page {page} of {pages}"
+  },
+  {
+   "key": "orders.past",
+   "section": "My orders",
+   "label": "Past",
+   "default": "Past"
+  },
+  {
+   "key": "orders.photo_order",
+   "section": "My orders",
+   "label": "Photo order",
+   "default": "Photo order"
+  },
+  {
+   "key": "orders.preparing_your_invoice",
+   "section": "My orders",
+   "label": "Preparing your invoice",
+   "default": "Preparing your invoice..."
+  },
+  {
+   "key": "orders.receipt_saved_as",
+   "section": "My orders",
+   "label": "Receipt saved as",
+   "default": "Receipt saved as {file_name}"
+  },
+  {
+   "key": "orders.status",
+   "section": "My orders",
+   "label": "Status",
+   "default": "Status"
+  },
+  {
+   "key": "orders.tap_to_view_details",
+   "section": "My orders",
+   "label": "Tap to view details",
+   "default": "Tap to view details"
+  },
+  {
+   "key": "orders.total_product",
+   "section": "My orders",
+   "label": "Total product",
+   "default": "Total Product"
+  },
+  {
+   "key": "orders.track_my_order",
+   "section": "My orders",
+   "label": "Track my order",
+   "default": "Track My Order"
+  },
+  {
+   "key": "orders.try_again",
+   "section": "My orders",
+   "label": "Try again",
+   "default": "Try again"
+  },
+  {
+   "key": "orders.unlocked",
+   "section": "My orders",
+   "label": "Unlocked",
+   "default": "{reward_name} unlocked!"
+  },
+  {
+   "key": "tracking.arriving_by",
+   "section": "Order tracking",
+   "label": "Arriving by",
+   "default": "Arriving by "
+  },
+  {
+   "key": "tracking.arriving_in_min",
+   "section": "Order tracking",
+   "label": "Arriving in min",
+   "default": "Arriving in {mins} min"
+  },
+  {
+   "key": "tracking.call",
+   "section": "Order tracking",
+   "label": "Call",
+   "default": "Call"
+  },
+  {
+   "key": "tracking.cancel_order",
+   "section": "Order tracking",
+   "label": "Cancel order",
+   "default": "Cancel order"
+  },
+  {
+   "key": "tracking.could_not_load_this_order",
+   "section": "Order tracking",
+   "label": "Could not load this order",
+   "default": "Could not load this order"
+  },
+  {
+   "key": "tracking.could_not_open_the_dialer",
+   "section": "Order tracking",
+   "label": "Could not open the dialer",
+   "default": "Could not open the dialer"
+  },
+  {
+   "key": "tracking.delivered_at",
+   "section": "Order tracking",
+   "label": "Delivered at",
+   "default": "Delivered at {delivered_at}"
+  },
+  {
+   "key": "tracking.delivered_in",
+   "section": "Order tracking",
+   "label": "Delivered in",
+   "default": "Delivered in {value}"
+  },
+  {
+   "key": "tracking.delivered_in_just",
+   "section": "Order tracking",
+   "label": "Delivered in just",
+   "default": "Delivered in just"
+  },
+  {
+   "key": "tracking.delivery_otp",
+   "section": "Order tracking",
+   "label": "Delivery otp",
+   "default": "Delivery OTP"
+  },
+  {
+   "key": "tracking.enjoy_thanks_for_shopping_with",
+   "section": "Order tracking",
+   "label": "Enjoy thanks for shopping with",
+   "default": "Enjoy! Thanks for shopping with ClikGett."
+  },
+  {
+   "key": "tracking.help",
+   "section": "Order tracking",
+   "label": "Help",
+   "default": "Help"
+  },
+  {
+   "key": "tracking.in_progress",
+   "section": "Order tracking",
+   "label": "In progress",
+   "default": "In progress"
+  },
+  {
+   "key": "tracking.invoice",
+   "section": "Order tracking",
+   "label": "Invoice",
+   "default": "Invoice"
+  },
+  {
+   "key": "tracking.min",
+   "section": "Order tracking",
+   "label": "Min",
+   "default": "{mins} min{s}!"
+  },
+  {
+   "key": "tracking.min_2",
+   "section": "Order tracking",
+   "label": "Min 2",
+   "default": "~{mins} min"
+  },
+  {
+   "key": "tracking.more",
+   "section": "Order tracking",
+   "label": "More",
+   "default": " more"
+  },
+  {
+   "key": "tracking.on_this_order",
+   "section": "Order tracking",
+   "label": "On this order",
+   "default": " on this order"
+  },
+  {
+   "key": "tracking.order_again",
+   "section": "Order tracking",
+   "label": "Order again",
+   "default": "Order again"
+  },
+  {
+   "key": "tracking.other",
+   "section": "Order tracking",
+   "label": "Other",
+   "default": "Other"
+  },
+  {
+   "key": "tracking.placed",
+   "section": "Order tracking",
+   "label": "Placed",
+   "default": "Placed {created_at}"
+  },
+  {
+   "key": "tracking.print",
+   "section": "Order tracking",
+   "label": "Print",
+   "default": "Print: {file_name}"
+  },
+  {
+   "key": "tracking.qty",
+   "section": "Order tracking",
+   "label": "Qty",
+   "default": "{unit}Qty {quantity}"
+  },
+  {
+   "key": "tracking.rate_order",
+   "section": "Order tracking",
+   "label": "Rate order",
+   "default": "Rate order"
+  },
+  {
+   "key": "tracking.reason_for_cancellation",
+   "section": "Order tracking",
+   "label": "Reason for cancellation",
+   "default": "Reason for cancellation"
+  },
+  {
+   "key": "tracking.removed_by_the_store_out_of_stock",
+   "section": "Order tracking",
+   "label": "Removed by the store out of stock",
+   "default": "Removed by the store (out of stock): {value}"
+  },
+  {
+   "key": "tracking.retry",
+   "section": "Order tracking",
+   "label": "Retry",
+   "default": "Retry"
+  },
+  {
+   "key": "tracking.share_this_otp_with_the_delivery",
+   "section": "Order tracking",
+   "label": "Share this otp with the delivery",
+   "default": "Share this OTP with the delivery partner only after checking that you have received all your items."
+  },
+  {
+   "key": "tracking.sorry_for_the_delay",
+   "section": "Order tracking",
+   "label": "Sorry for the delay",
+   "default": "Sorry for the delay!"
+  },
+  {
+   "key": "tracking.store",
+   "section": "Order tracking",
+   "label": "Store",
+   "default": "Store"
+  },
+  {
+   "key": "tracking.tell_us_why_you_are_cancelling",
+   "section": "Order tracking",
+   "label": "Tell us why you are cancelling",
+   "default": "Tell us why you are cancelling"
+  },
+  {
+   "key": "tracking.we_appreciate_your_patience_and",
+   "section": "Order tracking",
+   "label": "We appreciate your patience and",
+   "default": "We appreciate your patience and thank you for shopping with ClikGett."
+  },
+  {
+   "key": "tracking.why_are_you_cancelling",
+   "section": "Order tracking",
+   "label": "Why are you cancelling",
+   "default": "Why are you cancelling?"
+  },
+  {
+   "key": "tracking.you",
+   "section": "Order tracking",
+   "label": "You",
+   "default": "You"
+  },
+  {
+   "key": "tracking.you_can_cancel_for",
+   "section": "Order tracking",
+   "label": "You can cancel for",
+   "default": "You can cancel for "
+  },
+  {
+   "key": "tracking.you_saved",
+   "section": "Order tracking",
+   "label": "You saved",
+   "default": "You saved "
+  },
+  {
+   "key": "tracking.your_delivery_partner",
+   "section": "Order tracking",
+   "label": "Your delivery partner",
+   "default": "Your delivery partner"
+  },
+  {
+   "key": "photo.accept_place_order",
+   "section": "Photo orders",
+   "label": "Accept place order",
+   "default": "Accept & Place Order"
+  },
+  {
+   "key": "photo.add_a_photo",
+   "section": "Photo orders",
+   "label": "Add a photo",
+   "default": "Add a photo"
+  },
+  {
+   "key": "photo.camera_or_gallery",
+   "section": "Photo orders",
+   "label": "Camera or gallery",
+   "default": "Camera or gallery"
+  },
+  {
+   "key": "photo.cancel",
+   "section": "Photo orders",
+   "label": "Cancel",
+   "default": "Cancel"
+  },
+  {
+   "key": "photo.cancel_request",
+   "section": "Photo orders",
+   "label": "Cancel request",
+   "default": "Cancel request"
+  },
+  {
+   "key": "photo.cancel_this_request",
+   "section": "Photo orders",
+   "label": "Cancel this request",
+   "default": "Cancel this request?"
+  },
+  {
+   "key": "photo.cash_on_delivery_cod",
+   "section": "Photo orders",
+   "label": "Cash on delivery cod",
+   "default": "Cash on Delivery (COD)"
+  },
+  {
+   "key": "photo.choose_from_gallery",
+   "section": "Photo orders",
+   "label": "Choose from gallery",
+   "default": "Choose from gallery"
+  },
+  {
+   "key": "photo.choose_payment_method",
+   "section": "Photo orders",
+   "label": "Choose payment method",
+   "default": "Choose Payment Method"
+  },
+  {
+   "key": "photo.decline",
+   "section": "Photo orders",
+   "label": "Decline",
+   "default": "Decline"
+  },
+  {
+   "key": "photo.decline_proposal",
+   "section": "Photo orders",
+   "label": "Decline proposal",
+   "default": "Decline Proposal"
+  },
+  {
+   "key": "photo.delivery_charges",
+   "section": "Photo orders",
+   "label": "Delivery charges",
+   "default": "Delivery Charges"
+  },
+  {
+   "key": "photo.discounts_applied",
+   "section": "Photo orders",
+   "label": "Discounts applied",
+   "default": "Discounts Applied"
+  },
+  {
+   "key": "photo.e_g_price_too_high_item_missing",
+   "section": "Photo orders",
+   "label": "E g price too high item missing",
+   "default": "e.g., Price too high, item missing, found elsewhere..."
+  },
+  {
+   "key": "photo.edit",
+   "section": "Photo orders",
+   "label": "Edit",
+   "default": "Edit"
+  },
+  {
+   "key": "photo.failed_to_load_proposal_details",
+   "section": "Photo orders",
+   "label": "Failed to load proposal details",
+   "default": "Failed to load proposal details"
+  },
+  {
+   "key": "photo.final_proposal_total",
+   "section": "Photo orders",
+   "label": "Final proposal total",
+   "default": "Final Proposal Total"
+  },
+  {
+   "key": "photo.how_it_works",
+   "section": "Photo orders",
+   "label": "How it works",
+   "default": "How it works"
+  },
+  {
+   "key": "photo.items_prepared",
+   "section": "Photo orders",
+   "label": "Items prepared",
+   "default": "{item_count} items prepared"
+  },
+  {
+   "key": "photo.keep_it",
+   "section": "Photo orders",
+   "label": "Keep it",
+   "default": "Keep it"
+  },
+  {
+   "key": "photo.my_lists",
+   "section": "Photo orders",
+   "label": "My lists",
+   "default": "My lists"
+  },
+  {
+   "key": "photo.my_photo_orders",
+   "section": "Photo orders",
+   "label": "My photo orders",
+   "default": "My Photo Orders"
+  },
+  {
+   "key": "photo.new_request",
+   "section": "Photo orders",
+   "label": "New request",
+   "default": "New Request"
+  },
+  {
+   "key": "photo.no_photo_orders_yet",
+   "section": "Photo orders",
+   "label": "No photo orders yet",
+   "default": "No Photo Orders Yet"
+  },
+  {
+   "key": "photo.nothing_is_charged_now_you_confirm",
+   "section": "Photo orders",
+   "label": "Nothing is charged now you confirm",
+   "default": "Nothing is charged now. You confirm the price first."
+  },
+  {
+   "key": "photo.one_item_per_line",
+   "section": "Photo orders",
+   "label": "One item per line",
+   "default": "One item per line"
+  },
+  {
+   "key": "photo.one_item_per_line_add_brand_size_and",
+   "section": "Photo orders",
+   "label": "One item per line add brand size and",
+   "default": "One item per line. Add brand, size and quantity if you know them."
+  },
+  {
+   "key": "photo.online_payment_upi",
+   "section": "Photo orders",
+   "label": "Online payment upi",
+   "default": "Online Payment / UPI"
+  },
+  {
+   "key": "photo.order_by_photo",
+   "section": "Photo orders",
+   "label": "Order by photo",
+   "default": "Order by Photo"
+  },
+  {
+   "key": "photo.order_proposal",
+   "section": "Photo orders",
+   "label": "Order proposal",
+   "default": "Order Proposal"
+  },
+  {
+   "key": "photo.order_summary",
+   "section": "Photo orders",
+   "label": "Order summary",
+   "default": "Order Summary"
+  },
+  {
+   "key": "photo.our_store_team_is_matching_your",
+   "section": "Photo orders",
+   "label": "Our store team is matching your",
+   "default": "Our store team is matching your items. You will get a notification when the price proposal is ready for you to confirm."
+  },
+  {
+   "key": "photo.pay_securely_with_upi_or_cards",
+   "section": "Photo orders",
+   "label": "Pay securely with upi or cards",
+   "default": "Pay securely with UPI or Cards"
+  },
+  {
+   "key": "photo.pay_when_your_order_arrives",
+   "section": "Photo orders",
+   "label": "Pay when your order arrives",
+   "default": "Pay when your order arrives"
+  },
+  {
+   "key": "photo.photo_added",
+   "section": "Photo orders",
+   "label": "Photo added",
+   "default": "Photo added"
+  },
+  {
+   "key": "photo.please_provide_an_optional_reason",
+   "section": "Photo orders",
+   "label": "Please provide an optional reason",
+   "default": "Please provide an optional reason for declining this proposal:"
+  },
+  {
+   "key": "photo.proposed_products_items",
+   "section": "Photo orders",
+   "label": "Proposed products items",
+   "default": "Proposed Products ({items} items)"
+  },
+  {
+   "key": "photo.qty",
+   "section": "Photo orders",
+   "label": "Qty",
+   "default": "Qty: {quantity} × {unit_price}"
+  },
+  {
+   "key": "photo.reference_code",
+   "section": "Photo orders",
+   "label": "Reference code",
+   "default": "Reference Code: {request_code}"
+  },
+  {
+   "key": "photo.remove",
+   "section": "Photo orders",
+   "label": "Remove",
+   "default": "Remove"
+  },
+  {
+   "key": "photo.replace",
+   "section": "Photo orders",
+   "label": "Replace",
+   "default": "Replace"
+  },
+  {
+   "key": "photo.request_submitted",
+   "section": "Photo orders",
+   "label": "Request submitted",
+   "default": "Request Submitted!"
+  },
+  {
+   "key": "photo.review_proposal_confirm_order",
+   "section": "Photo orders",
+   "label": "Review proposal confirm order",
+   "default": "Review Proposal & Confirm Order"
+  },
+  {
+   "key": "photo.save_items",
+   "section": "Photo orders",
+   "label": "Save items",
+   "default": "Save items"
+  },
+  {
+   "key": "photo.send_list_for_pricing",
+   "section": "Photo orders",
+   "label": "Send list for pricing",
+   "default": "Send list for pricing"
+  },
+  {
+   "key": "photo.send_your_list_we_do_the_shopping",
+   "section": "Photo orders",
+   "label": "Send your list we do the shopping",
+   "default": "Send your list, we do the shopping"
+  },
+  {
+   "key": "photo.sending",
+   "section": "Photo orders",
+   "label": "Sending",
+   "default": "Sending..."
+  },
+  {
+   "key": "photo.snap_a_photo_of_your_shopping_list",
+   "section": "Photo orders",
+   "label": "Snap a photo of your shopping list",
+   "default": "Snap a photo of your shopping list or items to have our store team prepare your order!"
+  },
+  {
+   "key": "photo.store_team_notes",
+   "section": "Photo orders",
+   "label": "Store team notes",
+   "default": "Store Team Notes:"
+  },
+  {
+   "key": "photo.subtotal",
+   "section": "Photo orders",
+   "label": "Subtotal",
+   "default": "Subtotal"
+  },
+  {
+   "key": "photo.suggested_alternative",
+   "section": "Photo orders",
+   "label": "Suggested alternative",
+   "default": "Suggested Alternative"
+  },
+  {
+   "key": "photo.take_a_photo",
+   "section": "Photo orders",
+   "label": "Take a photo",
+   "default": "Take a photo"
+  },
+  {
+   "key": "photo.the_store_will_stop_preparing_a",
+   "section": "Photo orders",
+   "label": "The store will stop preparing a",
+   "default": "The store will stop preparing a proposal for this photo."
+  },
+  {
+   "key": "photo.tip_write_clearly_and_add_the_brand",
+   "section": "Photo orders",
+   "label": "Tip write clearly and add the brand",
+   "default": "Tip: write clearly and add the brand and size if it matters to you."
+  },
+  {
+   "key": "photo.track_delivery",
+   "section": "Photo orders",
+   "label": "Track delivery",
+   "default": "Track delivery"
+  },
+  {
+   "key": "photo.track_request_status",
+   "section": "Photo orders",
+   "label": "Track request status",
+   "default": "Track Request Status"
+  },
+  {
+   "key": "photo.type_the_list",
+   "section": "Photo orders",
+   "label": "Type the list",
+   "default": "Type the list"
+  },
+  {
+   "key": "photo.type_your_groceries",
+   "section": "Photo orders",
+   "label": "Type your groceries",
+   "default": "Type your groceries"
+  },
+  {
+   "key": "photo.upload_first_photo",
+   "section": "Photo orders",
+   "label": "Upload first photo",
+   "default": "Upload First Photo"
+  },
+  {
+   "key": "photo.your_shopping_instructions",
+   "section": "Photo orders",
+   "label": "Your shopping instructions",
+   "default": "Your Shopping Instructions:"
+  },
+  {
+   "key": "photo.your_typed_items",
+   "section": "Photo orders",
+   "label": "Your typed items",
+   "default": "Your Typed Items:"
+  },
+  {
+   "key": "photo.your_typed_list",
+   "section": "Photo orders",
+   "label": "Your typed list",
+   "default": "Your typed list"
+  },
+  {
+   "key": "photo.your_uploaded_photo",
+   "section": "Photo orders",
+   "label": "Your uploaded photo",
+   "default": "Your Uploaded Photo"
+  },
+  {
+   "key": "wallet.add_money",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Add money",
+   "default": "Add money"
+  },
+  {
+   "key": "wallet.an_amount_to_add",
+   "section": "ClikGett Cash (wallet)",
+   "label": "An amount to add",
+   "default": "an amount to add"
+  },
+  {
+   "key": "wallet.apply_a_coupon_at_checkout_tap_a",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Apply a coupon at checkout tap a",
+   "default": "Apply a coupon at checkout. Tap a code to copy it."
+  },
+  {
+   "key": "wallet.available_balance",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Available balance",
+   "default": "Available Balance"
+  },
+  {
+   "key": "wallet.cashback_refunds_and_top_ups_will",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Cashback refunds and top ups will",
+   "default": "Cashback, refunds and top-ups will show up here."
+  },
+  {
+   "key": "wallet.clikgett_cash",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Clikgett cash",
+   "default": "ClikGett Cash"
+  },
+  {
+   "key": "wallet.clikgett_cash_can_be_used_at",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Clikgett cash can be used at",
+   "default": "ClikGett Cash can be used at checkout. Cashback, refunds and referral rewards are added here too."
+  },
+  {
+   "key": "wallet.copied",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Copied",
+   "default": "{code} copied"
+  },
+  {
+   "key": "wallet.could_not_open_the_payment_page",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Could not open the payment page",
+   "default": "Could not open the payment page"
+  },
+  {
+   "key": "wallet.enter_amount",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Enter amount",
+   "default": "Enter amount"
+  },
+  {
+   "key": "wallet.new_coupons_will_show_up_here",
+   "section": "ClikGett Cash (wallet)",
+   "label": "New coupons will show up here",
+   "default": "New coupons will show up here."
+  },
+  {
+   "key": "wallet.no_offers_right_now",
+   "section": "ClikGett Cash (wallet)",
+   "label": "No offers right now",
+   "default": "No offers right now"
+  },
+  {
+   "key": "wallet.no_transactions_yet",
+   "section": "ClikGett Cash (wallet)",
+   "label": "No transactions yet",
+   "default": "No transactions yet"
+  },
+  {
+   "key": "wallet.offers_coupons",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Offers coupons",
+   "default": "Offers & coupons"
+  },
+  {
+   "key": "wallet.online_payment_is_not_available",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Online payment is not available",
+   "default": "Online payment is not available right now. Please try again later."
+  },
+  {
+   "key": "wallet.payment_was_not_completed",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Payment was not completed",
+   "default": "Payment was not completed"
+  },
+  {
+   "key": "wallet.use_by",
+   "section": "ClikGett Cash (wallet)",
+   "label": "Use by",
+   "default": "Use by {date}"
+  },
+  {
+   "key": "wallet.you_can_add_up_to_at_a_time",
+   "section": "ClikGett Cash (wallet)",
+   "label": "You can add up to at a time",
+   "default": "You can add up to {max_topup} at a time"
+  },
+  {
+   "key": "offers.add_more",
+   "section": "Offers and coupons",
+   "label": "Add more",
+   "default": "Add {amount_needed} more"
+  },
+  {
+   "key": "offers.cart",
+   "section": "Offers and coupons",
+   "label": "Cart",
+   "default": "Cart · {items}"
+  },
+  {
+   "key": "offers.deal",
+   "section": "Offers and coupons",
+   "label": "Deal",
+   "default": "{length} deal{s}"
+  },
+  {
+   "key": "offers.deal_price_is_for_per_order_extra",
+   "section": "Offers and coupons",
+   "label": "Deal price is for per order extra",
+   "default": "Deal price is for {deal_limit} per order; extra ones are at the normal price"
+  },
+  {
+   "key": "offers.limit_per_order",
+   "section": "Offers and coupons",
+   "label": "Limit per order",
+   "default": "Limit {deal_limit} per order"
+  },
+  {
+   "key": "offers.login",
+   "section": "Offers and coupons",
+   "label": "Login",
+   "default": "Login"
+  },
+  {
+   "key": "offers.new_free_and_1_deals_are_added_often",
+   "section": "Offers and coupons",
+   "label": "New free and 1 deals are added often",
+   "default": "New FREE and ₹1 deals are added often. Check back soon!"
+  },
+  {
+   "key": "offers.no_deals_right_now",
+   "section": "Offers and coupons",
+   "label": "No deals right now",
+   "default": "No deals right now"
+  },
+  {
+   "key": "offers.only_available",
+   "section": "Offers and coupons",
+   "label": "Only available",
+   "default": "Only {max_qty} available"
+  },
+  {
+   "key": "offers.out_of_stock",
+   "section": "Offers and coupons",
+   "label": "Out of stock",
+   "default": "Out of stock"
+  },
+  {
+   "key": "offers.please_login_to_add_items",
+   "section": "Offers and coupons",
+   "label": "Please login to add items",
+   "default": "Please login to add items"
+  },
+  {
+   "key": "offers.shop",
+   "section": "Offers and coupons",
+   "label": "Shop",
+   "default": "Shop"
+  },
+  {
+   "key": "offers.unlock_deals",
+   "section": "Offers and coupons",
+   "label": "Unlock deals",
+   "default": "🔓 UNLOCK DEALS"
+  },
+  {
+   "key": "offers.view_deals",
+   "section": "Offers and coupons",
+   "label": "View deals",
+   "default": "View deals"
+  },
+  {
+   "key": "welcome.order",
+   "section": "Welcome offer",
+   "label": "Order",
+   "default": "{i} order"
+  },
+  {
+   "key": "welcome.shop_for_or_more",
+   "section": "Welcome offer",
+   "label": "Shop for or more",
+   "default": "Shop for {min_order_value} or more  •  "
+  },
+  {
+   "key": "welcome.t_c",
+   "section": "Welcome offer",
+   "label": "T c",
+   "default": "T&C"
+  },
+  {
+   "key": "welcome.welcome_offer_terms",
+   "section": "Welcome offer",
+   "label": "Welcome offer terms",
+   "default": "Welcome offer · terms"
+  },
+  {
+   "key": "referral.code_copied",
+   "section": "Refer and earn",
+   "label": "Code copied",
+   "default": "Code copied"
+  },
+  {
+   "key": "referral.earn_for_every_friend",
+   "section": "Refer and earn",
+   "label": "Earn for every friend",
+   "default": "Earn {referrer_reward} for every friend"
+  },
+  {
+   "key": "referral.how_it_works",
+   "section": "Refer and earn",
+   "label": "How it works",
+   "default": "How it works"
+  },
+  {
+   "key": "referral.invite_friends",
+   "section": "Refer and earn",
+   "label": "Invite friends",
+   "default": "Invite friends"
+  },
+  {
+   "key": "referral.refer_earn",
+   "section": "Refer and earn",
+   "label": "Refer earn",
+   "default": "Refer & earn"
+  },
+  {
+   "key": "referral.referral_not_available",
+   "section": "Refer and earn",
+   "label": "Referral not available",
+   "default": "Referral not available"
+  },
+  {
+   "key": "referral.retry",
+   "section": "Refer and earn",
+   "label": "Retry",
+   "default": "Retry"
+  },
+  {
+   "key": "referral.we_could_not_load_your_referral_code",
+   "section": "Refer and earn",
+   "label": "We could not load your referral code",
+   "default": "We could not load your referral code. Please try again."
+  },
+  {
+   "key": "membership.active_until",
+   "section": "Membership",
+   "label": "Active until",
+   "default": "Active until {date}"
+  },
+  {
+   "key": "membership.check_your_internet_and_try_again",
+   "section": "Membership",
+   "label": "Check your internet and try again",
+   "default": "Check your internet and try again."
+  },
+  {
+   "key": "membership.could_not_load_plans",
+   "section": "Membership",
+   "label": "Could not load plans",
+   "default": "Could not load plans"
+  },
+  {
+   "key": "membership.could_not_open_the_payment_page",
+   "section": "Membership",
+   "label": "Could not open the payment page",
+   "default": "Could not open the payment page"
+  },
+  {
+   "key": "membership.days",
+   "section": "Membership",
+   "label": "Days",
+   "default": " / {days} days"
+  },
+  {
+   "key": "membership.membership",
+   "section": "Membership",
+   "label": "Membership",
+   "default": "Membership"
+  },
+  {
+   "key": "membership.membership_plans_will_appear_here",
+   "section": "Membership",
+   "label": "Membership plans will appear here",
+   "default": "Membership plans will appear here."
+  },
+  {
+   "key": "membership.membership_starts_right_after",
+   "section": "Membership",
+   "label": "Membership starts right after",
+   "default": "Membership starts right after payment. Buying again while a plan is active adds the days to your current membership."
+  },
+  {
+   "key": "membership.no_plans_right_now",
+   "section": "Membership",
+   "label": "No plans right now",
+   "default": "No plans right now"
+  },
+  {
+   "key": "membership.online_payment_is_not_available",
+   "section": "Membership",
+   "label": "Online payment is not available",
+   "default": "Online payment is not available right now. Please try again later."
+  },
+  {
+   "key": "membership.payment_was_not_completed",
+   "section": "Membership",
+   "label": "Payment was not completed",
+   "default": "Payment was not completed"
+  },
+  {
+   "key": "membership.retry",
+   "section": "Membership",
+   "label": "Retry",
+   "default": "Retry"
+  },
+  {
+   "key": "membership.you_are_a_member",
+   "section": "Membership",
+   "label": "You are a member",
+   "default": "You are a {plan_name} member"
+  },
+  {
+   "key": "profile.are_you_sure_you_want_to_permanently",
+   "section": "Profile and account",
+   "label": "Are you sure you want to permanently",
+   "default": "Are you sure you want to permanently delete your account? This action cannot be undone."
+  },
+  {
+   "key": "profile.can_t_find_something_ask_us_to_stock",
+   "section": "Profile and account",
+   "label": "Can t find something ask us to stock",
+   "default": "Can't find something? Ask us to stock it and we'll let you know when it's available."
+  },
+  {
+   "key": "profile.cancel",
+   "section": "Profile and account",
+   "label": "Cancel",
+   "default": "Cancel"
+  },
+  {
+   "key": "profile.change",
+   "section": "Profile and account",
+   "label": "Change",
+   "default": "Change"
+  },
+  {
+   "key": "profile.clikgett",
+   "section": "Profile and account",
+   "label": "Clikgett",
+   "default": "ClikGett: "
+  },
+  {
+   "key": "profile.confirm",
+   "section": "Profile and account",
+   "label": "Confirm",
+   "default": "Confirm"
+  },
+  {
+   "key": "profile.could_not_delete_your_account_please",
+   "section": "Profile and account",
+   "label": "Could not delete your account please",
+   "default": "Could not delete your account. Please try again."
+  },
+  {
+   "key": "profile.could_not_save_check_your_connection",
+   "section": "Profile and account",
+   "label": "Could not save check your connection",
+   "default": "Could not save. Check your connection and try again."
+  },
+  {
+   "key": "profile.delete",
+   "section": "Profile and account",
+   "label": "Delete",
+   "default": "Delete"
+  },
+  {
+   "key": "profile.delete_account",
+   "section": "Profile and account",
+   "label": "Delete account",
+   "default": "Delete account"
+  },
+  {
+   "key": "profile.delete_account_2",
+   "section": "Profile and account",
+   "label": "Delete account 2",
+   "default": "Delete Account?"
+  },
+  {
+   "key": "profile.edit",
+   "section": "Profile and account",
+   "label": "Edit",
+   "default": "Edit"
+  },
+  {
+   "key": "profile.edit_profile",
+   "section": "Profile and account",
+   "label": "Edit profile",
+   "default": "Edit profile"
+  },
+  {
+   "key": "profile.faqs_call_or_message_us",
+   "section": "Profile and account",
+   "label": "Faqs call or message us",
+   "default": "FAQs, call or message us"
+  },
+  {
+   "key": "profile.help_support",
+   "section": "Profile and account",
+   "label": "Help support",
+   "default": "Help & support"
+  },
+  {
+   "key": "profile.invite_friends_both_of_you_get",
+   "section": "Profile and account",
+   "label": "Invite friends both of you get",
+   "default": "Invite friends, both of you get ClikGett Cash"
+  },
+  {
+   "key": "profile.log_out",
+   "section": "Profile and account",
+   "label": "Log out",
+   "default": "Log out?"
+  },
+  {
+   "key": "profile.log_out_2",
+   "section": "Profile and account",
+   "label": "Log out 2",
+   "default": "Log out"
+  },
+  {
+   "key": "profile.membership",
+   "section": "Profile and account",
+   "label": "Membership",
+   "default": "Membership"
+  },
+  {
+   "key": "profile.messages",
+   "section": "Profile and account",
+   "label": "Messages",
+   "default": "Messages"
+  },
+  {
+   "key": "profile.my_requests",
+   "section": "Profile and account",
+   "label": "My requests",
+   "default": "My requests"
+  },
+  {
+   "key": "profile.no_messages_yet",
+   "section": "Profile and account",
+   "label": "No messages yet",
+   "default": "No messages yet"
+  },
+  {
+   "key": "profile.no_product_requests",
+   "section": "Profile and account",
+   "label": "No product requests",
+   "default": "No product requests"
+  },
+  {
+   "key": "profile.notification_settings",
+   "section": "Profile and account",
+   "label": "Notification settings",
+   "default": "Notification settings"
+  },
+  {
+   "key": "profile.notifications",
+   "section": "Profile and account",
+   "label": "Notifications",
+   "default": "Notifications"
+  },
+  {
+   "key": "profile.offers_coupons",
+   "section": "Profile and account",
+   "label": "Offers coupons",
+   "default": "Offers & coupons"
+  },
+  {
+   "key": "profile.on_order_with_clikgett",
+   "section": "Profile and account",
+   "label": "On order with clikgett",
+   "default": "on {delivered_orders} order{s} with ClikGett"
+  },
+  {
+   "key": "profile.optional",
+   "section": "Profile and account",
+   "label": "Optional",
+   "default": "  (optional)"
+  },
+  {
+   "key": "profile.order_updates_and_offers",
+   "section": "Profile and account",
+   "label": "Order updates and offers",
+   "default": "Order updates and offers"
+  },
+  {
+   "key": "profile.orders_you_sent_as_a_photo_of_your",
+   "section": "Profile and account",
+   "label": "Orders you sent as a photo of your",
+   "default": "Orders you sent as a photo of your list"
+  },
+  {
+   "key": "profile.photo_orders",
+   "section": "Profile and account",
+   "label": "Photo orders",
+   "default": "Photo orders"
+  },
+  {
+   "key": "profile.please_enter_a_valid_email",
+   "section": "Profile and account",
+   "label": "Please enter a valid email",
+   "default": "Please enter a valid email"
+  },
+  {
+   "key": "profile.privacy_policy",
+   "section": "Profile and account",
+   "label": "Privacy policy",
+   "default": "Privacy policy"
+  },
+  {
+   "key": "profile.product_requests",
+   "section": "Profile and account",
+   "label": "Product requests",
+   "default": "Product requests"
+  },
+  {
+   "key": "profile.product_requests_and_messages_to_us",
+   "section": "Profile and account",
+   "label": "Product requests and messages to us",
+   "default": "Product requests and messages to us"
+  },
+  {
+   "key": "profile.profile",
+   "section": "Profile and account",
+   "label": "Profile",
+   "default": "Profile"
+  },
+  {
+   "key": "profile.questions_or_problems_with_an_order",
+   "section": "Profile and account",
+   "label": "Questions or problems with an order",
+   "default": "Questions or problems with an order? Send us a message."
+  },
+  {
+   "key": "profile.refer_earn",
+   "section": "Profile and account",
+   "label": "Refer earn",
+   "default": "Refer & earn"
+  },
+  {
+   "key": "profile.save_changes",
+   "section": "Profile and account",
+   "label": "Save changes",
+   "default": "Save changes"
+  },
+  {
+   "key": "profile.save_your_birthday",
+   "section": "Profile and account",
+   "label": "Save your birthday",
+   "default": "Save your birthday?"
+  },
+  {
+   "key": "profile.saved_addresses",
+   "section": "Profile and account",
+   "label": "Saved addresses",
+   "default": "Saved addresses"
+  },
+  {
+   "key": "profile.terms_conditions",
+   "section": "Profile and account",
+   "label": "Terms conditions",
+   "default": "Terms & conditions"
+  },
+  {
+   "key": "profile.verified",
+   "section": "Profile and account",
+   "label": "Verified",
+   "default": "Verified"
+  },
+  {
+   "key": "profile.you_cannot_change_it_later_so_please",
+   "section": "Profile and account",
+   "label": "You cannot change it later so please",
+   "default": "{date}\n\nYou cannot change it later, so please check it is correct."
+  },
+  {
+   "key": "profile.you_have_saved",
+   "section": "Profile and account",
+   "label": "You have saved",
+   "default": "You have saved "
+  },
+  {
+   "key": "profile.you_will_need_your_mobile_number_and",
+   "section": "Profile and account",
+   "label": "You will need your mobile number and",
+   "default": "You will need your mobile number and an OTP to log in again."
+  },
+  {
+   "key": "profile.your_birthday_is_saved_and_cannot_be",
+   "section": "Profile and account",
+   "label": "Your birthday is saved and cannot be",
+   "default": "Your birthday is saved and cannot be changed. Contact support if it is wrong."
+  },
+  {
+   "key": "address.add_your_first_address",
+   "section": "Addresses",
+   "label": "Add your first address",
+   "default": "Add your first address"
+  },
+  {
+   "key": "address.add_your_home_work_or_any_place_you",
+   "section": "Addresses",
+   "label": "Add your home work or any place you",
+   "default": "Add your home, work or any place you order to.\nIt only takes a few seconds."
+  },
+  {
+   "key": "address.address",
+   "section": "Addresses",
+   "label": "Address",
+   "default": "Address"
+  },
+  {
+   "key": "address.back_to_home",
+   "section": "Addresses",
+   "label": "Back to home",
+   "default": "Back to Home"
+  },
+  {
+   "key": "address.change",
+   "section": "Addresses",
+   "label": "Change",
+   "default": "Change"
+  },
+  {
+   "key": "address.change_location",
+   "section": "Addresses",
+   "label": "Change location",
+   "default": "Change Location"
+  },
+  {
+   "key": "address.delete",
+   "section": "Addresses",
+   "label": "Delete",
+   "default": "Delete"
+  },
+  {
+   "key": "address.delete_this_address",
+   "section": "Addresses",
+   "label": "Delete this address",
+   "default": "Delete this address?"
+  },
+  {
+   "key": "address.delivering_here",
+   "section": "Addresses",
+   "label": "Delivering here",
+   "default": "Delivering here"
+  },
+  {
+   "key": "address.delivering_to",
+   "section": "Addresses",
+   "label": "Delivering to",
+   "default": "DELIVERING TO · {value}"
+  },
+  {
+   "key": "address.edit_address",
+   "section": "Addresses",
+   "label": "Edit address",
+   "default": "Edit Address"
+  },
+  {
+   "key": "address.enter_address",
+   "section": "Addresses",
+   "label": "Enter address",
+   "default": "Enter  Address"
+  },
+  {
+   "key": "address.home",
+   "section": "Addresses",
+   "label": "Home",
+   "default": "Home"
+  },
+  {
+   "key": "address.house_flat_block_no",
+   "section": "Addresses",
+   "label": "House flat block no",
+   "default": "House/Flat/Block No"
+  },
+  {
+   "key": "address.keep_it",
+   "section": "Addresses",
+   "label": "Keep it",
+   "default": "Keep it"
+  },
+  {
+   "key": "address.km_away_service_radius_20_km",
+   "section": "Addresses",
+   "label": "Km away service radius 20 km",
+   "default": "{distanceKm} km away (Service radius: 20 km)"
+  },
+  {
+   "key": "address.landmark",
+   "section": "Addresses",
+   "label": "Landmark",
+   "default": "Landmark"
+  },
+  {
+   "key": "address.location_permissions_are_denied_turn",
+   "section": "Addresses",
+   "label": "Location permissions are denied turn",
+   "default": "Location permissions are denied, Turn on in Settings"
+  },
+  {
+   "key": "address.no_saved_addresses_yet",
+   "section": "Addresses",
+   "label": "No saved addresses yet",
+   "default": "No saved addresses yet"
+  },
+  {
+   "key": "address.other",
+   "section": "Addresses",
+   "label": "Other",
+   "default": "Other"
+  },
+  {
+   "key": "address.other_name",
+   "section": "Addresses",
+   "label": "Other name",
+   "default": "Other Name"
+  },
+  {
+   "key": "address.pick_your_location_on_the_map_first",
+   "section": "Addresses",
+   "label": "Pick your location on the map first",
+   "default": "Pick your location on the map first"
+  },
+  {
+   "key": "address.please_enter_house_flat_block_no",
+   "section": "Addresses",
+   "label": "Please enter house flat block no",
+   "default": "please Enter House / Flat / Block No"
+  },
+  {
+   "key": "address.please_enter_house_flat_block_no_2",
+   "section": "Addresses",
+   "label": "Please enter house flat block no 2",
+   "default": "Please enter House / Flat / Block No"
+  },
+  {
+   "key": "address.please_enter_landmark",
+   "section": "Addresses",
+   "label": "Please enter landmark",
+   "default": "please Enter Landmark"
+  },
+  {
+   "key": "address.please_enter_landmark_2",
+   "section": "Addresses",
+   "label": "Please enter landmark 2",
+   "default": "Please enter Landmark"
+  },
+  {
+   "key": "address.please_enter_the_address",
+   "section": "Addresses",
+   "label": "Please enter the address",
+   "default": "Please enter the address"
+  },
+  {
+   "key": "address.please_select_an_address",
+   "section": "Addresses",
+   "label": "Please select an address",
+   "default": "Please select an address"
+  },
+  {
+   "key": "address.please_turn_on_location",
+   "section": "Addresses",
+   "label": "Please turn on location",
+   "default": "Please turn on Location"
+  },
+  {
+   "key": "address.save_address",
+   "section": "Addresses",
+   "label": "Save address",
+   "default": "Save Address"
+  },
+  {
+   "key": "address.save_as",
+   "section": "Addresses",
+   "label": "Save as",
+   "default": "Save As"
+  },
+  {
+   "key": "address.search_address",
+   "section": "Addresses",
+   "label": "Search address",
+   "default": "Search Address"
+  },
+  {
+   "key": "address.search_area_street_or_landmark",
+   "section": "Addresses",
+   "label": "Search area street or landmark",
+   "default": "Search area, street or landmark"
+  },
+  {
+   "key": "address.search_for_a_place",
+   "section": "Addresses",
+   "label": "Search for a place",
+   "default": "Search for a place"
+  },
+  {
+   "key": "address.selected_address",
+   "section": "Addresses",
+   "label": "Selected address",
+   "default": "Selected Address"
+  },
+  {
+   "key": "address.service_availability",
+   "section": "Addresses",
+   "label": "Service availability",
+   "default": "Service Availability"
+  },
+  {
+   "key": "address.sorry_clikgett_is_not_available_at",
+   "section": "Addresses",
+   "label": "Sorry clikgett is not available at",
+   "default": "Sorry! ClikGett is not available at your selected address right now. We're working to expand our delivery service."
+  },
+  {
+   "key": "address.tap_the_map_to_pin_the_exact_spot",
+   "section": "Addresses",
+   "label": "Tap the map to pin the exact spot",
+   "default": "Tap the map to pin the exact spot"
+  },
+  {
+   "key": "address.update_address",
+   "section": "Addresses",
+   "label": "Update address",
+   "default": "Update Address"
+  },
+  {
+   "key": "address.use_your_current_location_or_pick_on",
+   "section": "Addresses",
+   "label": "Use your current location or pick on",
+   "default": "Use your current location or pick on the map"
+  },
+  {
+   "key": "address.we_dont_serve_your_location_yet",
+   "section": "Addresses",
+   "label": "We dont serve your location yet",
+   "default": "We don't serve your location yet"
+  },
+  {
+   "key": "address.work",
+   "section": "Addresses",
+   "label": "Work",
+   "default": "Work"
+  },
+  {
+   "key": "address.your_home_can_t_be_used_for_someone",
+   "section": "Addresses",
+   "label": "Your home can t be used for someone",
+   "default": "Your home can't be used for someone else's order. Add their address."
+  },
+  {
+   "key": "address.your_own_home_cant_be_used_when",
+   "section": "Addresses",
+   "label": "Your own home cant be used when",
+   "default": "Your own home can't be used when ordering for someone else"
+  },
+  {
+   "key": "help.additional_details_description",
+   "section": "Help and support",
+   "label": "Additional details description",
+   "default": "Additional Details / Description (Optional)"
+  },
+  {
+   "key": "help.already_requested",
+   "section": "Help and support",
+   "label": "Already requested",
+   "default": "Already Requested"
+  },
+  {
+   "key": "help.attach_photo_optional",
+   "section": "Help and support",
+   "label": "Attach photo optional",
+   "default": "Attach Photo (Optional)"
+  },
+  {
+   "key": "help.attach_product_photo",
+   "section": "Help and support",
+   "label": "Attach product photo",
+   "default": "Attach Product Photo"
+  },
+  {
+   "key": "help.brand_optional",
+   "section": "Help and support",
+   "label": "Brand optional",
+   "default": "Brand (Optional)"
+  },
+  {
+   "key": "help.brand_size_or_variant_optional",
+   "section": "Help and support",
+   "label": "Brand size or variant optional",
+   "default": "Brand, Size or Variant (Optional)"
+  },
+  {
+   "key": "help.cancel",
+   "section": "Help and support",
+   "label": "Cancel",
+   "default": "Cancel"
+  },
+  {
+   "key": "help.cant_find_the_product_youre_looking",
+   "section": "Help and support",
+   "label": "Cant find the product youre looking",
+   "default": "Can't find the product you're looking for?"
+  },
+  {
+   "key": "help.cant_find_what_you_need",
+   "section": "Help and support",
+   "label": "Cant find what you need",
+   "default": "Can't find what you need?"
+  },
+  {
+   "key": "help.capture_the_packaging_or_product",
+   "section": "Help and support",
+   "label": "Capture the packaging or product",
+   "default": "Capture the packaging or product directly"
+  },
+  {
+   "key": "help.capture_the_product_package_or",
+   "section": "Help and support",
+   "label": "Capture the product package or",
+   "default": "Capture the product package or handwritten note"
+  },
+  {
+   "key": "help.capture_with_device_camera",
+   "section": "Help and support",
+   "label": "Capture with device camera",
+   "default": "Capture with device camera"
+  },
+  {
+   "key": "help.choose_from_gallery",
+   "section": "Help and support",
+   "label": "Choose from gallery",
+   "default": "Choose from Gallery"
+  },
+  {
+   "key": "help.clear_search",
+   "section": "Help and support",
+   "label": "Clear search",
+   "default": "Clear Search"
+  },
+  {
+   "key": "help.continue",
+   "section": "Help and support",
+   "label": "Continue",
+   "default": "Continue"
+  },
+  {
+   "key": "help.could_not_open_camera_or_gallery",
+   "section": "Help and support",
+   "label": "Could not open camera or gallery",
+   "default": "Could not open camera or gallery. Please allow access in Settings."
+  },
+  {
+   "key": "help.could_not_open_camera_or_gallery_you",
+   "section": "Help and support",
+   "label": "Could not open camera or gallery you",
+   "default": "Could not open camera or gallery. You can still request manually."
+  },
+  {
+   "key": "help.could_not_open_this_on_your_phone",
+   "section": "Help and support",
+   "label": "Could not open this on your phone",
+   "default": "Could not open this on your phone"
+  },
+  {
+   "key": "help.could_not_use_that_photo_please_pick",
+   "section": "Help and support",
+   "label": "Could not use that photo please pick",
+   "default": "Could not use that photo. Please pick another one."
+  },
+  {
+   "key": "help.done",
+   "section": "Help and support",
+   "label": "Done",
+   "default": "Done"
+  },
+  {
+   "key": "help.e_g_brand_name_500g_1l_pack_of_2",
+   "section": "Help and support",
+   "label": "E g brand name 500g 1l pack of 2",
+   "default": "e.g., Brand name, 500g, 1L, Pack of 2"
+  },
+  {
+   "key": "help.e_g_oily_skin_face_wash_fortune_oil",
+   "section": "Help and support",
+   "label": "E g oily skin face wash fortune oil",
+   "default": "e.g., Oily Skin Face Wash, Fortune Oil"
+  },
+  {
+   "key": "help.e_g_order_issue_delivery_question",
+   "section": "Help and support",
+   "label": "E g order issue delivery question",
+   "default": "e.g., Order issue, Delivery question, App feedback"
+  },
+  {
+   "key": "help.email_us",
+   "section": "Help and support",
+   "label": "Email us",
+   "default": "Email us"
+  },
+  {
+   "key": "help.help_support",
+   "section": "Help and support",
+   "label": "Help support",
+   "default": "Help & support"
+  },
+  {
+   "key": "help.how_can_we_help_you_today",
+   "section": "Help and support",
+   "label": "How can we help you today",
+   "default": "How can we help you today?"
+  },
+  {
+   "key": "help.missing_items_refunds_anything_else",
+   "section": "Help and support",
+   "label": "Missing items refunds anything else",
+   "default": "Missing items, refunds, anything else"
+  },
+  {
+   "key": "help.my_requests",
+   "section": "Help and support",
+   "label": "My requests",
+   "default": "My requests"
+  },
+  {
+   "key": "help.network_error_please_check_your",
+   "section": "Help and support",
+   "label": "Network error please check your",
+   "default": "Network error. Please check your connection and try again."
+  },
+  {
+   "key": "help.network_error_please_try_again",
+   "section": "Help and support",
+   "label": "Network error please try again",
+   "default": "Network error. Please try again."
+  },
+  {
+   "key": "help.okay",
+   "section": "Help and support",
+   "label": "Okay",
+   "default": "Okay"
+  },
+  {
+   "key": "help.product_name",
+   "section": "Help and support",
+   "label": "Product name",
+   "default": "Product Name"
+  },
+  {
+   "key": "help.product_photo_preview",
+   "section": "Help and support",
+   "label": "Product photo preview",
+   "default": "Product Photo Preview"
+  },
+  {
+   "key": "help.remove",
+   "section": "Help and support",
+   "label": "Remove",
+   "default": "Remove"
+  },
+  {
+   "key": "help.replace",
+   "section": "Help and support",
+   "label": "Replace",
+   "default": "Replace"
+  },
+  {
+   "key": "help.replies_to_your_messages_and_product",
+   "section": "Help and support",
+   "label": "Replies to your messages and product",
+   "default": "Replies to your messages and product requests"
+  },
+  {
+   "key": "help.request_a_product",
+   "section": "Help and support",
+   "label": "Request a product",
+   "default": "Request A Product"
+  },
+  {
+   "key": "help.request_product",
+   "section": "Help and support",
+   "label": "Request product",
+   "default": "Request Product"
+  },
+  {
+   "key": "help.request_received",
+   "section": "Help and support",
+   "label": "Request received",
+   "default": "Request Received!"
+  },
+  {
+   "key": "help.request_with_camera",
+   "section": "Help and support",
+   "label": "Request with camera",
+   "default": "Request with Camera"
+  },
+  {
+   "key": "help.select_an_existing_image_from",
+   "section": "Help and support",
+   "label": "Select an existing image from",
+   "default": "Select an existing image from gallery"
+  },
+  {
+   "key": "help.select_category",
+   "section": "Help and support",
+   "label": "Select category",
+   "default": "Select Category"
+  },
+  {
+   "key": "help.select_image_from_your_photos",
+   "section": "Help and support",
+   "label": "Select image from your photos",
+   "default": "Select image from your photos"
+  },
+  {
+   "key": "help.send_us_a_message",
+   "section": "Help and support",
+   "label": "Send us a message",
+   "default": "Send us a message"
+  },
+  {
+   "key": "help.size_quantity_variant_optional",
+   "section": "Help and support",
+   "label": "Size quantity variant optional",
+   "default": "Size / Quantity / Variant (Optional)"
+  },
+  {
+   "key": "help.snap_a_photo_of_the_product_package",
+   "section": "Help and support",
+   "label": "Snap a photo of the product package",
+   "default": "Snap a photo of the product package or choose an existing photo"
+  },
+  {
+   "key": "help.subject",
+   "section": "Help and support",
+   "label": "Subject",
+   "default": "Subject *"
+  },
+  {
+   "key": "help.submit_request",
+   "section": "Help and support",
+   "label": "Submit request",
+   "default": "Submit Request"
+  },
+  {
+   "key": "help.submit_your_enquiry",
+   "section": "Help and support",
+   "label": "Submit your enquiry",
+   "default": "Submit Your Enquiry"
+  },
+  {
+   "key": "help.supports_jpg_png_up_to_10mb",
+   "section": "Help and support",
+   "label": "Supports jpg png up to 10mb",
+   "default": "Supports JPG, PNG up to 10MB"
+  },
+  {
+   "key": "help.take_photo",
+   "section": "Help and support",
+   "label": "Take photo",
+   "default": "Take Photo"
+  },
+  {
+   "key": "help.take_photo_camera",
+   "section": "Help and support",
+   "label": "Take photo camera",
+   "default": "Take Photo (Camera)"
+  },
+  {
+   "key": "help.take_picture",
+   "section": "Help and support",
+   "label": "Take picture",
+   "default": "Take Picture"
+  },
+  {
+   "key": "help.tap_to_upload_photo_or_take_picture",
+   "section": "Help and support",
+   "label": "Tap to upload photo or take picture",
+   "default": "Tap to upload photo or take picture"
+  },
+  {
+   "key": "help.tell_us_the_product_details_or",
+   "section": "Help and support",
+   "label": "Tell us the product details or",
+   "default": "Tell us the product details or upload a photo. We'll procure it and notify you when it arrives in store!"
+  },
+  {
+   "key": "help.tell_us_the_product_name_variant_or",
+   "section": "Help and support",
+   "label": "Tell us the product name variant or",
+   "default": "Tell us the product name, variant, or attach a photo. Our team will review your request and check availability."
+  },
+  {
+   "key": "help.tell_us_what_went_wrong_or_what_you",
+   "section": "Help and support",
+   "label": "Tell us what went wrong or what you",
+   "default": "Tell us what went wrong or what you need. You can follow our reply under Profile > My requests."
+  },
+  {
+   "key": "help.tell_us_what_you_need_and_well",
+   "section": "Help and support",
+   "label": "Tell us what you need and well",
+   "default": "Tell us what you need, and we'll review your request."
+  },
+  {
+   "key": "help.up_to_photos_e_g_the_damaged_item",
+   "section": "Help and support",
+   "label": "Up to photos e g the damaged item",
+   "default": "Up to {max_photos} photos, e.g. the damaged item and the bill"
+  },
+  {
+   "key": "help.upload_from_your_saved_photos",
+   "section": "Help and support",
+   "label": "Upload from your saved photos",
+   "default": "Upload from your saved photos"
+  },
+  {
+   "key": "help.your_photo_is_attached_just_add_the",
+   "section": "Help and support",
+   "label": "Your photo is attached just add the",
+   "default": "Your photo is attached. Just add the product name and a short note, then send."
+  },
+  {
+   "key": "print.11_7_x_8_3_in",
+   "section": "Print",
+   "label": "11 7 x 8 3 in",
+   "default": "11.7 x 8.3 in"
+  },
+  {
+   "key": "print.8_3_x_11_7_in",
+   "section": "Print",
+   "label": "8 3 x 11 7 in",
+   "default": "8.3 x 11.7 in"
+  },
+  {
+   "key": "print.add_files",
+   "section": "Print",
+   "label": "Add files",
+   "default": "Add files"
+  },
+  {
+   "key": "print.add_to_cart",
+   "section": "Print",
+   "label": "Add to cart",
+   "default": "Add to cart"
+  },
+  {
+   "key": "print.choose_print_orientation",
+   "section": "Print",
+   "label": "Choose print orientation",
+   "default": "Choose print orientation"
+  },
+  {
+   "key": "print.clikgett_keeps_your_files_secure_at",
+   "section": "Print",
+   "label": "Clikgett keeps your files secure at",
+   "default": "ClikGett keeps your files secure at every step"
+  },
+  {
+   "key": "print.coloured",
+   "section": "Print",
+   "label": "Coloured",
+   "default": "Coloured"
+  },
+  {
+   "key": "print.documents",
+   "section": "Print",
+   "label": "Documents",
+   "default": "Documents"
+  },
+  {
+   "key": "print.file_page",
+   "section": "Print",
+   "label": "File page",
+   "default": "File {i} ({pages} page{s})"
+  },
+  {
+   "key": "print.how_it_works",
+   "section": "Print",
+   "label": "How it works",
+   "default": "How it works"
+  },
+  {
+   "key": "print.landscape",
+   "section": "Print",
+   "label": "Landscape",
+   "default": "Landscape"
+  },
+  {
+   "key": "print.new",
+   "section": "Print",
+   "label": "New",
+   "default": "NEW"
+  },
+  {
+   "key": "print.page",
+   "section": "Print",
+   "label": "Page",
+   "default": "{price_color}/page"
+  },
+  {
+   "key": "print.page_2",
+   "section": "Print",
+   "label": "Page 2",
+   "default": "{price_b_w}/page"
+  },
+  {
+   "key": "print.page_of",
+   "section": "Print",
+   "label": "Page of",
+   "default": "Page {page} of {total}"
+  },
+  {
+   "key": "print.please_login_to_print_files",
+   "section": "Print",
+   "label": "Please login to print files",
+   "default": "Please login to print files"
+  },
+  {
+   "key": "print.portrait",
+   "section": "Print",
+   "label": "Portrait",
+   "default": "Portrait"
+  },
+  {
+   "key": "print.preview_not_available",
+   "section": "Print",
+   "label": "Preview not available",
+   "default": "Preview not available"
+  },
+  {
+   "key": "print.print_settings",
+   "section": "Print",
+   "label": "Print settings",
+   "default": "Print settings"
+  },
+  {
+   "key": "print.print_store",
+   "section": "Print",
+   "label": "Print store",
+   "default": "Print Store"
+  },
+  {
+   "key": "print.prints_added_to_your_cart",
+   "section": "Print",
+   "label": "Prints added to your cart",
+   "default": "Prints added to your cart"
+  },
+  {
+   "key": "print.the_print_store_is_closed_right_now",
+   "section": "Print",
+   "label": "The print store is closed right now",
+   "default": "The print store is closed right now"
+  },
+  {
+   "key": "print.total_page",
+   "section": "Print",
+   "label": "Total page",
+   "default": "Total {printed_pages} page{s}"
+  },
+  {
+   "key": "print.upload_files",
+   "section": "Print",
+   "label": "Upload files",
+   "default": "Upload Files"
+  }
+ ]
+}

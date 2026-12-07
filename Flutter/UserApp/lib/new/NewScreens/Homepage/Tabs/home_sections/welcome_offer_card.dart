@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Services/promotions_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -60,7 +61,7 @@ class WelcomeOfferCardState extends State<WelcomeOfferCard> with TickerProviderS
       builder: (_) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Welcome offer · terms', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(AppText.t('welcome.welcome_offer_terms', 'Welcome offer · terms'), style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
           const SizedBox(height: 10),
           for (final line in [
             for (var i = 0; i < o.steps.length; i++) '${_rs(o.steps[i])} off your ${_ordinal(i + 1)} order.',
@@ -111,8 +112,8 @@ class WelcomeOfferCardState extends State<WelcomeOfferCard> with TickerProviderS
             child: GestureDetector(
               onTap: () => _showTerms(o),
               child: Text.rich(TextSpan(children: [
-                TextSpan(text: 'Shop for ${_rs(o.minOrderValue)} or more  •  '),
-                const TextSpan(text: 'T&C', style: TextStyle(decoration: TextDecoration.underline)),
+                TextSpan(text: AppText.t('welcome.shop_for_or_more', 'Shop for {min_order_value} or more  •  ', {'min_order_value': _rs(o.minOrderValue)})),
+                TextSpan(text: AppText.t('welcome.t_c', 'T&C'), style: TextStyle(decoration: TextDecoration.underline)),
               ]), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
             ),
           ),
@@ -156,7 +157,7 @@ class WelcomeOfferCardState extends State<WelcomeOfferCard> with TickerProviderS
               child: Column(children: [
                 SizedBox(
                   height: 20,
-                  child: Text('${_ordinal(i + 1)} order',
+                  child: Text(AppText.t('welcome.order', '{i} order', {'i': _ordinal(i + 1)}),
                       style: GoogleFonts.poppins(fontSize: 12, color: _ink, fontWeight: i == done ? FontWeight.w700 : FontWeight.w500)),
                 ),
                 _node(i, done, node),

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'dart:convert';
 
@@ -72,23 +73,23 @@ class _OffersState extends State<Offers> {
   Widget build(BuildContext context) {
     final offers = _offers;
     return AccountScaffold(
-      title: 'Offers & coupons',
+      title: AppText.t('wallet.offers_coupons', 'Offers & coupons'),
       body: offers == null
           ? const Skeleton(kind: SkeletonKind.cards)
           : RefreshIndicator(
               color: primary,
               onRefresh: _load,
               child: offers.isEmpty
-                  ? ListView(children: const [
+                  ? ListView(children: [
                       SizedBox(height: 60),
-                      EmptyState(icon: Icons.local_offer_outlined, title: 'No offers right now', message: 'New coupons will show up here.'),
+                      EmptyState(icon: Icons.local_offer_outlined, title: AppText.t('wallet.no_offers_right_now', 'No offers right now'), message: AppText.t('wallet.new_coupons_will_show_up_here', 'New coupons will show up here.')),
                     ])
                   : ListView(
                       padding: const EdgeInsets.all(12),
                       children: [
                         Padding(
                           padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
-                          child: Text('Apply a coupon at checkout. Tap a code to copy it.',
+                          child: Text(AppText.t('wallet.apply_a_coupon_at_checkout_tap_a', 'Apply a coupon at checkout. Tap a code to copy it.'),
                               style: GoogleFonts.poppins(fontSize: 12.5, color: tColor3)),
                         ),
                         for (final o in offers) _card(o),
@@ -123,7 +124,7 @@ class _OffersState extends State<Offers> {
           InkWell(
             onTap: () {
               Clipboard.setData(ClipboardData(text: o.code));
-              customToast(message: '${o.code} copied');
+              customToast(message: AppText.t('wallet.copied', '{code} copied', {'code': o.code}));
             },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Services/common/customer_message.dart';
 import 'dart:ui';
 
@@ -64,8 +65,8 @@ class _ProfileState extends State<Profile> {
   Future<void> _birthday() async {
     final saved = _summary?.dateOfBirth;
     if (saved != null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Your birthday is saved and cannot be changed. Contact support if it is wrong.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(AppText.t('profile.your_birthday_is_saved_and_cannot_be', 'Your birthday is saved and cannot be changed. Contact support if it is wrong.'))));
       return;
     }
     final now = DateTime.now();
@@ -81,11 +82,11 @@ class _ProfileState extends State<Profile> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Save your birthday?'),
-        content: Text('${DateFormat('d MMMM yyyy').format(picked)}\n\nYou cannot change it later, so please check it is correct.'),
+        title: Text(AppText.t('profile.save_your_birthday', 'Save your birthday?')),
+        content: Text(AppText.t('profile.you_cannot_change_it_later_so_please', '{date}\n\nYou cannot change it later, so please check it is correct.', {'date': DateFormat('d MMMM yyyy').format(picked)})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Change')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Confirm')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppText.t('profile.change', 'Change'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppText.t('profile.confirm', 'Confirm'))),
         ],
       ),
     );
@@ -137,11 +138,11 @@ class _ProfileState extends State<Profile> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Log out?'),
-        content: const Text('You will need your mobile number and an OTP to log in again.'),
+        title: Text(AppText.t('profile.log_out', 'Log out?')),
+        content: Text(AppText.t('profile.you_will_need_your_mobile_number_and', 'You will need your mobile number and an OTP to log in again.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Log out', style: TextStyle(color: red))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppText.t('profile.cancel', 'Cancel'))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(AppText.t('profile.log_out_2', 'Log out'), style: TextStyle(color: red))),
         ],
       ),
     );
@@ -199,7 +200,7 @@ class _ProfileState extends State<Profile> {
           backgroundColor: white,
           foregroundColor: tColor,
           elevation: 0.5,
-          title: Text('Profile', style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700)),
+          title: Text(AppText.t('profile.profile', 'Profile'), style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700)),
         ),
         body: RefreshIndicator(
           color: primary,
@@ -216,37 +217,37 @@ class _ProfileState extends State<Profile> {
               _quickActions(),
               const SectionTitle('Your account'),
               MenuGroup([
-                MenuTile(icon: Icons.forum_outlined, title: 'My requests', subtitle: 'Product requests and messages to us', onTap: () => _push(const MyRequestsScreen())),
-                MenuTile(icon: Icons.photo_camera_outlined, title: 'Photo orders', subtitle: 'Orders you sent as a photo of your list', onTap: () => _push(const PhotoOrdersListScreen())),
-                MenuTile(icon: Icons.location_on_outlined, title: 'Saved addresses', onTap: () => _push(ManageAddress())),
-                MenuTile(icon: Icons.notifications_none_rounded, title: 'Notifications', onTap: () => _push(const Notifications())),
-                MenuTile(icon: Icons.tune_rounded, title: 'Notification settings', subtitle: 'Order updates and offers', onTap: () => _push(const NotificationSettingsScreen())),
+                MenuTile(icon: Icons.forum_outlined, title: AppText.t('profile.my_requests', 'My requests'), subtitle: AppText.t('profile.product_requests_and_messages_to_us', 'Product requests and messages to us'), onTap: () => _push(const MyRequestsScreen())),
+                MenuTile(icon: Icons.photo_camera_outlined, title: AppText.t('profile.photo_orders', 'Photo orders'), subtitle: AppText.t('profile.orders_you_sent_as_a_photo_of_your', 'Orders you sent as a photo of your list'), onTap: () => _push(const PhotoOrdersListScreen())),
+                MenuTile(icon: Icons.location_on_outlined, title: AppText.t('profile.saved_addresses', 'Saved addresses'), onTap: () => _push(ManageAddress())),
+                MenuTile(icon: Icons.notifications_none_rounded, title: AppText.t('profile.notifications', 'Notifications'), onTap: () => _push(const Notifications())),
+                MenuTile(icon: Icons.tune_rounded, title: AppText.t('profile.notification_settings', 'Notification settings'), subtitle: AppText.t('profile.order_updates_and_offers', 'Order updates and offers'), onTap: () => _push(const NotificationSettingsScreen())),
               ]),
               const SectionTitle('Rewards'),
               MenuGroup([
                 MenuTile(
                   icon: Icons.workspace_premium_outlined,
-                  title: 'Membership',
+                  title: AppText.t('profile.membership', 'Membership'),
                   subtitle: _membership != null ? '${_membership!.planName} · active' : 'Free delivery and extra cashback',
                   onTap: () => _push(const MembershipScreen()),
                 ),
-                MenuTile(icon: Icons.card_giftcard_rounded, title: 'Refer & earn', subtitle: 'Invite friends, both of you get ClikGett Cash', onTap: () => _push(const ReferralScreen())),
-                MenuTile(icon: Icons.local_offer_outlined, title: 'Offers & coupons', onTap: () => _push(const Offers())),
+                MenuTile(icon: Icons.card_giftcard_rounded, title: AppText.t('profile.refer_earn', 'Refer & earn'), subtitle: AppText.t('profile.invite_friends_both_of_you_get', 'Invite friends, both of you get ClikGett Cash'), onTap: () => _push(const ReferralScreen())),
+                MenuTile(icon: Icons.local_offer_outlined, title: AppText.t('profile.offers_coupons', 'Offers & coupons'), onTap: () => _push(const Offers())),
               ]),
               const SectionTitle('Help'),
               MenuGroup([
-                MenuTile(icon: Icons.support_agent_rounded, title: 'Help & support', subtitle: 'FAQs, call or message us', onTap: () => _push(const Support())),
-                MenuTile(icon: Icons.privacy_tip_outlined, title: 'Privacy policy', onTap: () => CommonFunctions().openprivacy()),
-                MenuTile(icon: Icons.description_outlined, title: 'Terms & conditions', onTap: () => CommonFunctions().openTerms()),
+                MenuTile(icon: Icons.support_agent_rounded, title: AppText.t('profile.help_support', 'Help & support'), subtitle: AppText.t('profile.faqs_call_or_message_us', 'FAQs, call or message us'), onTap: () => _push(const Support())),
+                MenuTile(icon: Icons.privacy_tip_outlined, title: AppText.t('profile.privacy_policy', 'Privacy policy'), onTap: () => CommonFunctions().openprivacy()),
+                MenuTile(icon: Icons.description_outlined, title: AppText.t('profile.terms_conditions', 'Terms & conditions'), onTap: () => CommonFunctions().openTerms()),
               ]),
               const SizedBox(height: 4),
               MenuGroup([
-                MenuTile(icon: Icons.logout_rounded, title: 'Log out', color: red, trailing: const SizedBox.shrink(), onTap: _logout),
+                MenuTile(icon: Icons.logout_rounded, title: AppText.t('profile.log_out_2', 'Log out'), color: red, trailing: const SizedBox.shrink(), onTap: _logout),
               ]),
               Center(
                 child: TextButton(
                   onPressed: _deleteAccount,
-                  child: Text('Delete account', style: GoogleFonts.poppins(fontSize: 12.5, color: grey70, decoration: TextDecoration.underline)),
+                  child: Text(AppText.t('profile.delete_account', 'Delete account'), style: GoogleFonts.poppins(fontSize: 12.5, color: grey70, decoration: TextDecoration.underline)),
                 ),
               ),
             ],
@@ -290,7 +291,7 @@ class _ProfileState extends State<Profile> {
                             MaterialPageRoute(builder: (_) => EditProfile(users: u, profileController: profileController)));
                         _loadSummary(); // a birthday added there shows here straight away
                       },
-                child: const Text('Edit'),
+                child: Text(AppText.t('profile.edit', 'Edit')),
               ),
             ]),
           );
@@ -320,10 +321,10 @@ class _ProfileState extends State<Profile> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text.rich(TextSpan(children: [
-              TextSpan(text: 'You have saved ', style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
+              TextSpan(text: AppText.t('profile.you_have_saved', 'You have saved '), style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
               TextSpan(text: rupees(s.totalSaved), style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w800, color: primaryDark)),
             ])),
-            Text('on ${s.deliveredOrders} order${s.deliveredOrders == 1 ? '' : 's'} with ClikGett',
+            Text(AppText.t('profile.on_order_with_clikgett', 'on {delivered_orders} order{s} with ClikGett', {'delivered_orders': s.deliveredOrders, 's': s.deliveredOrders == 1 ? '' : 's'}),
                 style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
           ]),
         ),

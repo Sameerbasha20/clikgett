@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/number_format.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/Orders/CurrentOrders.dart';
 import 'package:flutter/material.dart';
@@ -73,7 +74,7 @@ class _CancelledOrdersState extends State<CancelledOrders> {
             height: 1.h,
           ),
           Text(
-            "No past orders found",
+            AppText.t('orders.no_past_orders_found', 'No past orders found'),
             style:
                 GoogleFonts.poppins(fontSize: 18.sp, fontWeight: FontWeight.w600, color: tColor),
             textAlign: TextAlign.center,
@@ -81,7 +82,7 @@ class _CancelledOrdersState extends State<CancelledOrders> {
           Padding(
             padding: EdgeInsets.fromLTRB(5.w, 1.h, 5.w, 10.h),
             child: Text(
-              "Looks like you haven’t made any orders in the past",
+              AppText.t('orders.looks_like_you_haven_t_made_any', 'Looks like you haven’t made any orders in the past'),
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w400,
                 fontSize: 14.sp,
@@ -151,7 +152,7 @@ class _CancelledOrdersState extends State<CancelledOrders> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             customText(
-              text: "Order ID",
+              text: AppText.t('orders.order_id', 'Order ID'),
               fontWeight: FontWeight.w600,
               color: black.withOpacity(0.70),
             ),
@@ -168,7 +169,7 @@ class _CancelledOrdersState extends State<CancelledOrders> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             customText(
-              text: "Total Product",
+              text: AppText.t('orders.total_product', 'Total Product'),
               fontWeight: FontWeight.w600,
               color: black.withOpacity(0.70),
             ),
@@ -185,7 +186,7 @@ class _CancelledOrdersState extends State<CancelledOrders> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             customText(
-              text: "Status",
+              text: AppText.t('orders.status', 'Status'),
               fontWeight: FontWeight.w600,
               color: black.withOpacity(0.70),
             ),
@@ -203,7 +204,7 @@ class _CancelledOrdersState extends State<CancelledOrders> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             customText(
-              text: "Cancelled on",
+              text: AppText.t('orders.cancelled_on', 'Cancelled on'),
               fontWeight: FontWeight.w600,
               color: black.withOpacity(0.70),
             ),

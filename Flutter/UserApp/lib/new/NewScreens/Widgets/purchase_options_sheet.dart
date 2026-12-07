@@ -1,5 +1,6 @@
 // ignore_for_file: non_constant_identifier_names
 
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/number_format.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/network_image.dart';
@@ -203,11 +204,11 @@ class _PurchaseOptionsSheetState extends State<_PurchaseOptionsSheet> {
 
     if (!_canAdd(qty)) {
       if (_availableQty <= 0) {
-        customToast(message: 'This item is out of stock');
+        customToast(message: AppText.t('common.this_item_is_out_of_stock', 'This item is out of stock'));
       } else if (qty == 2 && (_availableQty - _currentCartQty) < 2) {
-        customToast(message: 'Only ${_availableQty - _currentCartQty} available in stock');
+        customToast(message: AppText.t('common.only_available_in_stock', 'Only {current_cart_qty} available in stock', {'current_cart_qty': _availableQty - _currentCartQty}));
       } else {
-        customToast(message: 'Maximum quantity reached');
+        customToast(message: AppText.t('common.maximum_quantity_reached', 'Maximum quantity reached'));
       }
       return;
     }
@@ -303,7 +304,7 @@ class _PurchaseOptionsSheetState extends State<_PurchaseOptionsSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 customText(
-                  text: 'Choose Quantity',
+                  text: AppText.t('common.choose_quantity', 'Choose Quantity'),
                   fontSize: 17.sp,
                   fontWeight: FontWeight.w700,
                   color: tColor,
@@ -345,7 +346,7 @@ class _PurchaseOptionsSheetState extends State<_PurchaseOptionsSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           customText(
-            text: 'Select Option',
+            text: AppText.t('common.select_option', 'Select Option'),
             fontSize: 12.sp,
             fontWeight: FontWeight.w600,
             color: tColor.withOpacity(0.6),
@@ -422,7 +423,7 @@ class _PurchaseOptionsSheetState extends State<_PurchaseOptionsSheet> {
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
-                              'Out',
+                              AppText.t('common.out', 'Out'),
                               style: TextStyle(
                                 fontSize: 9.sp,
                                 color: Colors.red[600],
@@ -491,7 +492,7 @@ class _PurchaseOptionsSheetState extends State<_PurchaseOptionsSheet> {
         : '1 item';
 
     return _PurchaseCard(
-      title: 'Buy 1',
+      title: AppText.t('common.buy_1', 'Buy 1'),
       subtitle: subtitle,
       imageChild: _SingleProductImage(
         images: widget.productImages,
@@ -540,7 +541,7 @@ class _PurchaseOptionsSheetState extends State<_PurchaseOptionsSheet> {
         : '2 items';
 
     return _PurchaseCard(
-      title: 'Buy 2',
+      title: AppText.t('common.buy_2', 'Buy 2'),
       subtitle: subtitle,
       imageChild: _DoubleProductImage(
         images: widget.productImages,
@@ -846,7 +847,7 @@ class _SavingsBadge extends StatelessWidget {
           Icon(Icons.local_offer_rounded, size: 1.5.h, color: primary),
           SizedBox(width: 1.w),
           customText(
-            text: 'Save ${money(savings)}',
+            text: AppText.t('common.save', 'Save {savings}', {'savings': money(savings)}),
             fontSize: 11.sp,
             fontWeight: FontWeight.w700,
             color: primary,

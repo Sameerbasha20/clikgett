@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:math' as math;
 
 import 'package:fav_app/new/Constants/colors.dart';
@@ -162,17 +163,17 @@ class _OrderHeroCardState extends State<OrderHeroCard> with SingleTickerProvider
                 child: Row(children: [
                   const Icon(Icons.schedule_rounded, size: 17, color: _fresh),
                   const SizedBox(width: 6),
-                  Text('Arriving by ', style: GoogleFonts.poppins(fontSize: 12.5, color: tColor)),
+                  Text(AppText.t('tracking.arriving_by', 'Arriving by '), style: GoogleFonts.poppins(fontSize: 12.5, color: tColor)),
                   Text(_hm(eta), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w800, color: _orange)),
                   const Spacer(),
                   if (mins != null && mins > 0)
-                    Text('~$mins min', style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
+                    Text(AppText.t('tracking.min_2', '~{mins} min', {'mins': mins}), style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
                 ]),
               ),
             ],
             if (delivered && o.deliveredAt != null) ...[
               const SizedBox(height: 8),
-              Text('Delivered at ${_hm(o.deliveredAt!)}',
+              Text(AppText.t('tracking.delivered_at', 'Delivered at {delivered_at}', {'delivered_at': _hm(o.deliveredAt!)}),
                   style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w700, color: _fresh)),
             ],
           ]),
@@ -280,13 +281,13 @@ class _DeliveryRouteCardState extends State<DeliveryRouteCard> with SingleTicker
                     left: size.width * 0.14 - 30,
                     top: size.height * 0.62 - 54,
                     // A drawn store icon: the 🏪 emoji shows "24" on many phones.
-                    child: const _Place(icon: Icons.storefront_rounded, label: 'Store'),
+                    child: _Place(icon: Icons.storefront_rounded, label: AppText.t('tracking.store', 'Store')),
                   ),
                   // Home
                   Positioned(
                     left: size.width * 0.86 - 30,
                     top: size.height * 0.62 - 54,
-                    child: _Place(emoji: '🏡', label: 'You', pin: !atDoor),
+                    child: _Place(emoji: '🏡', label: AppText.t('tracking.you', 'You'), pin: !atDoor),
                   ),
                   // Scooter (emoji faces left, so mirror it to ride right).
                   if (o.status != OrderStatus.delivered)
@@ -303,7 +304,7 @@ class _DeliveryRouteCardState extends State<DeliveryRouteCard> with SingleTicker
                     Positioned(
                       left: (rider.dx - 52).clamp(8.0, size.width - 112),
                       top: (rider.dy - 78).clamp(4.0, size.height),
-                      child: _Bubble(text: 'Arriving in $mins min'),
+                      child: _Bubble(text: AppText.t('tracking.arriving_in_min', 'Arriving in {mins} min', {'mins': mins})),
                     ),
                   if (o.status == OrderStatus.packing || o.status == OrderStatus.received)
                     Positioned(
@@ -547,7 +548,7 @@ class _OrderStepperState extends State<OrderStepper> with SingleTickerProviderSt
                 Text(o.reachedAt(steps[i]) != null ? _hm(o.reachedAt(steps[i])!) : '',
                     style: GoogleFonts.poppins(fontSize: 9.5, color: tColor3))
               else if (i == current)
-                Text('In progress', style: GoogleFonts.poppins(fontSize: 9.5, fontWeight: FontWeight.w600, color: _fresh)),
+                Text(AppText.t('tracking.in_progress', 'In progress'), style: GoogleFonts.poppins(fontSize: 9.5, fontWeight: FontWeight.w600, color: _fresh)),
             ]),
           ),
       ]),

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/number_format.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Controllers/cart_controller.dart';
@@ -96,12 +97,12 @@ class _PackOptionsState extends State<PackOptions> {
     final token = await CommonServices.getToken();
     if (!context.mounted) return;
     if (token.isEmpty) {
-      customToast(message: 'Please login to add items to your cart');
+      customToast(message: AppText.t('card.please_login_to_add_items_to_your', 'Please login to add items to your cart'));
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => Login()));
       return;
     }
     if (maxQty > 0 && pack.quantity > maxQty) {
-      customToast(message: 'Only $maxQty available');
+      customToast(message: AppText.t('card.only_available_2', 'Only {max_qty} available', {'max_qty': maxQty}));
       return;
     }
     setState(() {
@@ -126,7 +127,7 @@ class _PackOptionsState extends State<PackOptions> {
     });
     if (ok) {
       widget.onAdded?.call(pack.quantity);
-      customToast(message: '${pack.label} added to cart');
+      customToast(message: AppText.t('card.added_to_cart', '{label} added to cart', {'label': pack.label}));
     }
   }
 
@@ -138,10 +139,10 @@ class _PackOptionsState extends State<PackOptions> {
     return Padding(
       padding: const EdgeInsets.only(top: 14, bottom: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Buy more, save more', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
+        Text(AppText.t('card.buy_more_save_more_2', 'Buy more, save more'), style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
         Padding(
           padding: const EdgeInsets.only(top: 2, bottom: 10),
-          child: Text('Pick a pack and add it to your cart', style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
+          child: Text(AppText.t('card.pick_a_pack_and_add_it_to_your_cart', 'Pick a pack and add it to your cart'), style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
         ),
         Obx(() {
           final inCart = cart.cartItems.firstWhereOrNull((c) => c.productId == productId && c.variantId == variantId)?.quantity ?? 0;
@@ -197,7 +198,7 @@ class _PackOptionsState extends State<PackOptions> {
               const SizedBox(width: 6),
               if (shelfHasDiscount(p.mrp, p.total))
                 Flexible(
-                  child: Text('MRP ${shelfPrice(p.mrp)}',
+                  child: Text(AppText.t('card.mrp', 'MRP {mrp}', {'mrp': shelfPrice(p.mrp)}),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(fontSize: 11, color: grey70, decoration: TextDecoration.lineThrough)),
@@ -209,7 +210,7 @@ class _PackOptionsState extends State<PackOptions> {
                 margin: const EdgeInsets.only(top: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: const Color(0xFFDCFCE7), borderRadius: BorderRadius.circular(5)),
-                child: Text('Save ${_rs(saving)}',
+                child: Text(AppText.t('card.save_2', 'Save {saving}', {'saving': _rs(saving)}),
                     style: GoogleFonts.poppins(fontSize: 10.5, fontWeight: FontWeight.w700, color: primaryDark)),
               ),
             const Spacer(),
@@ -225,7 +226,7 @@ class _PackOptionsState extends State<PackOptions> {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         const Icon(Icons.check_rounded, size: 16, color: primaryDark),
                         const SizedBox(width: 4),
-                        Text('Added', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: primaryDark)),
+                        Text(AppText.t('card.added', 'Added'), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: primaryDark)),
                       ]),
                     )
                   : ElevatedButton(

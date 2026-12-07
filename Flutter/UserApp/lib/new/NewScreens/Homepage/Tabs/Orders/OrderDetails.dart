@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/Orders/widgets/delivered_time_banner.dart';
 import 'package:fav_app/new/Constants/schedule_format.dart';
@@ -157,7 +158,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
 
   Future<void> _call(String phone) async {
     final uri = Uri(scheme: 'tel', path: phone.replaceAll(' ', ''));
-    if (!await launchUrl(uri)) customToast(message: 'Could not open the dialer');
+    if (!await launchUrl(uri)) customToast(message: AppText.t('tracking.could_not_open_the_dialer', 'Could not open the dialer'));
   }
 
   void _openHelp() {
@@ -223,7 +224,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
           Text(order == null ? 'Order details' : 'Order #${order.number}',
               style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
           if (order?.createdAt != null)
-            Text('Placed ${_dateTime(order!.createdAt)}', style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
+            Text(AppText.t('tracking.placed', 'Placed {created_at}', {'created_at': _dateTime(order!.createdAt)}), style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
         ]),
         actions: [
           Padding(
@@ -237,7 +238,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                 shape: const StadiumBorder(),
               ),
               icon: const Icon(Icons.support_agent_rounded, size: 18),
-              label: Text('Help', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600)),
+              label: Text(AppText.t('tracking.help', 'Help'), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           ),
         ],
@@ -312,13 +313,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.receipt_long_outlined, size: 48, color: grey70),
           const SizedBox(height: 10),
-          Text('Could not load this order', style: GoogleFonts.poppins(fontSize: 14, color: tColor3)),
+          Text(AppText.t('tracking.could_not_load_this_order', 'Could not load this order'), style: GoogleFonts.poppins(fontSize: 14, color: tColor3)),
           TextButton(
             onPressed: () {
               setState(() => _loading = true);
               _load();
             },
-            child: const Text('Retry'),
+            child: Text(AppText.t('tracking.retry', 'Retry')),
           ),
         ]),
       );
@@ -378,7 +379,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                   border: Border.all(color: red.withOpacity(0.3)),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Reason for cancellation', style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: red)),
+                  Text(AppText.t('tracking.reason_for_cancellation', 'Reason for cancellation'), style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: red)),
                   const SizedBox(height: 2),
                   Text(o.cancellationReason ?? 'The store could not complete this order.',
                       style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
@@ -416,7 +417,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
             const Icon(Icons.lock_outline_rounded, color: primaryDark),
             const SizedBox(width: 10),
             Expanded(
-              child: Text('Delivery OTP', style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
+              child: Text(AppText.t('tracking.delivery_otp', 'Delivery OTP'), style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -438,7 +439,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
               const Icon(Icons.info_outline_rounded, size: 18, color: Color(0xFFB45309)),
               const SizedBox(width: 8),
               Expanded(
-                child: Text('Share this OTP with the delivery partner only after checking that you have received all your items.',
+                child: Text(AppText.t('tracking.share_this_otp_with_the_delivery', 'Share this OTP with the delivery partner only after checking that you have received all your items.'),
                     style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: const Color(0xFF92400E), height: 1.35)),
               ),
             ]),
@@ -465,9 +466,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text.rich(TextSpan(children: [
-                TextSpan(text: 'You saved ', style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
+                TextSpan(text: AppText.t('tracking.you_saved', 'You saved '), style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
                 TextSpan(text: _rs(o.savings), style: GoogleFonts.poppins(fontSize: 15.5, fontWeight: FontWeight.w800, color: primaryDark)),
-                TextSpan(text: ' on this order', style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
+                TextSpan(text: AppText.t('tracking.on_this_order', ' on this order'), style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
               ])),
               Text(
                   [
@@ -492,7 +493,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(o.riderName!, style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
-              Text('Your delivery partner', style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
+              Text(AppText.t('tracking.your_delivery_partner', 'Your delivery partner'), style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
             ]),
           ),
           if (o.riderPhone != null)
@@ -504,7 +505,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
               ),
               onPressed: () => _call(o.riderPhone!),
               icon: const Icon(Icons.call_rounded, size: 18),
-              label: const Text('Call'),
+              label: Text(AppText.t('tracking.call', 'Call')),
             ),
         ]),
       );
@@ -520,9 +521,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
         const SizedBox(width: 10),
         Expanded(
           child: Text.rich(TextSpan(children: [
-            TextSpan(text: 'You can cancel for ', style: GoogleFonts.poppins(fontSize: 12.5, color: tColor4)),
+            TextSpan(text: AppText.t('tracking.you_can_cancel_for', 'You can cancel for '), style: GoogleFonts.poppins(fontSize: 12.5, color: tColor4)),
             TextSpan(text: left, style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w800, color: red)),
-            TextSpan(text: ' more', style: GoogleFonts.poppins(fontSize: 12.5, color: tColor4)),
+            TextSpan(text: AppText.t('tracking.more', ' more'), style: GoogleFonts.poppins(fontSize: 12.5, color: tColor4)),
           ])),
         ),
         TextButton(
@@ -535,7 +536,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
-          child: Text('Cancel order', style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w700)),
+          child: Text(AppText.t('tracking.cancel_order', 'Cancel order'), style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w700)),
         ),
       ]),
     );
@@ -722,7 +723,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('Print: ${job.fileName}',
+                    Text(AppText.t('tracking.print', 'Print: {file_name}', {'file_name': job.fileName}),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: tColor)),
@@ -752,7 +753,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: tColor)),
-                    Text('${item.unit.isNotEmpty ? '${item.unit} · ' : ''}Qty ${item.quantity}',
+                    Text(AppText.t('tracking.qty', '{unit}Qty {quantity}', {'unit': item.unit.isNotEmpty ? '${item.unit} · ' : '', 'quantity': item.quantity}),
                         style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
                   ]),
                 ),
@@ -765,7 +766,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(color: const Color(0xFFFFFBEB), borderRadius: BorderRadius.circular(10)),
-              child: Text('Removed by the store (out of stock): ${o.removedItems.join(', ')}',
+              child: Text(AppText.t('tracking.removed_by_the_store_out_of_stock', 'Removed by the store (out of stock): {value}', {'value': o.removedItems.join(', ')}),
                   style: GoogleFonts.poppins(fontSize: 12, color: tColor4)),
             ),
         ]),
@@ -853,7 +854,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
             ),
             onPressed: _busy ? null : () => _reorder(o),
             icon: const Icon(Icons.replay_rounded),
-            label: Text('Order again', style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+            label: Text(AppText.t('tracking.order_again', 'Order again'), style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
           ),
         ),
       const SizedBox(height: 8),
@@ -864,7 +865,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
               style: OutlinedButton.styleFrom(foregroundColor: tColor4, side: const BorderSide(color: cardBorder)),
               onPressed: () => _openInvoice(o),
               icon: const Icon(Icons.receipt_long_outlined, size: 18),
-              label: const Text('Invoice'),
+              label: Text(AppText.t('tracking.invoice', 'Invoice')),
             ),
           ),
         if (o.status == OrderStatus.delivered) ...[
@@ -874,7 +875,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
               style: OutlinedButton.styleFrom(foregroundColor: tColor4, side: const BorderSide(color: cardBorder)),
               onPressed: () => _rate(o),
               icon: const Icon(Icons.star_outline_rounded, size: 18),
-              label: const Text('Rate order'),
+              label: Text(AppText.t('tracking.rate_order', 'Rate order')),
             ),
           ),
         ],
@@ -884,7 +885,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> with WidgetsBin
             style: OutlinedButton.styleFrom(foregroundColor: tColor4, side: const BorderSide(color: cardBorder)),
             onPressed: _openHelp,
             icon: const Icon(Icons.support_agent_rounded, size: 18),
-            label: const Text('Help'),
+            label: Text(AppText.t('tracking.help', 'Help')),
           ),
         ),
       ]),
@@ -920,7 +921,7 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-            child: Text('Why are you cancelling?', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700, color: tColor)),
+            child: Text(AppText.t('tracking.why_are_you_cancelling', 'Why are you cancelling?'), style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700, color: tColor)),
           ),
           for (final r in _reasons)
             ListTile(
@@ -929,7 +930,7 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
               onTap: () => Navigator.pop(context, r),
             ),
           ListTile(
-            title: Text('Other', style: GoogleFonts.poppins(fontSize: 14, color: tColor4, fontWeight: _other ? FontWeight.w600 : FontWeight.w400)),
+            title: Text(AppText.t('tracking.other', 'Other'), style: GoogleFonts.poppins(fontSize: 14, color: tColor4, fontWeight: _other ? FontWeight.w600 : FontWeight.w400)),
             trailing: Icon(_other ? Icons.keyboard_arrow_down_rounded : Icons.chevron_right_rounded, color: grey70),
             onTap: () => setState(() => _other = true),
           ),
@@ -948,7 +949,7 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
                     textCapitalization: TextCapitalization.sentences,
                     style: GoogleFonts.poppins(fontSize: 14),
                     decoration: InputDecoration(
-                      hintText: 'Tell us why you are cancelling',
+                      hintText: AppText.t('tracking.tell_us_why_you_are_cancelling', 'Tell us why you are cancelling'),
                       hintStyle: GoogleFonts.poppins(fontSize: 13, color: grey70),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: primary, width: 1.5)),
@@ -964,7 +965,7 @@ class _CancelReasonSheetState extends State<_CancelReasonSheet> {
                       onPressed: () {
                         if (_form.currentState!.validate()) Navigator.pop(context, 'Other: ${_text.text.trim()}');
                       },
-                      child: Text('Cancel order', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600)),
+                      child: Text(AppText.t('tracking.cancel_order', 'Cancel order'), style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w600)),
                     ),
                   ),
                 ]),

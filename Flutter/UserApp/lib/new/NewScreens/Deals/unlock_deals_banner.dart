@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/network_image.dart';
 import 'package:fav_app/new/Controllers/cart_controller.dart';
@@ -91,11 +92,11 @@ class _UnlockDealsBannerState extends State<UnlockDealsBanner> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(20)),
-                      child: Text('🔓 UNLOCK DEALS',
+                      child: Text(AppText.t('offers.unlock_deals', '🔓 UNLOCK DEALS'),
                           style: GoogleFonts.poppins(fontSize: 10.5, fontWeight: FontWeight.w800, color: _deep, letterSpacing: 0.4)),
                     ),
                     const Spacer(),
-                    Text('${deals.length} deal${deals.length == 1 ? '' : 's'}',
+                    Text(AppText.t('offers.deal', '{length} deal{s}', {'length': deals.length, 's': deals.length == 1 ? '' : 's'}),
                         style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600, color: white.withOpacity(0.85))),
                   ]),
                   const SizedBox(height: 8),
@@ -129,7 +130,7 @@ class _UnlockDealsBannerState extends State<UnlockDealsBanner> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(20)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('View deals', style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w700, color: _deep)),
+                        Text(AppText.t('offers.view_deals', 'View deals'), style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w700, color: _deep)),
                         const Icon(Icons.chevron_right_rounded, size: 18, color: _deep),
                       ]),
                     ),

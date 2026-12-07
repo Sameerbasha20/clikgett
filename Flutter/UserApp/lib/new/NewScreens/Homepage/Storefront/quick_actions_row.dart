@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/NewScreens/Auth/Login.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/home_sections/clikgett_product_card.dart';
@@ -22,7 +23,7 @@ class _QuickActionsRowState extends State<QuickActionsRow> {
     final token = await CommonServices.getToken();
     if (!mounted) return;
     if (token.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please login to order with a photo')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppText.t('home.please_login_to_order_with_a_photo', 'Please login to order with a photo'))));
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => Login()));
       return;
     }
@@ -40,8 +41,8 @@ class _QuickActionsRowState extends State<QuickActionsRow> {
             icon: Icons.photo_camera_rounded,
             iconBg: const Color(0xFFE0F2FE),
             iconColor: const Color(0xFF0369A1),
-            title: 'Order with a photo',
-            subtitle: 'Snap your shopping list, we pack it for you',
+            title: AppText.t('home.order_with_a_photo', 'Order with a photo'),
+            subtitle: AppText.t('home.snap_your_shopping_list_we_pack_it', 'Snap your shopping list, we pack it for you'),
             onTap: _photoOrder,
           ),
         ),
@@ -134,8 +135,8 @@ class _BulkDealsScreenState extends State<BulkDealsScreen> {
         elevation: 0.5,
         titleSpacing: 0,
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Buy more, save more', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
-          Text('The price drops when you add more to your cart', style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
+          Text(AppText.t('home.buy_more_save_more', 'Buy more, save more'), style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
+          Text(AppText.t('home.the_price_drops_when_you_add_more_to', 'The price drops when you add more to your cart'), style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
         ]),
       ),
       body: Stack(children: [
@@ -145,7 +146,7 @@ class _BulkDealsScreenState extends State<BulkDealsScreen> {
           child: _items.isEmpty
               ? ListView(children: [
                   const SizedBox(height: 120),
-                  Center(child: Text('No bulk offers right now', style: GoogleFonts.poppins(color: tColor3))),
+                  Center(child: Text(AppText.t('home.no_bulk_offers_right_now', 'No bulk offers right now'), style: GoogleFonts.poppins(color: tColor3))),
                 ])
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(10, 10, 10, 110),

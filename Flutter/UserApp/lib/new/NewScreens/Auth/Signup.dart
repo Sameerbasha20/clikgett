@@ -1,4 +1,5 @@
 // ignore_for_file: prefer_const_constructors
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/validators.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/NewScreens/Auth/Login.dart';
@@ -69,15 +70,15 @@ class _SignUpState extends State<SignUp> {
   @override
   Widget build(BuildContext context) {
     return AuthShell(
-      title: 'Create your account',
-      subtitle: 'Groceries, essentials and prints, delivered in minutes.',
+      title: AppText.t('signup.create_your_account', 'Create your account'),
+      subtitle: AppText.t('signup.groceries_essentials_and_prints', 'Groceries, essentials and prints, delivered in minutes.'),
       children: [
         Form(
           key: signUpKey,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             AuthField(
               controller: name,
-              label: 'Full name',
+              label: AppText.t('signup.full_name', 'Full name'),
               hint: 'Your name',
               icon: Icons.person_outline_rounded,
               focusNode: nameFocus,
@@ -88,7 +89,7 @@ class _SignUpState extends State<SignUp> {
             ),
             AuthField(
               controller: mobileNumber,
-              label: 'Mobile number',
+              label: AppText.t('signup.mobile_number', 'Mobile number'),
               hint: '98765 43210',
               icon: Icons.phone_iphone_rounded,
               phone: true,
@@ -99,7 +100,7 @@ class _SignUpState extends State<SignUp> {
             if (_showReferral)
               AuthField(
                 controller: referealCode,
-                label: 'Referral code (optional)',
+                label: AppText.t('signup.referral_code_optional', 'Referral code (optional)'),
                 hint: 'e.g. RIU5NY50ON',
                 icon: Icons.card_giftcard_rounded,
                 action: TextInputAction.done,
@@ -111,7 +112,7 @@ class _SignUpState extends State<SignUp> {
                 style: TextButton.styleFrom(foregroundColor: primaryDark, padding: EdgeInsets.zero),
                 onPressed: () => setState(() => _showReferral = true),
                 icon: const Icon(Icons.card_giftcard_rounded, size: 18),
-                label: Text('Have a referral code?', style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                label: Text(AppText.t('signup.have_a_referral_code', 'Have a referral code?'), style: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w600)),
               ),
           ]),
         ),
@@ -135,11 +136,11 @@ class _SignUpState extends State<SignUp> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text.rich(TextSpan(
-                  text: 'I agree to the ',
+                  text: AppText.t('signup.i_agree_to_the', 'I agree to the '),
                   style: GoogleFonts.poppins(color: tColor4, fontSize: 13),
                   children: [
                     TextSpan(
-                      text: 'Terms & Conditions',
+                      text: AppText.t('signup.terms_conditions', 'Terms & Conditions'),
                       style: GoogleFonts.poppins(color: primaryDark, fontSize: 13, fontWeight: FontWeight.w700),
                       recognizer: TapGestureRecognizer()..onTap = () => CommonFunctions().openTerms(),
                     ),
@@ -150,7 +151,7 @@ class _SignUpState extends State<SignUp> {
           ),
         ),
         const SizedBox(height: 16),
-        Obx(() => AuthButton(text: 'Sign up', loading: controller.isLoading.isTrue, onTap: validate)),
+        Obx(() => AuthButton(text: AppText.t('signup.sign_up', 'Sign up'), loading: controller.isLoading.isTrue, onTap: validate)),
         const SizedBox(height: 10),
         AuthSwitch(
           question: 'Already have an account?',
@@ -164,7 +165,7 @@ class _SignUpState extends State<SignUp> {
   validate() {
     if (signUpKey.currentState!.validate()) {
       if (agreeToTerms == false) {
-        customToast(message: 'Please accept the Terms and Conditions');
+        customToast(message: AppText.t('signup.please_accept_the_terms_and', 'Please accept the Terms and Conditions'));
         return;
       } else {
         Map<String, dynamic> body = <String, dynamic>{};

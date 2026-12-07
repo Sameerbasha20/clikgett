@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -109,7 +110,7 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
       return;
     }
     await Get.find<CartController>().refreshPrints();
-    customToast(message: 'Prints added to your cart');
+    customToast(message: AppText.t('print.prints_added_to_your_cart', 'Prints added to your cart'));
     if (!mounted) return;
     Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const Cart(isFromHomeScreen: false)));
   }
@@ -122,7 +123,7 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
         backgroundColor: bg1,
         foregroundColor: tColor,
         elevation: 0,
-        title: Text('Print settings', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
+        title: Text(AppText.t('print.print_settings', 'Print settings'), style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -135,7 +136,7 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
               ),
               onPressed: _busy ? null : _addFiles,
               icon: const Icon(Icons.note_add_outlined, size: 18),
-              label: Text('Add files', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600)),
+              label: Text(AppText.t('print.add_files', 'Add files'), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600)),
             ),
           ),
         ],
@@ -253,7 +254,7 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
-                    Text('File ${i + 1} (${_jobs[i].pages} page${_jobs[i].pages == 1 ? '' : 's'})',
+                    Text(AppText.t('print.file_page', 'File {i} ({pages} page{s})', {'i': i + 1, 'pages': _jobs[i].pages, 's': _jobs[i].pages == 1 ? '' : 's'}),
                         style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
                     if (_jobs.length > 1) ...[
                       const SizedBox(height: 6),
@@ -336,8 +337,8 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
               child: _option(
                 selected: _allColor,
                 icon: const _ColorDots(color: true),
-                title: 'Coloured',
-                subtitle: '${_rs(_cfg.priceColor)}/page',
+                title: AppText.t('print.coloured', 'Coloured'),
+                subtitle: AppText.t('print.page', '{price_color}/page', {'price_color': _rs(_cfg.priceColor)}),
                 onTap: () => _setAll(true),
               ),
             ),
@@ -347,21 +348,21 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
                 selected: _allBW,
                 icon: const _ColorDots(color: false),
                 title: 'B & W',
-                subtitle: '${_rs(_cfg.priceBW)}/page',
+                subtitle: AppText.t('print.page_2', '{price_b_w}/page', {'price_b_w': _rs(_cfg.priceBW)}),
                 onTap: () => _setAll(false),
               ),
             ),
           ]),
           const SizedBox(height: 16),
-          Text('Choose print orientation', style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
+          Text(AppText.t('print.choose_print_orientation', 'Choose print orientation'), style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
           const SizedBox(height: 10),
           Row(children: [
             Expanded(
               child: _option(
                 selected: !_landscape,
                 icon: const Icon(Icons.crop_portrait_rounded, color: Color(0xFF2563EB), size: 26),
-                title: 'Portrait',
-                subtitle: '8.3 x 11.7 in',
+                title: AppText.t('print.portrait', 'Portrait'),
+                subtitle: AppText.t('print.8_3_x_11_7_in', '8.3 x 11.7 in'),
                 onTap: () => setState(() => _landscape = false),
               ),
             ),
@@ -370,8 +371,8 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
               child: _option(
                 selected: _landscape,
                 icon: const Icon(Icons.crop_landscape_rounded, color: Color(0xFF2563EB), size: 26),
-                title: 'Landscape',
-                subtitle: '11.7 x 8.3 in',
+                title: AppText.t('print.landscape', 'Landscape'),
+                subtitle: AppText.t('print.11_7_x_8_3_in', '11.7 x 8.3 in'),
                 onTap: () => setState(() => _landscape = true),
               ),
             ),
@@ -418,7 +419,7 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
             child: Row(children: [
               Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Total $_printedPages page${_printedPages == 1 ? '' : 's'}',
+                Text(AppText.t('print.total_page', 'Total {printed_pages} page{s}', {'printed_pages': _printedPages, 's': _printedPages == 1 ? '' : 's'}),
                     style: GoogleFonts.poppins(fontSize: 12.5, color: tColor3)),
                 Text(_rs(_total), style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w800, color: tColor)),
               ]),
@@ -434,7 +435,7 @@ class _PrintConfigureScreenState extends State<PrintConfigureScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     onPressed: _jobs.isEmpty || _busy ? null : _addToCart,
-                    child: Text('Add to cart', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
+                    child: Text(AppText.t('print.add_to_cart', 'Add to cart'), style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
                   ),
                 ),
               ),

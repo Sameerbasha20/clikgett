@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:math' as math;
 
 import 'package:fav_app/new/Constants/Constants.dart';
@@ -147,7 +148,7 @@ class _SuccessCartState extends State<SuccessCart> with TickerProviderStateMixin
                       _rise(
                         0.35,
                         Column(children: [
-                          Text('Order placed!',
+                          Text(AppText.t('checkout.order_placed', 'Order placed!'),
                               style: GoogleFonts.poppins(fontSize: 26, fontWeight: FontWeight.w800, color: _deep, height: 1.15)),
                           const SizedBox(height: 6),
                           if (_orderId > 0)
@@ -158,11 +159,11 @@ class _SuccessCartState extends State<SuccessCart> with TickerProviderStateMixin
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(color: const Color(0xFFBBF7D0)),
                               ),
-                              child: Text('Order #${_order?.number ?? _orderId}',
+                              child: Text(AppText.t('checkout.order', 'Order #{order_id}', {'order_id': _order?.number ?? _orderId}),
                                   style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: _fresh)),
                             ),
                           const SizedBox(height: 10),
-                          Text("Thank you for shopping with ClikGett.\nWe're getting your items ready.",
+                          Text(AppText.t('checkout.thank_you_for_shopping_with_clikgett', 'Thank you for shopping with ClikGett.\nWe\'re getting your items ready.'),
                               textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 13.5, color: tColor3, height: 1.45)),
                         ]),
                       ),
@@ -275,17 +276,17 @@ class _SuccessCartState extends State<SuccessCart> with TickerProviderStateMixin
     Widget when;
     String whenSub;
     if (o.scheduled && o.scheduledAt != null) {
-      when = Text('Scheduled delivery', style: strong);
+      when = Text(AppText.t('checkout.scheduled_delivery', 'Scheduled delivery'), style: strong);
       whenSub = scheduledWhen(o.scheduledAt!);
     } else if (o.estimate != null) {
       when = Text.rich(TextSpan(children: [
-        TextSpan(text: 'Arriving by ', style: strong.copyWith(fontWeight: FontWeight.w600)),
+        TextSpan(text: AppText.t('checkout.arriving_by', 'Arriving by '), style: strong.copyWith(fontWeight: FontWeight.w600)),
         TextSpan(text: DateFormat('h:mm a').format(o.estimate!), style: strong.copyWith(color: _orange, fontWeight: FontWeight.w800)),
       ]));
       final mins = o.etaMinutesLeft;
       whenSub = mins != null && mins > 0 ? 'In about $mins min' : 'Arriving shortly';
     } else {
-      when = Text('Arriving soon', style: strong);
+      when = Text(AppText.t('checkout.arriving_soon', 'Arriving soon'), style: strong);
       whenSub = "We'll keep you posted at every step";
     }
 
@@ -312,7 +313,7 @@ class _SuccessCartState extends State<SuccessCart> with TickerProviderStateMixin
               ? Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(color: bg3, borderRadius: BorderRadius.circular(20)),
-                  child: Text('$itemCount item${itemCount == 1 ? '' : 's'}',
+                  child: Text(AppText.t('checkout.item', '{item_count} item{s}', {'item_count': itemCount, 's': itemCount == 1 ? '' : 's'}),
                       style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600, color: tColor4)),
                 )
               : null,
@@ -331,9 +332,9 @@ class _SuccessCartState extends State<SuccessCart> with TickerProviderStateMixin
               const SizedBox(width: 8),
               Expanded(
                 child: Text.rich(TextSpan(style: GoogleFonts.poppins(fontSize: 13, color: _deep, fontWeight: FontWeight.w600), children: [
-                  const TextSpan(text: 'You saved '),
+                  TextSpan(text: AppText.t('checkout.you_saved', 'You saved ')),
                   TextSpan(text: _rs(o.savings), style: const TextStyle(fontWeight: FontWeight.w800, color: _fresh)),
-                  const TextSpan(text: ' on this order'),
+                  TextSpan(text: AppText.t('checkout.on_this_order', ' on this order')),
                 ])),
               ),
             ]),
@@ -402,7 +403,7 @@ class _SuccessCartState extends State<SuccessCart> with TickerProviderStateMixin
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: Color(0xFFBBF7D0))),
               backgroundColor: Colors.white,
             ),
-            child: Text('Continue shopping', style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w600)),
+            child: Text(AppText.t('checkout.continue_shopping', 'Continue shopping'), style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w600)),
           ),
         ),
       ]),

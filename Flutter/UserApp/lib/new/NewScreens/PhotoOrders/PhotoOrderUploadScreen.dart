@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:io';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Controllers/adress_controller.dart';
@@ -56,9 +57,9 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(ctx).viewInsets.bottom + 16),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Type your groceries', style: _font(17, weight: FontWeight.w700)),
+          Text(AppText.t('photo.type_your_groceries', 'Type your groceries'), style: _font(17, weight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text('One item per line. Add brand, size and quantity if you know them.', style: _font(12.5, color: tColor3)),
+          Text(AppText.t('photo.one_item_per_line_add_brand_size_and', 'One item per line. Add brand, size and quantity if you know them.'), style: _font(12.5, color: tColor3)),
           const SizedBox(height: 12),
           TextField(
             controller: ctrl,
@@ -84,7 +85,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
                 photoController.typedItems.value = ctrl.text.trim();
                 Navigator.pop(ctx);
               },
-              child: Text('Save items', style: _font(15, weight: FontWeight.w600, color: white)),
+              child: Text(AppText.t('photo.save_items', 'Save items'), style: _font(15, weight: FontWeight.w600, color: white)),
             ),
           ),
         ]),
@@ -147,12 +148,12 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
               child: const Icon(Icons.check_circle, color: Colors.green, size: 54),
             ),
             const SizedBox(height: 16),
-            Text('Request Submitted!', style: _font(18, weight: FontWeight.w700)),
+            Text(AppText.t('photo.request_submitted', 'Request Submitted!'), style: _font(18, weight: FontWeight.w700)),
             const SizedBox(height: 8),
-            Text('Reference Code: $requestCode', style: _font(14, weight: FontWeight.w600, color: primary)),
+            Text(AppText.t('photo.reference_code', 'Reference Code: {request_code}', {'request_code': requestCode}), style: _font(14, weight: FontWeight.w600, color: primary)),
             const SizedBox(height: 8),
             Text(
-              'Our store team is matching your items. You will get a notification when the price proposal is ready for you to confirm.',
+              AppText.t('photo.our_store_team_is_matching_your', 'Our store team is matching your items. You will get a notification when the price proposal is ready for you to confirm.'),
               textAlign: TextAlign.center,
               style: _font(13, color: tColor3),
             ),
@@ -167,7 +168,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
                 Navigator.pop(ctx);
                 Get.off(() => const PhotoOrdersListScreen());
               },
-              child: Text('Track Request Status', style: _font(14, weight: FontWeight.w600, color: white)),
+              child: Text(AppText.t('photo.track_request_status', 'Track Request Status'), style: _font(14, weight: FontWeight.w600, color: white)),
             ),
           ],
         ),
@@ -186,7 +187,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
         backgroundColor: white,
         surfaceTintColor: white,
         centerTitle: true,
-        title: Text('Order by Photo', style: _font(18, weight: FontWeight.w700)),
+        title: Text(AppText.t('photo.order_by_photo', 'Order by Photo'), style: _font(18, weight: FontWeight.w700)),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded, color: tColor),
           onPressed: () => Navigator.pop(context),
@@ -195,7 +196,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
           TextButton.icon(
             onPressed: () => Get.to(() => const PhotoOrdersListScreen()),
             icon: const Icon(Icons.history_rounded, color: primary, size: 18),
-            label: Text('My lists', style: _font(13, weight: FontWeight.w600, color: primaryDark)),
+            label: Text(AppText.t('photo.my_lists', 'My lists'), style: _font(13, weight: FontWeight.w600, color: primaryDark)),
           ),
         ],
       ),
@@ -216,7 +217,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
                 const Icon(Icons.lightbulb_outline_rounded, size: 15, color: Color(0xFFB45309)),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text('Tip: write clearly and add the brand and size if it matters to you.',
+                  child: Text(AppText.t('photo.tip_write_clearly_and_add_the_brand', 'Tip: write clearly and add the brand and size if it matters to you.'),
                       style: _font(11.5, color: const Color(0xFF92400E))),
                 ),
               ]),
@@ -242,7 +243,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             _submitButton(),
             const SizedBox(height: 6),
-            Text('Nothing is charged now. You confirm the price first.',
+            Text(AppText.t('photo.nothing_is_charged_now_you_confirm', 'Nothing is charged now. You confirm the price first.'),
                 textAlign: TextAlign.center, style: _font(11.5, color: grey70)),
           ]),
         ),
@@ -259,9 +260,9 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
           border: Border.all(color: const Color(0xFFBBF7D0)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Send your list, we do the shopping', style: _font(16, weight: FontWeight.w800, color: _darkGreen, height: 1.25)),
+          Text(AppText.t('photo.send_your_list_we_do_the_shopping', 'Send your list, we do the shopping'), style: _font(16, weight: FontWeight.w800, color: _darkGreen, height: 1.25)),
           const SizedBox(height: 2),
-          Text('How it works', style: _font(12, color: tColor4)),
+          Text(AppText.t('photo.how_it_works', 'How it works'), style: _font(12, color: tColor4)),
           const SizedBox(height: 12),
           _flowStep(Icons.photo_camera_rounded, '1. Send your list', 'Photo of a handwritten list, or type it.'),
           _flowStep(Icons.manage_search_rounded, '2. We find your items',
@@ -316,11 +317,11 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
   /// Two clear choices: a photo (camera or gallery) or a typed list.
   Widget _sourceCards() => Row(children: [
         Expanded(
-          child: _sourceCard(icon: Icons.photo_camera_rounded, title: 'Add a photo', text: 'Camera or gallery', onTap: _choosePhoto),
+          child: _sourceCard(icon: Icons.photo_camera_rounded, title: AppText.t('photo.add_a_photo', 'Add a photo'), text: AppText.t('photo.camera_or_gallery', 'Camera or gallery'), onTap: _choosePhoto),
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: _sourceCard(icon: Icons.edit_note_rounded, title: 'Type the list', text: 'One item per line', onTap: _typeItems),
+          child: _sourceCard(icon: Icons.edit_note_rounded, title: AppText.t('photo.type_the_list', 'Type the list'), text: AppText.t('photo.one_item_per_line', 'One item per line'), onTap: _typeItems),
         ),
       ]);
 
@@ -362,7 +363,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
           const SizedBox(height: 8),
           ListTile(
             leading: const Icon(Icons.photo_camera_rounded, color: primary),
-            title: Text('Take a photo', style: _font(14.5, weight: FontWeight.w600)),
+            title: Text(AppText.t('photo.take_a_photo', 'Take a photo'), style: _font(14.5, weight: FontWeight.w600)),
             onTap: () {
               Navigator.pop(ctx);
               photoController.pickImage(ImageSource.camera);
@@ -370,7 +371,7 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_rounded, color: primary),
-            title: Text('Choose from gallery', style: _font(14.5, weight: FontWeight.w600)),
+            title: Text(AppText.t('photo.choose_from_gallery', 'Choose from gallery'), style: _font(14.5, weight: FontWeight.w600)),
             onTap: () {
               Navigator.pop(ctx);
               photoController.pickImage(ImageSource.gallery);
@@ -407,16 +408,16 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
                     Row(children: [
                       const Icon(Icons.check_circle_rounded, color: primary, size: 16),
                       const SizedBox(width: 4),
-                      Text('Photo added', style: _font(13, weight: FontWeight.w600)),
+                      Text(AppText.t('photo.photo_added', 'Photo added'), style: _font(13, weight: FontWeight.w600)),
                     ]),
                     Row(children: [
                       TextButton(
                         onPressed: _choosePhoto,
-                        child: Text('Replace', style: _font(12.5, weight: FontWeight.w600, color: primary)),
+                        child: Text(AppText.t('photo.replace', 'Replace'), style: _font(12.5, weight: FontWeight.w600, color: primary)),
                       ),
                       TextButton(
                         onPressed: photoController.clearImage,
-                        child: Text('Remove', style: _font(12.5, weight: FontWeight.w600, color: red)),
+                        child: Text(AppText.t('photo.remove', 'Remove'), style: _font(12.5, weight: FontWeight.w600, color: red)),
                       ),
                     ]),
                   ]),
@@ -437,18 +438,18 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
                 Row(children: [
                   const Icon(Icons.check_circle_rounded, color: primary, size: 16),
                   const SizedBox(width: 4),
-                  Text('Your typed list', style: _font(13, weight: FontWeight.w600)),
+                  Text(AppText.t('photo.your_typed_list', 'Your typed list'), style: _font(13, weight: FontWeight.w600)),
                 ]),
                 const SizedBox(height: 4),
                 Text(typed, maxLines: 6, overflow: TextOverflow.ellipsis, style: _font(12.5, color: tColor4, height: 1.4)),
                 Row(children: [
                   TextButton(
                     onPressed: _typeItems,
-                    child: Text('Edit', style: _font(12.5, weight: FontWeight.w600, color: _orange)),
+                    child: Text(AppText.t('photo.edit', 'Edit'), style: _font(12.5, weight: FontWeight.w600, color: _orange)),
                   ),
                   TextButton(
                     onPressed: _clearTypedItems,
-                    child: Text('Remove', style: _font(12.5, weight: FontWeight.w600, color: red)),
+                    child: Text(AppText.t('photo.remove', 'Remove'), style: _font(12.5, weight: FontWeight.w600, color: red)),
                   ),
                 ]),
               ]),
@@ -545,10 +546,10 @@ class _PhotoOrderUploadScreenState extends State<PhotoOrderUploadScreen> {
                 ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: white, strokeWidth: 2)),
                     const SizedBox(width: 12),
-                    Text('Sending...', style: _font(15, weight: FontWeight.w600, color: white)),
+                    Text(AppText.t('photo.sending', 'Sending...'), style: _font(15, weight: FontWeight.w600, color: white)),
                   ])
                 : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text('Send list for pricing', style: _font(16, weight: FontWeight.w700, color: white)),
+                    Text(AppText.t('photo.send_list_for_pricing', 'Send list for pricing'), style: _font(16, weight: FontWeight.w700, color: white)),
                     const SizedBox(width: 8),
                     const Icon(Icons.arrow_forward_rounded, color: white),
                   ]),

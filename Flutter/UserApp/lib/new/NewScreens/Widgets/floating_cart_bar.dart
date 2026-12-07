@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Controllers/cart_controller.dart';
@@ -102,7 +103,7 @@ class FloatingCartBar extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('View cart',
+                    Text(AppText.t('common.view_cart', 'View cart'),
                         style: GoogleFonts.poppins(fontSize: 15.5, fontWeight: FontWeight.w700, color: white, height: 1.1)),
                     Text('$count ${count == 1 ? 'item' : 'items'}',
                         style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w500, color: white.withOpacity(0.9), height: 1.2)),

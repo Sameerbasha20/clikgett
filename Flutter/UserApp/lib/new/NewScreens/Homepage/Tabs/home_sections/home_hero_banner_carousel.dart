@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/network_image.dart';
@@ -196,7 +197,7 @@ class BannerDetailScreen extends StatelessWidget {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             onPressed: () => Navigator.of(context).pop(),
-            child: Text('Start shopping', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
+            child: Text(AppText.t('home.start_shopping', 'Start shopping'), style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
           ),
         ),
       ),

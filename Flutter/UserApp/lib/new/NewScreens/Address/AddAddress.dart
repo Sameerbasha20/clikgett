@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/validators.dart';
 import 'package:fav_app/new/Constants/Constants.dart';
 import 'package:google_places_flutter/google_places_flutter.dart';
@@ -130,8 +131,8 @@ class _AddAddressState extends State<AddAddress> {
         isLatLngRequired: true,
         boxDecoration: const BoxDecoration(),
         containerHorizontalPadding: 4,
-        inputDecoration: const InputDecoration(
-          hintText: 'Search area, street or landmark',
+        inputDecoration: InputDecoration(
+          hintText: AppText.t('address.search_area_street_or_landmark', 'Search area, street or landmark'),
           prefixIcon: Icon(Icons.search_rounded, color: green),
           border: InputBorder.none,
           contentPadding: EdgeInsets.symmetric(vertical: 14),
@@ -199,7 +200,7 @@ class _AddAddressState extends State<AddAddress> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Address",
+          AppText.t('address.address', 'Address'),
           style: customTextstyle(fontWeight: FontWeight.w600, fontSize: 20),
         ),
         leading: IconButton(
@@ -334,7 +335,7 @@ class _AddAddressState extends State<AddAddress> {
                           color: Colors.black.withOpacity(0.7),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: const Text('Tap the map to pin the exact spot',
+                        child: Text(AppText.t('address.tap_the_map_to_pin_the_exact_spot', 'Tap the map to pin the exact spot'),
                             style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
                       ),
                     ),
@@ -356,7 +357,7 @@ class _AddAddressState extends State<AddAddress> {
                         child: buttonWidget(
                             onTap: () => _searchFocus.requestFocus(),
                             context: context,
-                            text: "Change",
+                            text: AppText.t('address.change', 'Change'),
                             borderColor: green,
                             buttonColor: white,
                             textColor: green,
@@ -415,7 +416,7 @@ class _AddAddressState extends State<AddAddress> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           customText(
-            text: "House/Flat/Block No",
+            text: AppText.t('address.house_flat_block_no', 'House/Flat/Block No'),
             fontWeight: FontWeight.w500,
           ),
           SizedBox(
@@ -441,7 +442,7 @@ class _AddAddressState extends State<AddAddress> {
             height: 2.h,
           ),
           customText(
-            text: "Landmark",
+            text: AppText.t('address.landmark', 'Landmark'),
             fontWeight: FontWeight.w500,
           ),
           SizedBox(
@@ -476,7 +477,7 @@ class _AddAddressState extends State<AddAddress> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Save As',
+            AppText.t('address.save_as', 'Save As'),
             style: customTextstyle(color: black.withOpacity(0.7)),
           ),
           SizedBox(
@@ -502,7 +503,7 @@ class _AddAddressState extends State<AddAddress> {
                     ),
                   ),
                   customText(
-                    text: "Home",
+                    text: AppText.t('address.home', 'Home'),
                     color: tColor3,
                   ),
                 ],
@@ -528,7 +529,7 @@ class _AddAddressState extends State<AddAddress> {
                     ),
                   ),
                   customText(
-                    text: "Work",
+                    text: AppText.t('address.work', 'Work'),
                     color: tColor3,
                   ),
                 ],
@@ -553,7 +554,7 @@ class _AddAddressState extends State<AddAddress> {
                     ),
                   ),
                   customText(
-                    text: "Other",
+                    text: AppText.t('address.other', 'Other'),
                     color: tColor3,
                   ),
                 ],
@@ -569,7 +570,7 @@ class _AddAddressState extends State<AddAddress> {
                   height: 1.h,
                 ),
                 customText(
-                  text: "Other Name",
+                  text: AppText.t('address.other_name', 'Other Name'),
                   fontWeight: FontWeight.w500,
                 ),
                 SizedBox(
@@ -604,12 +605,12 @@ class _AddAddressState extends State<AddAddress> {
                 if (formkey.currentState!.validate()) {
                   var adressType = type;
                   if (selectedLocation == null) {
-                    customToast(message: 'Pick your location on the map first');
+                    customToast(message: AppText.t('address.pick_your_location_on_the_map_first', 'Pick your location on the map first'));
                   } else if (flatController.text.isEmpty) {
                     customToast(
-                        message: 'please Enter House / Flat / Block No');
+                        message: AppText.t('address.please_enter_house_flat_block_no', 'please Enter House / Flat / Block No'));
                   } else if (landmarkController.text.isEmpty) {
-                    customToast(message: 'please Enter Landmark');
+                    customToast(message: AppText.t('address.please_enter_landmark', 'please Enter Landmark'));
                   } else {
                     Map<String, dynamic> body = <String, dynamic>{};
                     body['Latitude'] = selectedPosition?.latitude;
@@ -624,7 +625,7 @@ class _AddAddressState extends State<AddAddress> {
                 }
               },
         borderRadius: 25,
-              text: 'Save Address',
+              text: AppText.t('address.save_address', 'Save Address'),
             ),
     );
   }

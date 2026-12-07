@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -233,7 +234,7 @@ class _DeliverySlotWidgetState extends State<DeliverySlotWidget> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('When should we deliver?',
+                    Text(AppText.t('checkout.when_should_we_deliver', 'When should we deliver?'),
                         style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: const Color(0xFF0F172A))),
                     Text(
                       isScheduled
@@ -253,8 +254,8 @@ class _DeliverySlotWidgetState extends State<DeliverySlotWidget> {
                 child: _modeTile(
                   selected: !isScheduled,
                   emoji: '⚡',
-                  title: 'Deliver now',
-                  subtitle: 'Right away',
+                  title: AppText.t('checkout.deliver_now', 'Deliver now'),
+                  subtitle: AppText.t('checkout.right_away', 'Right away'),
                   onTap: () {
                     setState(() => isScheduled = false);
                     _notifyChange();
@@ -266,8 +267,8 @@ class _DeliverySlotWidgetState extends State<DeliverySlotWidget> {
                 child: _modeTile(
                   selected: isScheduled,
                   emoji: '📅',
-                  title: 'Schedule',
-                  subtitle: 'Pick a day & slot',
+                  title: AppText.t('checkout.schedule', 'Schedule'),
+                  subtitle: AppText.t('checkout.pick_a_day_slot', 'Pick a day & slot'),
                   onTap: () {
                     setState(() => isScheduled = true);
                     _notifyChange();
@@ -284,7 +285,7 @@ class _DeliverySlotWidgetState extends State<DeliverySlotWidget> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  "Select Delivery Day",
+                  AppText.t('checkout.select_delivery_day', 'Select Delivery Day'),
                   style: GoogleFonts.poppins(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,
@@ -306,7 +307,7 @@ class _DeliverySlotWidgetState extends State<DeliverySlotWidget> {
                         const Icon(Icons.calendar_month_rounded, size: 14, color: primary),
                         const SizedBox(width: 4),
                         Text(
-                          "Calendar",
+                          AppText.t('checkout.calendar', 'Calendar'),
                           style: GoogleFonts.poppins(
                             fontSize: 11.5.sp,
                             fontWeight: FontWeight.w600,
@@ -381,7 +382,7 @@ class _DeliverySlotWidgetState extends State<DeliverySlotWidget> {
                           const Icon(Icons.edit_calendar_rounded, size: 15, color: primary),
                           const SizedBox(width: 4),
                           Text(
-                            "+ Pick Date",
+                            AppText.t('checkout.pick_date', '+ Pick Date'),
                             style: GoogleFonts.poppins(
                               fontSize: 12.sp,
                               fontWeight: FontWeight.w600,
@@ -397,7 +398,7 @@ class _DeliverySlotWidgetState extends State<DeliverySlotWidget> {
             ),
             const SizedBox(height: 14),
             Text(
-              "Select Time Slot",
+              AppText.t('checkout.select_time_slot', 'Select Time Slot'),
               style: GoogleFonts.poppins(
                 fontSize: 13.sp,
                 fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/NewScreens/Widgets/price_compare_tag.dart';
 import 'package:fav_app/new/NewScreens/Deals/unlock_price_tag.dart';
 import 'package:fav_app/new/Services/unlock_deals_service.dart';
@@ -154,7 +155,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                   gradient: const LinearGradient(colors: [Color(0xFFF97316), Color(0xFFEA580C)]),
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: Text('BUY MORE, SAVE MORE', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800, color: white)),
+                child: Text(AppText.t('card.buy_more_save_more', 'BUY MORE, SAVE MORE'), style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800, color: white)),
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -164,7 +165,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
             ]),
             Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 10),
-              child: Text('Buy more, pay less per pack${_packSize.isNotEmpty ? ' · $_packSize each' : ''}',
+              child: Text(AppText.t('card.buy_more_pay_less_per_pack', 'Buy more, pay less per pack{each}', {'each': _packSize.isNotEmpty ? ' · $_packSize each' : ''}),
                   style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
             ),
             for (final o in options)
@@ -192,15 +193,15 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text('Buy ${o.quantity}', style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
-                            Text('${shelfPrice(o.total / o.quantity)} each',
+                            Text(AppText.t('card.buy', 'Buy {quantity}', {'quantity': o.quantity}), style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
+                            Text(AppText.t('card.each', '{quantity} each', {'quantity': shelfPrice(o.total / o.quantity)}),
                                 style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
                           ]),
                         ),
                         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                           Text(shelfPrice(o.total), style: GoogleFonts.poppins(fontSize: 15.5, fontWeight: FontWeight.w800, color: tColor)),
                           if (o.quantity > 1 && options.first.total * o.quantity - o.total > 0.5)
-                            Text('Save ${shelfPrice(options.first.total * o.quantity - o.total)}',
+                            Text(AppText.t('card.save', 'Save {total}', {'total': shelfPrice(options.first.total * o.quantity - o.total)}),
                                 style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w700, color: primaryDark)),
                         ]),
                         if (o.quantity == inCart) ...[
@@ -271,7 +272,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
     final token = await CommonServices.getToken();
     if (token.isNotEmpty) return true;
     if (!mounted) return false;
-    customToast(message: 'Please login to add items to your cart');
+    customToast(message: AppText.t('card.please_login_to_add_items_to_your', 'Please login to add items to your cart'));
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => Login()));
     return false;
   }
@@ -280,7 +281,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
     if (_busy || selectedVariant == null) return;
     if (!await _ensureLoggedIn()) return;
     if (qty > _maxAllowed) {
-      customToast(message: 'Only $_maxAllowed available');
+      customToast(message: AppText.t('card.only_available', 'Only {max_allowed} available', {'max_allowed': _maxAllowed}));
       return;
     }
     setState(() => _busy = true);
@@ -327,7 +328,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                   maxLines: 2, overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
               const SizedBox(height: 4),
-              Text('Choose a pack size', style: GoogleFonts.poppins(fontSize: 12, color: grey70)),
+              Text(AppText.t('card.choose_a_pack_size', 'Choose a pack size'), style: GoogleFonts.poppins(fontSize: 12, color: grey70)),
               const SizedBox(height: 8),
               ...variants.map((v) {
                 final selected = v.variantId == selectedVariant?.variantId;
@@ -357,7 +358,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                                   fontSize: 14, fontWeight: FontWeight.w600, color: out ? grey70 : tColor)),
                         ),
                         if (out)
-                          Text('Out of stock', style: GoogleFonts.poppins(fontSize: 12, color: red))
+                          Text(AppText.t('card.out_of_stock', 'Out of stock'), style: GoogleFonts.poppins(fontSize: 12, color: red))
                         else ...[
                           if (shelfHasDiscount(mrp, sell))
                             Text(shelfPrice(mrp),
@@ -433,7 +434,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                           color: Color(0xFF2563EB),
                           borderRadius: BorderRadius.vertical(bottom: Radius.circular(6)),
                         ),
-                        child: Text("$_discountPercent%\nOFF",
+                        child: Text(AppText.t('card.off', '{discount_percent}%\nOFF', {'discount_percent': _discountPercent}),
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                                 color: white, fontSize: 11.5, height: 1.05, fontWeight: FontWeight.w800)),
@@ -450,7 +451,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: const Color(0xFF7DD3FC)),
                         ),
-                        child: Text('🧊 Chilled',
+                        child: Text(AppText.t('card.chilled', '🧊 Chilled'),
                             style: GoogleFonts.poppins(color: const Color(0xFF0369A1), fontSize: 9.5, fontWeight: FontWeight.w700)),
                       ),
                     ),
@@ -465,7 +466,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                           borderRadius: BorderRadius.circular(6),
                           border: Border.all(color: const Color(0xFFFFB74D)),
                         ),
-                        child: Text('Only $_fewLeft left',
+                        child: Text(AppText.t('card.only_left', 'Only {few_left} left', {'few_left': _fewLeft}),
                             style: GoogleFonts.poppins(color: const Color(0xFFE65100), fontSize: 10, fontWeight: FontWeight.w700)),
                       ),
                     ),
@@ -478,7 +479,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(color: tColor5, borderRadius: BorderRadius.circular(6)),
-                          child: Text('Out of stock',
+                          child: Text(AppText.t('card.out_of_stock', 'Out of stock'),
                               style: GoogleFonts.poppins(color: white, fontSize: 10, fontWeight: FontWeight.w600)),
                         ),
                       ),
@@ -636,7 +637,7 @@ class _CartButton extends StatelessWidget {
       // A single green "+": one tap adds one to the cart.
       return Semantics(
         button: true,
-        label: 'Add to cart',
+        label: AppText.t('card.add_to_cart', 'Add to cart'),
         child: Material(
           color: primary,
           borderRadius: BorderRadius.circular(10),
@@ -704,7 +705,7 @@ class _MemberChip extends StatelessWidget {
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.workspace_premium_rounded, size: 11, color: Colors.white),
           const SizedBox(width: 2),
-          Text('Member price',
+          Text(AppText.t('card.member_price', 'Member price'),
               style: GoogleFonts.poppins(fontSize: 9.5, height: 1.6, fontWeight: FontWeight.w700, color: Colors.white)),
         ]),
       ),

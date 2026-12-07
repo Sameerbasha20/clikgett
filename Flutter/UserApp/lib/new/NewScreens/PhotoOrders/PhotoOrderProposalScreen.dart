@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/number_format.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -62,7 +63,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text(
-          "Decline Proposal",
+          AppText.t('photo.decline_proposal', 'Decline Proposal'),
           style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 16.sp),
         ),
         content: Column(
@@ -70,7 +71,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Please provide an optional reason for declining this proposal:",
+              AppText.t('photo.please_provide_an_optional_reason', 'Please provide an optional reason for declining this proposal:'),
               style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.grey[700]),
             ),
             SizedBox(height: 1.5.h),
@@ -78,7 +79,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
               controller: reasonCtrl,
               maxLines: 3,
               decoration: InputDecoration(
-                hintText: "e.g., Price too high, item missing, found elsewhere...",
+                hintText: AppText.t('photo.e_g_price_too_high_item_missing', 'e.g., Price too high, item missing, found elsewhere...'),
                 hintStyle: GoogleFonts.poppins(fontSize: 12.sp, color: Colors.grey),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
               ),
@@ -88,7 +89,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text("Cancel", style: GoogleFonts.poppins(color: Colors.grey[600])),
+            child: Text(AppText.t('photo.cancel', 'Cancel'), style: GoogleFonts.poppins(color: Colors.grey[600])),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -105,7 +106,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                 controller.fetchDetail(widget.requestId);
               }
             },
-            child: Text("Decline", style: GoogleFonts.poppins(color: white)),
+            child: Text(AppText.t('photo.decline', 'Decline'), style: GoogleFonts.poppins(color: white)),
           )
         ],
       ),
@@ -116,12 +117,12 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text("Cancel this request?", style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-        content: Text("The store will stop preparing a proposal for this photo.", style: GoogleFonts.poppins(fontSize: 13.sp)),
+        title: Text(AppText.t('photo.cancel_this_request', 'Cancel this request?'), style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+        content: Text(AppText.t('photo.the_store_will_stop_preparing_a', 'The store will stop preparing a proposal for this photo.'), style: GoogleFonts.poppins(fontSize: 13.sp)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text("Keep it", style: GoogleFonts.poppins(color: Colors.grey[600])),
+            child: Text(AppText.t('photo.keep_it', 'Keep it'), style: GoogleFonts.poppins(color: Colors.grey[600])),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
@@ -129,7 +130,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
               Navigator.pop(ctx);
               controller.cancelRequest(widget.requestId);
             },
-            child: Text("Cancel request", style: GoogleFonts.poppins(color: white)),
+            child: Text(AppText.t('photo.cancel_request', 'Cancel request'), style: GoogleFonts.poppins(color: white)),
           ),
         ],
       ),
@@ -144,7 +145,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
         elevation: 1,
         backgroundColor: white,
         title: Text(
-          "Order Proposal",
+          AppText.t('photo.order_proposal', 'Order Proposal'),
           style: GoogleFonts.poppins(
             fontSize: 17.sp,
             fontWeight: FontWeight.w600,
@@ -163,7 +164,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
 
         final req = controller.currentDetail.value;
         if (req == null) {
-          return const Center(child: Text("Failed to load proposal details"));
+          return Center(child: Text(AppText.t('photo.failed_to_load_proposal_details', 'Failed to load proposal details')));
         }
 
         final isAwaiting = req.requestStatus == 'AWAITING_CUSTOMER_CONFIRMATION';
@@ -201,7 +202,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                     ListTile(
                       leading: const Icon(Icons.image, color: primary),
                       title: Text(
-                        "Your Uploaded Photo",
+                        AppText.t('photo.your_uploaded_photo', 'Your Uploaded Photo'),
                         style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 13.5.sp),
                       ),
                       trailing: IconButton(
@@ -257,7 +258,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Your Typed Items:",
+                        AppText.t('photo.your_typed_items', 'Your Typed Items:'),
                         style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 12.sp, color: Colors.grey[700]),
                       ),
                       SizedBox(height: 0.5.h),
@@ -281,7 +282,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Your Shopping Instructions:",
+                        AppText.t('photo.your_shopping_instructions', 'Your Shopping Instructions:'),
                         style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 12.sp, color: Colors.grey[700]),
                       ),
                       SizedBox(height: 0.5.h),
@@ -305,7 +306,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Store Team Notes:",
+                        AppText.t('photo.store_team_notes', 'Store Team Notes:'),
                         style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 12.sp, color: const Color(0xFF1D4ED8)),
                       ),
                       SizedBox(height: 0.5.h),
@@ -319,7 +320,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
 
               // Proposed Items Table / List
               Text(
-                "Proposed Products (${req.items?.length ?? 0} items)",
+                AppText.t('photo.proposed_products_items', 'Proposed Products ({items} items)', {'items': req.items?.length ?? 0}),
                 style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 14.5.sp, color: black),
               ),
               SizedBox(height: 1.h),
@@ -355,7 +356,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                       icon: const Icon(Icons.close_rounded),
-                      label: Text("Cancel request", style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+                      label: Text(AppText.t('photo.cancel_request', 'Cancel request'), style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
                       onPressed: _confirmCancel,
                     ),
                   ),
@@ -407,14 +408,14 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                                         borderRadius: BorderRadius.circular(4),
                                       ),
                                       child: Text(
-                                        "Suggested Alternative",
+                                        AppText.t('photo.suggested_alternative', 'Suggested Alternative'),
                                         style: GoogleFonts.poppins(fontSize: 10.5.sp, color: Colors.amber.shade900, fontWeight: FontWeight.w600),
                                       ),
                                     )
                                   ],
                                   SizedBox(height: 0.5.h),
                                   Text(
-                                    "Qty: ${item.quantity} × ${money(item.unitPrice ?? 0)}",
+                                    AppText.t('photo.qty', 'Qty: {quantity} × {unit_price}', {'quantity': item.quantity, 'unit_price': money(item.unitPrice ?? 0)}),
                                     style: GoogleFonts.poppins(fontSize: 12.sp, color: Colors.grey[700]),
                                   ),
                                 ],
@@ -437,7 +438,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
               // Price Summary Card
               if (req.items != null && req.items!.isNotEmpty) ...[
                 Text(
-                  "Order Summary",
+                  AppText.t('photo.order_summary', 'Order Summary'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 14.5.sp, color: black),
                 ),
                 SizedBox(height: 1.h),
@@ -453,7 +454,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("Subtotal", style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.grey[700])),
+                          Text(AppText.t('photo.subtotal', 'Subtotal'), style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.grey[700])),
                           Text("${money(req.subTotal ?? 0)}", style: GoogleFonts.poppins(fontSize: 13.sp, fontWeight: FontWeight.w500)),
                         ],
                       ),
@@ -461,7 +462,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("Delivery Charges", style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.grey[700])),
+                          Text(AppText.t('photo.delivery_charges', 'Delivery Charges'), style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.grey[700])),
                           Text("${money(req.deliveryCharges ?? 0)}", style: GoogleFonts.poppins(fontSize: 13.sp, fontWeight: FontWeight.w500)),
                         ],
                       ),
@@ -470,7 +471,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text("Discounts Applied", style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.green)),
+                            Text(AppText.t('photo.discounts_applied', 'Discounts Applied'), style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.green)),
                             Text("-${money(req.discount)}", style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.green, fontWeight: FontWeight.w600)),
                           ],
                         ),
@@ -481,7 +482,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("Final Proposal Total", style: GoogleFonts.poppins(fontSize: 15.sp, fontWeight: FontWeight.w700)),
+                          Text(AppText.t('photo.final_proposal_total', 'Final Proposal Total'), style: GoogleFonts.poppins(fontSize: 15.sp, fontWeight: FontWeight.w700)),
                           Text("${money(req.grandTotal ?? 0)}", style: GoogleFonts.poppins(fontSize: 16.sp, fontWeight: FontWeight.w700, color: primary)),
                         ],
                       ),
@@ -494,7 +495,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
               if (isAwaiting) ...[
                 SizedBox(height: 3.h),
                 Text(
-                  "Choose Payment Method",
+                  AppText.t('photo.choose_payment_method', 'Choose Payment Method'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 14.sp, color: black),
                 ),
                 SizedBox(height: 1.h),
@@ -510,8 +511,8 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                         value: 'COD',
                         groupValue: selectedPaymentMethod,
                         activeColor: primary,
-                        title: Text("Cash on Delivery (COD)", style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-                        subtitle: const Text("Pay when your order arrives"),
+                        title: Text(AppText.t('photo.cash_on_delivery_cod', 'Cash on Delivery (COD)'), style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+                        subtitle: Text(AppText.t('photo.pay_when_your_order_arrives', 'Pay when your order arrives')),
                         onChanged: (val) {
                           setState(() {
                             selectedPaymentMethod = val!;
@@ -523,8 +524,8 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                         value: 'ONLINE',
                         groupValue: selectedPaymentMethod,
                         activeColor: primary,
-                        title: Text("Online Payment / UPI", style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
-                        subtitle: const Text("Pay securely with UPI or Cards"),
+                        title: Text(AppText.t('photo.online_payment_upi', 'Online Payment / UPI'), style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+                        subtitle: Text(AppText.t('photo.pay_securely_with_upi_or_cards', 'Pay securely with UPI or Cards')),
                         onChanged: (val) {
                           setState(() {
                             selectedPaymentMethod = val!;
@@ -549,7 +550,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         ),
                         onPressed: () => _showRejectDialog(context),
-                        child: Text("Decline", style: GoogleFonts.poppins(color: Colors.red, fontWeight: FontWeight.w600)),
+                        child: Text(AppText.t('photo.decline', 'Decline'), style: GoogleFonts.poppins(color: Colors.red, fontWeight: FontWeight.w600)),
                       ),
                     ),
                     SizedBox(width: 3.w),
@@ -576,7 +577,7 @@ class _PhotoOrderProposalScreenState extends State<PhotoOrderProposalScreen> {
                         child: controller.isConfirming.value
                             ? const CircularProgressIndicator(color: white, strokeWidth: 2)
                             : Text(
-                                "Accept & Place Order",
+                                AppText.t('photo.accept_place_order', 'Accept & Place Order'),
                                 style: GoogleFonts.poppins(color: white, fontWeight: FontWeight.w700, fontSize: 14.sp),
                               ),
                       ),
@@ -686,7 +687,7 @@ class _PhotoOrderTracker extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.delivery_dining_rounded),
-              label: Text('Track delivery', style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+              label: Text(AppText.t('photo.track_delivery', 'Track delivery'), style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
             ),
           ),
         ],

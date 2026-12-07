@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/NewScreens/Account/account_widgets.dart';
@@ -29,14 +30,14 @@ class _SupportState extends State<Support> {
   }
 
   Future<void> _open(Uri uri) async {
-    if (!await launchUrl(uri)) customToast(message: 'Could not open this on your phone');
+    if (!await launchUrl(uri)) customToast(message: AppText.t('help.could_not_open_this_on_your_phone', 'Could not open this on your phone'));
   }
 
   @override
   Widget build(BuildContext context) {
     final c = _config;
     return AccountScaffold(
-      title: 'Help & support',
+      title: AppText.t('help.help_support', 'Help & support'),
       body: c == null
           ? const Skeleton(kind: SkeletonKind.list)
           : ListView(
@@ -46,20 +47,20 @@ class _SupportState extends State<Support> {
                   if (c.supportEmail.isNotEmpty)
                     MenuTile(
                       icon: Icons.mail_outline_rounded,
-                      title: 'Email us',
+                      title: AppText.t('help.email_us', 'Email us'),
                       subtitle: c.supportEmail,
                       onTap: () => _open(Uri(scheme: 'mailto', path: c.supportEmail, query: 'subject=ClikGett%20support')),
                     ),
                   MenuTile(
                     icon: Icons.edit_note_rounded,
-                    title: 'Send us a message',
-                    subtitle: 'Missing items, refunds, anything else',
+                    title: AppText.t('help.send_us_a_message', 'Send us a message'),
+                    subtitle: AppText.t('help.missing_items_refunds_anything_else', 'Missing items, refunds, anything else'),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EnquiryScreen())),
                   ),
                   MenuTile(
                     icon: Icons.forum_outlined,
-                    title: 'My requests',
-                    subtitle: 'Replies to your messages and product requests',
+                    title: AppText.t('help.my_requests', 'My requests'),
+                    subtitle: AppText.t('help.replies_to_your_messages_and_product', 'Replies to your messages and product requests'),
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyRequestsScreen())),
                   ),
                 ]),

@@ -592,6 +592,8 @@ export const Services = {
     deleteScheduledPush: (id, token) => httpcall(`scheduled-notifications/admin/${id}`, "DELETE", null, token),
     previewScheduledPush: (body, token) => httpcall("scheduled-notifications/admin/preview", "POST", body, token),
     testScheduledPush: (body, token) => httpcall("scheduled-notifications/admin/test", "POST", body, token),
+    getAppTexts: (token) => httpcall("app-texts/admin", "GET", null, token),
+    saveAppTexts: (body, token) => httpcall("app-texts/admin", "PUT", body, token),
     searchPriceCompareProducts: (method = "GET", body = null, token, q) => httpcall(`promotions/admin/products?q=${encodeURIComponent(q)}`, method, body, token),
     getPriceCompare: (method = "GET", body = null, token) => httpcall("promotions/admin/price-compare", method, body, token),
     addPriceCompare: (method = "POST", body, token) => httpcall("promotions/admin/price-compare", method, body, token),

@@ -1,4 +1,5 @@
 // ignore_for_file: prefer_const_constructors
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/imageslist.dart';
 import 'package:fav_app/new/Constants/textStyles.dart';
@@ -53,7 +54,7 @@ class UnsupportedLocationScreen extends StatelessWidget {
           ),
           centerTitle: true,
           title: Text(
-            "Service Availability",
+            AppText.t('address.service_availability', 'Service Availability'),
             style: customTextstyle(
               fontWeight: FontWeight.w600,
               fontSize: 18.sp,
@@ -89,7 +90,7 @@ class UnsupportedLocationScreen extends StatelessWidget {
 
                           // Heading
                           Text(
-                            "We don't serve your location yet",
+                            AppText.t('address.we_dont_serve_your_location_yet', 'We don\'t serve your location yet'),
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(
                               fontSize: 19.sp,
@@ -104,7 +105,7 @@ class UnsupportedLocationScreen extends StatelessWidget {
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 2.w),
                             child: Text(
-                              "Sorry! ClikGett is not available at your selected address right now. We're working to expand our delivery service.",
+                              AppText.t('address.sorry_clikgett_is_not_available_at', 'Sorry! ClikGett is not available at your selected address right now. We\'re working to expand our delivery service.'),
                               textAlign: TextAlign.center,
                               style: GoogleFonts.poppins(
                                 fontSize: 14.sp,
@@ -156,7 +157,7 @@ class UnsupportedLocationScreen extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        "Selected Address",
+                                        AppText.t('address.selected_address', 'Selected Address'),
                                         style: GoogleFonts.poppins(
                                           fontSize: 13.sp,
                                           fontWeight: FontWeight.w600,
@@ -186,7 +187,7 @@ class UnsupportedLocationScreen extends StatelessWidget {
                                                 BorderRadius.circular(6),
                                           ),
                                           child: Text(
-                                            "${distanceKm!.toStringAsFixed(1)} km away (Service radius: 20 km)",
+                                            AppText.t('address.km_away_service_radius_20_km', '{distanceKm} km away (Service radius: 20 km)', {'distanceKm': distanceKm!.toStringAsFixed(1)}),
                                             style: GoogleFonts.poppins(
                                               fontSize: 11.5.sp,
                                               color: Color(0xFF64748B),
@@ -212,7 +213,7 @@ class UnsupportedLocationScreen extends StatelessWidget {
                             // Change Location Button
                             buttonWidget(
                               context: context,
-                              text: "Change Location",
+                              text: AppText.t('address.change_location', 'Change Location'),
                               buttonColor: Color(0xFF70B943),
                               textColor: Colors.white,
                               borderRadius: 12,
@@ -245,7 +246,7 @@ class UnsupportedLocationScreen extends StatelessWidget {
                                   Get.offAll(() => Homepage());
                                 },
                                 child: Text(
-                                  "Back to Home",
+                                  AppText.t('address.back_to_home', 'Back to Home'),
                                   style: GoogleFonts.poppins(
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.w600,

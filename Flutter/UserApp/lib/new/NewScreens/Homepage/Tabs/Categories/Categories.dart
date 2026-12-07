@@ -1,5 +1,6 @@
 // ignore_for_file: non_constant_identifier_names, prefer_const_constructors
 
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/empty_data.dart';
 import 'package:fav_app/new/Constants/static_loader.dart';
@@ -78,7 +79,7 @@ class _CategoriesState extends State<Categories> {
           ),
           titleSpacing: 0,
           title: Text(
-            "Categories",
+            AppText.t('home.categories', 'Categories'),
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.w600,
               fontSize: 18.5.sp,
@@ -140,7 +141,7 @@ class _CategoriesState extends State<Categories> {
         }
 
         if (categoryController.categories.isEmpty) {
-          return const EmptyDataWidget(message: 'No Categories Found');
+          return EmptyDataWidget(message: AppText.t('home.no_categories_found', 'No Categories Found'));
         }
 
         final displayCategories = categoryController.categories;

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:io';
 
 import 'package:fav_app/new/Constants/colors.dart';
@@ -47,14 +48,14 @@ class _LoginState extends State<Login> {
   @override
   Widget build(BuildContext context) {
     return AuthShell(
-      title: 'Welcome back 👋',
-      subtitle: 'Log in with your mobile number. We\'ll send you a one-time code.',
+      title: AppText.t('signup.welcome_back', 'Welcome back 👋'),
+      subtitle: AppText.t('signup.log_in_with_your_mobile_number_we_ll', 'Log in with your mobile number. We\'ll send you a one-time code.'),
       children: [
         Form(
           key: signUpKey,
           child: AuthField(
             controller: mobileNumber,
-            label: 'Mobile number',
+            label: AppText.t('signup.mobile_number', 'Mobile number'),
             hint: '98765 43210',
             icon: Icons.phone_iphone_rounded,
             phone: true,
@@ -64,13 +65,13 @@ class _LoginState extends State<Login> {
           ),
         ),
         const SizedBox(height: 6),
-        Obx(() => AuthButton(text: 'Send OTP', loading: controller.isLoading.isTrue, onTap: validate)),
+        Obx(() => AuthButton(text: AppText.t('signup.send_otp', 'Send OTP'), loading: controller.isLoading.isTrue, onTap: validate)),
         const SizedBox(height: 18),
         Row(children: [
           const Icon(Icons.verified_user_outlined, size: 18, color: primaryDark),
           const SizedBox(width: 8),
           Expanded(
-            child: Text('Your number is only used to log in and to update you about orders.',
+            child: Text(AppText.t('signup.your_number_is_only_used_to_log_in', 'Your number is only used to log in and to update you about orders.'),
                 style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
           ),
         ]),
@@ -85,7 +86,7 @@ class _LoginState extends State<Login> {
           Center(
             child: TextButton(
               onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const Homepage())),
-              child: Text('Continue as guest', style: GoogleFonts.poppins(fontSize: 13.5, color: tColor3)),
+              child: Text(AppText.t('signup.continue_as_guest', 'Continue as guest'), style: GoogleFonts.poppins(fontSize: 13.5, color: tColor3)),
             ),
           ),
       ],

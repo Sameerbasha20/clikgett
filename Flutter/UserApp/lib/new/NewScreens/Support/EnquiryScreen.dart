@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:fav_app/new/Constants/colors.dart';
@@ -95,7 +96,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
         });
       }
     } catch (e) {
-      customToast(message: "Could not open camera or gallery. Please allow access in Settings.");
+      customToast(message: AppText.t('help.could_not_open_camera_or_gallery', 'Could not open camera or gallery. Please allow access in Settings.'));
     }
   }
 
@@ -131,11 +132,11 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                       const Icon(Icons.camera_alt_rounded, color: Appprimary),
                 ),
                 title: Text(
-                  "Take Photo (Camera)",
+                  AppText.t('help.take_photo_camera', 'Take Photo (Camera)'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                 ),
                 subtitle:
-                    const Text("Capture the product package or handwritten note"),
+                    Text(AppText.t('help.capture_the_product_package_or', 'Capture the product package or handwritten note')),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.camera);
@@ -152,10 +153,10 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                       color: Colors.blue),
                 ),
                 title: Text(
-                  "Choose from Gallery",
+                  AppText.t('help.choose_from_gallery', 'Choose from Gallery'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                 ),
-                subtitle: const Text("Select an existing image from gallery"),
+                subtitle: Text(AppText.t('help.select_an_existing_image_from', 'Select an existing image from gallery')),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.gallery);
@@ -197,7 +198,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
               : (pathLower.endsWith('.webp') ? 'image/webp' : 'image/jpeg'),
         });
       } catch (e) {
-        customToast(message: "Could not use that photo. Please pick another one.");
+        customToast(message: AppText.t('help.could_not_use_that_photo_please_pick', 'Could not use that photo. Please pick another one.'));
         return;
       }
     }
@@ -243,7 +244,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
         _isSubmitting = false;
       });
       customToast(
-          message: 'Network error. Please check your connection and try again.');
+          message: AppText.t('help.network_error_please_check_your', 'Network error. Please check your connection and try again.'));
     }
   }
 
@@ -283,7 +284,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
               Navigator.pop(context); // Go back from EnquiryScreen
             },
             child: Text(
-              "Done",
+              AppText.t('help.done', 'Done'),
               style: GoogleFonts.poppins(
                   color: Colors.white, fontWeight: FontWeight.w600),
             ),
@@ -330,7 +331,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
             // Standard Enquiry Header & FAQs
             if (!isProductRequest) ...[
               Text(
-                "Submit Your Enquiry",
+                AppText.t('help.submit_your_enquiry', 'Submit Your Enquiry'),
                 style: GoogleFonts.poppins(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.w700,
@@ -339,7 +340,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
               ),
               SizedBox(height: 0.6.h),
               Text(
-                "How can we help you today?",
+                AppText.t('help.how_can_we_help_you_today', 'How can we help you today?'),
                 style: GoogleFonts.poppins(
                   fontSize: 14.5.sp,
                   fontWeight: FontWeight.w600,
@@ -348,7 +349,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
               ),
               SizedBox(height: 0.4.h),
               Text(
-                "Tell us what went wrong or what you need. You can follow our reply under Profile > My requests.",
+                AppText.t('help.tell_us_what_went_wrong_or_what_you', 'Tell us what went wrong or what you need. You can follow our reply under Profile > My requests.'),
                 style: GoogleFonts.poppins(fontSize: 12.5.sp, color: Colors.grey[600], height: 1.4),
               ),
               SizedBox(height: 2.5.h),
@@ -388,7 +389,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Can't find what you need?",
+                            AppText.t('help.cant_find_what_you_need', 'Can\'t find what you need?'),
                             style: GoogleFonts.poppins(
                               fontSize: 14.5.sp,
                               fontWeight: FontWeight.w600,
@@ -397,7 +398,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                           ),
                           SizedBox(height: 0.4.h),
                           Text(
-                            "Tell us the product name, variant, or attach a photo. Our team will review your request and check availability.",
+                            AppText.t('help.tell_us_the_product_name_variant_or', 'Tell us the product name, variant, or attach a photo. Our team will review your request and check availability.'),
                             style: GoogleFonts.poppins(
                               fontSize: 12.sp,
                               color: Colors.black87,
@@ -435,7 +436,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                         SizedBox(width: 3.w),
                         Expanded(
                           child: Text(
-                            "Your photo is attached. Just add the product name and a short note, then send.",
+                            AppText.t('help.your_photo_is_attached_just_add_the', 'Your photo is attached. Just add the product name and a short note, then send.'),
                             style: GoogleFonts.poppins(fontSize: 12.5.sp, color: Colors.black87),
                           ),
                         ),
@@ -466,7 +467,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
 
                   // Category Selector
                   Text(
-                    "Select Category",
+                    AppText.t('help.select_category', 'Select Category'),
                     style: GoogleFonts.poppins(
                       fontSize: 13.5.sp,
                       fontWeight: FontWeight.w600,
@@ -534,7 +535,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                     Row(
                       children: [
                         Text(
-                          "Product Name",
+                          AppText.t('help.product_name', 'Product Name'),
                           style: GoogleFonts.poppins(
                             fontSize: 13.5.sp,
                             fontWeight: FontWeight.w600,
@@ -561,7 +562,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                         return null;
                       },
                       decoration: InputDecoration(
-                        hintText: "e.g., Oily Skin Face Wash, Fortune Oil",
+                        hintText: AppText.t('help.e_g_oily_skin_face_wash_fortune_oil', 'e.g., Oily Skin Face Wash, Fortune Oil'),
                         hintStyle: GoogleFonts.poppins(
                             color: Colors.grey[400], fontSize: 13.5.sp),
                         filled: true,
@@ -587,7 +588,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
 
                     // Brand, Size or Variant (Optional)
                     Text(
-                      "Brand, Size or Variant (Optional)",
+                      AppText.t('help.brand_size_or_variant_optional', 'Brand, Size or Variant (Optional)'),
                       style: GoogleFonts.poppins(
                         fontSize: 13.5.sp,
                         fontWeight: FontWeight.w600,
@@ -599,7 +600,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                       controller: _brandVariantController,
                       textInputAction: TextInputAction.next,
                       decoration: InputDecoration(
-                        hintText: "e.g., Brand name, 500g, 1L, Pack of 2",
+                        hintText: AppText.t('help.e_g_brand_name_500g_1l_pack_of_2', 'e.g., Brand name, 500g, 1L, Pack of 2'),
                         hintStyle: GoogleFonts.poppins(
                             color: Colors.grey[400], fontSize: 13.5.sp),
                         filled: true,
@@ -625,7 +626,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                   ] else ...[
                     // Subject Field for Standard Enquiries
                     Text(
-                      "Subject *",
+                      AppText.t('help.subject', 'Subject *'),
                       style: GoogleFonts.poppins(
                         fontSize: 13.5.sp,
                         fontWeight: FontWeight.w600,
@@ -643,7 +644,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                       decoration: InputDecoration(
                         counterText: '',
                         hintText:
-                            "e.g., Order issue, Delivery question, App feedback",
+                            AppText.t('help.e_g_order_issue_delivery_question', 'e.g., Order issue, Delivery question, App feedback'),
                         hintStyle: GoogleFonts.poppins(
                             color: Colors.grey[400], fontSize: 13.5.sp),
                         filled: true,
@@ -745,7 +746,7 @@ class _EnquiryScreenState extends State<EnquiryScreen> {
                   if (_maxPhotos > 1)
                     Padding(
                       padding: EdgeInsets.only(bottom: 0.8.h),
-                      child: Text("Up to $_maxPhotos photos, e.g. the damaged item and the bill",
+                      child: Text(AppText.t('help.up_to_photos_e_g_the_damaged_item', 'Up to {max_photos} photos, e.g. the damaged item and the bill', {'max_photos': _maxPhotos}),
                           style: GoogleFonts.poppins(fontSize: 11.5.sp, color: Colors.grey[600])),
                     ),
                   Wrap(

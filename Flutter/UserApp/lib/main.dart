@@ -3,6 +3,7 @@ import 'package:fav_app/new/Constants/imageslist.dart';
 import 'package:fav_app/new/Dependancy_Injection/bindings.dart';
 import 'package:fav_app/new/NewScreens/Auth/Login.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Homepage.dart';
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Services/common/backend_discovery.dart';
 import 'package:fav_app/new/Services/common/common_services.dart';
 import 'package:fav_app/old/Constants/colors.dart';
@@ -48,6 +49,9 @@ Future<void> _start() async {
   notificationHandler();
   // Local builds: find the backend on this Wi-Fi if the PC's IP changed (splash stays up meanwhile).
   await BackendDiscovery.ensureBackend();
+  // Admin-changeable texts: last saved copy now, the latest in the background.
+  await AppText.loadSaved();
+  unawaited(AppText.refresh());
   runApp(
     const MyApp(),
   );

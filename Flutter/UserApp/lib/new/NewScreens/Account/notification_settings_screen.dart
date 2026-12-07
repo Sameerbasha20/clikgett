@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'dart:convert';
 
@@ -69,7 +70,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       if (res['Status'] == 1) return;
       customToast(message: res['Message'] ?? 'Could not save your notification settings');
     } catch (e) {
-      customToast(message: 'Could not save. Check your connection and try again.');
+      customToast(message: AppText.t('profile.could_not_save_check_your_connection', 'Could not save. Check your connection and try again.'));
     }
     if (mounted) {
       setState(() {
@@ -96,7 +97,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       backgroundColor: bg,
       appBar: AppBar(
         surfaceTintColor: Colors.white,
-        title: Text('Notification settings', style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600)),
+        title: Text(AppText.t('profile.notification_settings', 'Notification settings'), style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600)),
       ),
       body: _loading
           ? const Skeleton(kind: SkeletonKind.form)

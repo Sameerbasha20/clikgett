@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/number_format.dart' as fmt;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -49,7 +50,7 @@ class SimilarProductsWidget extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  'Similar products',
+                  AppText.t('product.similar_products', 'Similar products'),
                   style: GoogleFonts.poppins(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -300,7 +301,7 @@ class _SimilarProductCardState extends State<_SimilarProductCard> {
                         ),
                       ),
                       child: Text(
-                        '${discountPercent.round()}% OFF',
+                        AppText.t('product.off_2', '{value}% OFF', {'value': discountPercent.round()}),
                         style: GoogleFonts.poppins(
                           color: Colors.white,
                           fontSize: 9.5,
@@ -322,7 +323,7 @@ class _SimilarProductCardState extends State<_SimilarProductCard> {
                         border: Border.all(color: red.withOpacity(0.3), width: 1),
                       ),
                       child: Text(
-                        'Out of Stock',
+                        AppText.t('product.out_of_stock', 'Out of Stock'),
                         style: GoogleFonts.poppins(
                           color: red,
                           fontSize: 9,
@@ -482,7 +483,7 @@ class _SimilarProductCardState extends State<_SimilarProductCard> {
         ),
         alignment: Alignment.center,
         child: Text(
-          'Out',
+          AppText.t('product.out', 'Out'),
           style: GoogleFonts.poppins(
             fontSize: 11,
             fontWeight: FontWeight.w600,
@@ -537,7 +538,7 @@ class _SimilarProductCardState extends State<_SimilarProductCard> {
           InkWell(
             onTap: () {
               if (currentQty >= availableQty || currentQty >= maxQty) {
-                customToast(message: 'Maximum quantity reached');
+                customToast(message: AppText.t('product.maximum_quantity_reached', 'Maximum quantity reached'));
               } else {
                 _updateQuantity(variant, currentQty + 1);
               }

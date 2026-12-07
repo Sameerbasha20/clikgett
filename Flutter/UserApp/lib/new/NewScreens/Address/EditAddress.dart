@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/validators.dart';
 import 'dart:ffi';
 import 'package:fav_app/new/Controllers/adress_controller.dart';
@@ -136,7 +137,7 @@ class _EditAddressState extends State<EditAddress> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          "Edit Address",
+          AppText.t('address.edit_address', 'Edit Address'),
           style: customTextstyle(fontWeight: FontWeight.w600, fontSize: 20),
         ),
         leading: IconButton(
@@ -178,7 +179,7 @@ class _EditAddressState extends State<EditAddress> {
                           markerId: const MarkerId('place_name'),
                           position: LatLng(lattitude, longiitude),
                           icon: BitmapDescriptor.fromBytes(customMarker),
-                          infoWindow: const InfoWindow(
+                          infoWindow: InfoWindow(
                             title: 'title',
                             snippet: 'address',
                           ),
@@ -322,7 +323,7 @@ class _EditAddressState extends State<EditAddress> {
                               // }
                               // );                            },
                             context: context,
-                            text: "Change",
+                            text: AppText.t('address.change', 'Change'),
                             borderColor: green,
                             buttonColor: white,
                             textColor: green,
@@ -345,7 +346,7 @@ class _EditAddressState extends State<EditAddress> {
                   //     child: TextFormField(
                   //       controller: otherTypeController,
                   //       decoration: const InputDecoration(
-                  //         label: Text('Specify Other Address Type'),
+                  //         label: Text(AppText.t('address.specify_other_address_type', 'Specify Other Address Type')),
                   //       ),
                   //     ),
                   //   ),
@@ -362,7 +363,7 @@ class _EditAddressState extends State<EditAddress> {
     return TextFormField(
       controller: locationController,
       decoration: InputDecoration(
-        labelText: 'Enter  Address',
+        labelText: AppText.t('address.enter_address', 'Enter  Address'),
         border: OutlineInputBorder(),
       ),
     );
@@ -402,7 +403,7 @@ class _EditAddressState extends State<EditAddress> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           customText(
-            text: "House/Flat/Block No",
+            text: AppText.t('address.house_flat_block_no', 'House/Flat/Block No'),
             fontWeight: FontWeight.w500,
           ),
           SizedBox(
@@ -428,7 +429,7 @@ class _EditAddressState extends State<EditAddress> {
             height: 2.h,
           ),
           customText(
-            text: "Landmark",
+            text: AppText.t('address.landmark', 'Landmark'),
             fontWeight: FontWeight.w500,
           ),
           SizedBox(
@@ -464,7 +465,7 @@ class _EditAddressState extends State<EditAddress> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Save As',
+            AppText.t('address.save_as', 'Save As'),
             style: customTextstyle(color: black.withOpacity(0.7)),
           ),
           SizedBox(height: 1.h),
@@ -488,7 +489,7 @@ class _EditAddressState extends State<EditAddress> {
                       },
                     ),
                   ),
-                  customText(text: "Home", color: tColor3),
+                  customText(text: AppText.t('address.home', 'Home'), color: tColor3),
                 ],
               ),
               // Work Radio
@@ -508,7 +509,7 @@ class _EditAddressState extends State<EditAddress> {
                       },
                     ),
                   ),
-                  customText(text: "Work", color: tColor3),
+                  customText(text: AppText.t('address.work', 'Work'), color: tColor3),
                 ],
               ),
               // Other Radio
@@ -528,7 +529,7 @@ class _EditAddressState extends State<EditAddress> {
                       },
                     ),
                   ),
-                  customText(text: "Other", color: tColor3),
+                  customText(text: AppText.t('address.other', 'Other'), color: tColor3),
                 ],
               ),
             ],
@@ -584,7 +585,7 @@ class _EditAddressState extends State<EditAddress> {
             if (isEditing) {
               // Validate the address when editing
               if (locationController.text.isEmpty) {
-                customToast(message: 'Please enter the address');
+                customToast(message: AppText.t('address.please_enter_the_address', 'Please enter the address'));
               } else {
                 // Proceed to update or save the address as needed
                 Map<String, dynamic> body = <String, dynamic>{
@@ -601,11 +602,11 @@ class _EditAddressState extends State<EditAddress> {
             } else {
               // Check if not in editing mode
               if (selectedLocation == null) {
-                customToast(message: 'Please select an address');
+                customToast(message: AppText.t('address.please_select_an_address', 'Please select an address'));
               } else if (flatController.text.isEmpty) {
-                customToast(message: 'Please enter House / Flat / Block No');
+                customToast(message: AppText.t('address.please_enter_house_flat_block_no_2', 'Please enter House / Flat / Block No'));
               } else if (landmarkController.text.isEmpty) {
-                customToast(message: 'Please enter Landmark');
+                customToast(message: AppText.t('address.please_enter_landmark_2', 'Please enter Landmark'));
               } else {
                 Map<String, dynamic> body = <String, dynamic>{
                   'Latitude': selectedPosition?.latitude,
@@ -628,7 +629,7 @@ class _EditAddressState extends State<EditAddress> {
           }
         }
 ,
-              text: 'Update Address',
+              text: AppText.t('address.update_address', 'Update Address'),
             ),
     );
   }

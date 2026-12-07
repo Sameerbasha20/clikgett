@@ -1,4 +1,5 @@
 // ignore_for_file: prefer_const_constructors
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/empty_data.dart';
 import 'package:fav_app/new/Constants/static_loader.dart';
@@ -37,7 +38,7 @@ class _NotificationsState extends State<Notifications> {
       appBar: AppBar(
         surfaceTintColor: Colors.white,
         title: Text(
-          "Notifications",
+          AppText.t('common.notifications', 'Notifications'),
           style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w600),
         ),
         leading: IconButton(
@@ -57,7 +58,7 @@ class _NotificationsState extends State<Notifications> {
         () => notificationController.isLoading.isTrue
             ? const CustomLoader(kind: SkeletonKind.list)
             : notificationController.notifications.isEmpty
-                ? EmptyDataWidget(message: 'No Notifications Found')
+                ? EmptyDataWidget(message: AppText.t('common.no_notifications_found', 'No Notifications Found'))
                 : ListView.builder(
                     padding: EdgeInsets.all(4.w),
                     itemCount: notificationController.notifications.length,
@@ -266,7 +267,7 @@ class _NotificationsState extends State<Notifications> {
                     Padding(
                       padding: EdgeInsets.only(top: 0.6.h),
                       child: Row(children: [
-                        Text('View order #${notification.orderId}',
+                        Text(AppText.t('common.view_order', 'View order #{order_id}', {'order_id': notification.orderId}),
                             style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: primaryDark)),
                         const Icon(Icons.chevron_right_rounded, size: 18, color: primaryDark),
                       ]),

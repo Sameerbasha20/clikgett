@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/validators.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Controllers/profile_controller.dart';
@@ -74,7 +75,7 @@ class _EditProfileState extends State<EditProfile> {
     if (!_formKey.currentState!.validate()) return;
     final email = _email.text.trim();
     if (email.isNotEmpty && !Constants().regex.hasMatch(email)) {
-      customToast(message: 'Please enter a valid email');
+      customToast(message: AppText.t('profile.please_enter_a_valid_email', 'Please enter a valid email'));
       return;
     }
     final body = <String, dynamic>{
@@ -89,7 +90,7 @@ class _EditProfileState extends State<EditProfile> {
   /// The birthday is set once: pick, confirm, save. After that it only shows.
   Future<void> _pickBirthday() async {
     if (_summary?.dateOfBirth != null) {
-      customToast(message: 'Your birthday is saved and cannot be changed. Contact support if it is wrong.');
+      customToast(message: AppText.t('profile.your_birthday_is_saved_and_cannot_be', 'Your birthday is saved and cannot be changed. Contact support if it is wrong.'));
       return;
     }
     final now = DateTime.now();
@@ -110,15 +111,15 @@ class _EditProfileState extends State<EditProfile> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Save your birthday?', style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18)),
-        content: Text('${DateFormat('d MMMM yyyy').format(picked)}\n\nYou cannot change it later, so please check it is correct.',
+        title: Text(AppText.t('profile.save_your_birthday', 'Save your birthday?'), style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 18)),
+        content: Text(AppText.t('profile.you_cannot_change_it_later_so_please', '{date}\n\nYou cannot change it later, so please check it is correct.', {'date': DateFormat('d MMMM yyyy').format(picked)}),
             style: GoogleFonts.poppins(fontSize: 14, color: tColor4)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Change')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppText.t('profile.change', 'Change'))),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: _fresh),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Confirm'),
+            child: Text(AppText.t('profile.confirm', 'Confirm')),
           ),
         ],
       ),
@@ -214,7 +215,7 @@ class _EditProfileState extends State<EditProfile> {
                 ),
                 child: busy
                     ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: white))
-                    : Text('Save changes', style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
+                    : Text(AppText.t('profile.save_changes', 'Save changes'), style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w700)),
               ),
             );
           }),
@@ -239,7 +240,7 @@ class _EditProfileState extends State<EditProfile> {
             style: IconButton.styleFrom(backgroundColor: white.withValues(alpha: 0.18)),
           ),
           Expanded(
-            child: Text('Edit profile',
+            child: Text(AppText.t('profile.edit_profile', 'Edit profile'),
                 textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700, color: white)),
           ),
           const SizedBox(width: 48),
@@ -281,7 +282,7 @@ class _EditProfileState extends State<EditProfile> {
         padding: const EdgeInsets.only(top: 10, bottom: 6, left: 2),
         child: Row(children: [
           Text(text, style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: tColor)),
-          if (optional) Text('  (optional)', style: GoogleFonts.poppins(fontSize: 12, color: grey70)),
+          if (optional) Text(AppText.t('profile.optional', '  (optional)'), style: GoogleFonts.poppins(fontSize: 12, color: grey70)),
         ]),
       );
 
@@ -334,7 +335,7 @@ class _EditProfileState extends State<EditProfile> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.verified_rounded, size: 14, color: _fresh),
               const SizedBox(width: 3),
-              Text('Verified', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w600, color: _fresh)),
+              Text(AppText.t('profile.verified', 'Verified'), style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w600, color: _fresh)),
             ]),
           ),
         ]),

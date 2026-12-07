@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/Constants/toast.dart';
 import 'package:fav_app/new/Constants/Constants.dart';
 import 'package:fav_app/new/NewScreens/Auth/Login.dart';
@@ -39,20 +40,20 @@ Future<void> deleteUserAndLogout(BuildContext context, token) async {
     } else {
       print("Failed: ${response.reasonPhrase}");
       if (context.mounted) {
-        customToast(message: "Could not delete your account. Please try again.");
+        customToast(message: AppText.t('profile.could_not_delete_your_account_please', 'Could not delete your account. Please try again.'));
         // ScaffoldMessenger.of(context).showSnackBar(
         //   SnackBar(
-        //       content: Text("Failed to delete account. Please try again.")),
+        //       content: Text(AppText.t('profile.failed_to_delete_account_please_try', 'Failed to delete account. Please try again.'))),
         // );
       }
     }
   } catch (e) {
     print("Error: $e");
     if (context.mounted) {
-      customToast(message: "Could not delete your account. Please try again.");
+      customToast(message: AppText.t('profile.could_not_delete_your_account_please', 'Could not delete your account. Please try again.'));
 
       // ScaffoldMessenger.of(context).showSnackBar(
-      //   SnackBar(content: Text("An error occurred. Please try again.")),
+      //   SnackBar(content: Text(AppText.t('profile.an_error_occurred_please_try_again', 'An error occurred. Please try again.'))),
       // );
     }
   }

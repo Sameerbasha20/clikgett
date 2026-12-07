@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Services/razorpay_options.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'dart:async';
@@ -224,7 +225,7 @@ class _CartState extends State<Cart> {
   Future<void> _setQuantity(BillItem item, int qty) async {
     // Going down is always allowed, even while above the stock left.
     if (qty > item.quantity && qty > item.limit && item.limit > 0) {
-      customToast(message: 'Only ${item.limit} available');
+      customToast(message: AppText.t('cart.only_available', 'Only {limit} available', {'limit': item.limit}));
       return;
     }
     await cartController.updateQuantity(
@@ -249,13 +250,13 @@ class _CartState extends State<Cart> {
         foregroundColor: tColor,
         elevation: 0.5,
         titleSpacing: 0,
-        title: Text('Checkout', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
+        title: Text(AppText.t('cart.checkout', 'Checkout'), style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
         actions: [
           if (bill != null && !bill.isEmpty)
             TextButton.icon(
               onPressed: _placing ? null : () => _confirmClearCart(bill),
               icon: const Icon(Icons.delete_sweep_outlined, size: 20, color: red),
-              label: Text('Clear cart', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: red)),
+              label: Text(AppText.t('cart.clear_cart', 'Clear cart'), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: red)),
             ),
         ],
         bottom: PreferredSize(
@@ -269,9 +270,9 @@ class _CartState extends State<Cart> {
                 color: const Color(0xFFE6F6EC),
                 child: Text.rich(
                   TextSpan(children: [
-                    const TextSpan(text: 'Yay! You saved '),
+                    TextSpan(text: AppText.t('cart.yay_you_saved', 'Yay! You saved ')),
                     TextSpan(text: _rs(bill.totalSavings), style: const TextStyle(fontWeight: FontWeight.w800)),
-                    const TextSpan(text: ' on this order'),
+                    TextSpan(text: AppText.t('cart.on_this_order', ' on this order')),
                   ]),
                   style: GoogleFonts.poppins(fontSize: 13, color: primaryDark),
                 ),
@@ -347,9 +348,9 @@ class _CartState extends State<Cart> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.shopping_basket_outlined, size: 64, color: grey70),
             const SizedBox(height: 12),
-            Text('Your cart is empty', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: tColor)),
+            Text(AppText.t('cart.your_cart_is_empty', 'Your cart is empty'), style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: tColor)),
             const SizedBox(height: 4),
-            Text('Add items from the store to place an order.',
+            Text(AppText.t('cart.add_items_from_the_store_to_place_an', 'Add items from the store to place an order.'),
                 textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 13, color: tColor3)),
             const SizedBox(height: 18),
             ElevatedButton(
@@ -358,7 +359,7 @@ class _CartState extends State<Cart> {
                 homeController.updateTabIndex(0);
                 Navigator.of(context).popUntil((r) => r.isFirst);
               },
-              child: const Text('Start shopping'),
+              child: Text(AppText.t('cart.start_shopping', 'Start shopping')),
             ),
           ]),
         ),
@@ -368,13 +369,13 @@ class _CartState extends State<Cart> {
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Icon(Icons.wifi_off_rounded, size: 48, color: grey70),
           const SizedBox(height: 10),
-          Text('Could not load your cart', style: GoogleFonts.poppins(fontSize: 14, color: tColor3)),
+          Text(AppText.t('cart.could_not_load_your_cart', 'Could not load your cart'), style: GoogleFonts.poppins(fontSize: 14, color: tColor3)),
           TextButton(
             onPressed: () {
               setState(() => _loading = true);
               _refreshBill();
             },
-            child: const Text('Retry'),
+            child: Text(AppText.t('cart.retry', 'Retry')),
           ),
         ]),
       );
@@ -518,7 +519,7 @@ class _CartState extends State<Cart> {
               Text(job.summary, style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
               GestureDetector(
                 onTap: () => _changePrint(job, 0),
-                child: Text('Remove',
+                child: Text(AppText.t('cart.remove', 'Remove'),
                     style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: red, decoration: TextDecoration.underline)),
               ),
             ]),
@@ -633,7 +634,7 @@ class _CartState extends State<Cart> {
           const Icon(Icons.info_outline_rounded, color: amberWarning),
           const SizedBox(width: 10),
           Expanded(
-            child: Text('Minimum order is ${_rs(bill.minOrderValue)}. Add ${_rs(bill.amountForMinOrder)} more to place your order.',
+            child: Text(AppText.t('cart.minimum_order_is_add_more_to_place', 'Minimum order is {min_order_value}. Add {amount_for_min_order} more to place your order.', {'min_order_value': _rs(bill.minOrderValue), 'amount_for_min_order': _rs(bill.amountForMinOrder)}),
                 style: GoogleFonts.poppins(fontSize: 12.5, color: tColor4)),
           ),
         ]),
@@ -692,7 +693,7 @@ class _CartState extends State<Cart> {
           )),
         if (locked.isNotEmpty)
           _unlockRow(locked.first,
-              subtitle: 'Add ${_rs(locked.first.amountNeeded)} more to unlock',
+              subtitle: AppText.t('cart.add_more_to_unlock_2', 'Add {amount_needed} more to unlock', {'amount_needed': _rs(locked.first.amountNeeded)}),
               trailing: const Icon(Icons.lock_outline_rounded, color: grey70, size: 20)),
       ]),
     );
@@ -726,7 +727,7 @@ class _CartState extends State<Cart> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-            child: Text('Similar to your items', style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
+            child: Text(AppText.t('cart.similar_to_your_items', 'Similar to your items'), style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
           ),
           ProductRail(
             padding: EdgeInsets.zero,
@@ -769,7 +770,7 @@ class _CartState extends State<Cart> {
                 _promoCode = null;
                 _refreshBill();
               },
-              child: const Text('Remove', style: TextStyle(color: red)),
+              child: Text(AppText.t('cart.remove', 'Remove'), style: TextStyle(color: red)),
             )
           else
             const Icon(Icons.chevron_right_rounded, color: grey70),
@@ -795,7 +796,7 @@ class _CartState extends State<Cart> {
     );
     if (!mounted) return;
     if (bill == null) {
-      customToast(message: 'Could not apply the coupon. Please try again.');
+      customToast(message: AppText.t('cart.could_not_apply_the_coupon_please', 'Could not apply the coupon. Please try again.'));
       return;
     }
     if (bill.promoCode == null) {
@@ -807,7 +808,7 @@ class _CartState extends State<Cart> {
       _promoCode = clean;
       _bill = bill;
     });
-    customToast(message: 'Coupon applied. You save ${_rs(bill.couponDiscount)}');
+    customToast(message: AppText.t('cart.coupon_applied_you_save', 'Coupon applied. You save {coupon_discount}', {'coupon_discount': _rs(bill.couponDiscount)}));
   }
 
   void _openCouponSheet(CheckoutBill bill) {
@@ -825,7 +826,7 @@ class _CartState extends State<Cart> {
             shrinkWrap: true,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: [
-              Text('Coupons', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: tColor)),
+              Text(AppText.t('cart.coupons', 'Coupons'), style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: tColor)),
               const SizedBox(height: 12),
               Row(children: [
                 Expanded(
@@ -833,7 +834,7 @@ class _CartState extends State<Cart> {
                     controller: controller,
                     textCapitalization: TextCapitalization.characters,
                     decoration: InputDecoration(
-                      hintText: 'Enter coupon code',
+                      hintText: AppText.t('cart.enter_coupon_code', 'Enter coupon code'),
                       isDense: true,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       focusedBorder: OutlineInputBorder(
@@ -846,7 +847,7 @@ class _CartState extends State<Cart> {
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(backgroundColor: primary, foregroundColor: white, elevation: 0),
                   onPressed: () => _applyCoupon(controller.text),
-                  child: const Text('Apply'),
+                  child: Text(AppText.t('cart.apply', 'Apply')),
                 ),
               ]),
               if (bill.couponExcludedItems.isNotEmpty)
@@ -863,18 +864,18 @@ class _CartState extends State<Cart> {
                 ),
               if (bill.applicableCoupons.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Text('${bill.applicableCoupons.length} coupon${bill.applicableCoupons.length == 1 ? '' : 's'} available for this order', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: tColor4)),
+                Text(AppText.t('cart.coupon_available_for_this_order', '{length} coupon{s} available for this order', {'length': bill.applicableCoupons.length, 's': bill.applicableCoupons.length == 1 ? '' : 's'}), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: tColor4)),
                 for (final c in bill.applicableCoupons) _couponTile(c, onApply: () => _applyCoupon(c.code)),
               ],
               if (bill.suggestedCoupons.isNotEmpty) ...[
                 const SizedBox(height: 18),
-                Text('Add more to unlock', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: tColor4)),
+                Text(AppText.t('cart.add_more_to_unlock', 'Add more to unlock'), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: tColor4)),
                 for (final c in bill.suggestedCoupons) _couponTile(c),
               ],
               if (bill.applicableCoupons.isEmpty && bill.suggestedCoupons.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 18),
-                  child: Text('No coupons right now.', style: GoogleFonts.poppins(fontSize: 13, color: tColor3)),
+                  child: Text(AppText.t('cart.no_coupons_right_now', 'No coupons right now.'), style: GoogleFonts.poppins(fontSize: 13, color: tColor3)),
                 ),
             ],
           ),
@@ -902,7 +903,7 @@ class _CartState extends State<Cart> {
               ),
             ]),
           ),
-          if (onApply != null) TextButton(onPressed: onApply, child: const Text('APPLY')),
+          if (onApply != null) TextButton(onPressed: onApply, child: Text(AppText.t('cart.apply_2', 'APPLY'))),
         ]),
       );
 
@@ -917,7 +918,7 @@ class _CartState extends State<Cart> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Use ClikGett Cash', style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
+            Text(AppText.t('cart.use_clikgett_cash', 'Use ClikGett Cash'), style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: tColor)),
             Text(
               !canUse
                   ? bill.minOrderForFullWallet > 0
@@ -948,7 +949,7 @@ class _CartState extends State<Cart> {
     return _card(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _title('Tip your delivery partner', icon: Icons.volunteer_activism_outlined),
-        Text('The full tip goes to the person delivering your order.',
+        Text(AppText.t('cart.the_full_tip_goes_to_the_person', 'The full tip goes to the person delivering your order.'),
             style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -970,13 +971,13 @@ class _CartState extends State<Cart> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Clear cart?'),
+        title: Text(AppText.t('cart.clear_cart_2', 'Clear cart?')),
         content: Text(count == 1 ? 'Remove the item from your cart?' : 'Remove all $count items from your cart?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep items')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppText.t('cart.keep_items', 'Keep items'))),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Clear cart', style: TextStyle(color: red)),
+            child: Text(AppText.t('cart.clear_cart', 'Clear cart'), style: TextStyle(color: red)),
           ),
         ],
       ),
@@ -1003,25 +1004,25 @@ class _CartState extends State<Cart> {
     final value = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Custom tip'),
+        title: Text(AppText.t('cart.custom_tip', 'Custom tip')),
         content: TextField(
           controller: controller,
           autofocus: true,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(prefixText: '₹ ', hintText: 'Amount'),
+          decoration: InputDecoration(prefixText: '₹ ', hintText: AppText.t('cart.amount', 'Amount')),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, 0), child: const Text('No tip')),
+          TextButton(onPressed: () => Navigator.pop(ctx, 0), child: Text(AppText.t('cart.no_tip', 'No tip'))),
           TextButton(
             onPressed: () => Navigator.pop(ctx, int.tryParse(controller.text.trim()) ?? 0),
-            child: const Text('Add tip'),
+            child: Text(AppText.t('cart.add_tip', 'Add tip')),
           ),
         ],
       ),
     );
     if (value == null) return;
     if (value > 1000) {
-      customToast(message: 'Tip can be at most ₹1000');
+      customToast(message: AppText.t('cart.tip_can_be_at_most_1000', 'Tip can be at most ₹1000'));
       return;
     }
     _setTip(value < 0 ? 0 : value);
@@ -1128,7 +1129,7 @@ class _CartState extends State<Cart> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                      'Welcome cashback${bill.welcomeStep != null ? ' (order ${bill.welcomeStep})' : ''}: ${_rs(bill.welcomeCashback)} ClikGett Cash goes to your wallet after delivery',
+                      AppText.t('cart.welcome_cashback_clikgett_cash_goes', 'Welcome cashback{welcome_step}: {welcome_cashback} ClikGett Cash goes to your wallet after delivery', {'welcome_step': bill.welcomeStep != null ? ' (order ${bill.welcomeStep})' : '', 'welcome_cashback': _rs(bill.welcomeCashback)}),
                       style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF065F46))),
                 ),
               ]),
@@ -1142,7 +1143,7 @@ class _CartState extends State<Cart> {
                 const Text('🎁', style: TextStyle(fontSize: 16)),
                 const SizedBox(width: 6),
                 Expanded(
-                  child: Text('Add ${_rs(bill.welcomeAmountNeeded)} more to get ${_rs(bill.welcomeNextDiscount)} cashback with the welcome offer 🎉',
+                  child: Text(AppText.t('cart.add_more_to_get_cashback_with_the', 'Add {welcome_amount_needed} more to get {welcome_next_discount} cashback with the welcome offer 🎉', {'welcome_amount_needed': _rs(bill.welcomeAmountNeeded), 'welcome_next_discount': _rs(bill.welcomeNextDiscount)}),
                       style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF065F46))),
                 ),
               ]),
@@ -1158,7 +1159,7 @@ class _CartState extends State<Cart> {
           if (bill.cashbackEarned > 0)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: Text('You will get ${_rs(bill.cashbackEarned)} cashback in your ClikGett Cash after delivery.',
+              child: Text(AppText.t('cart.you_will_get_cashback_in_your', 'You will get {cashback_earned} cashback in your ClikGett Cash after delivery.', {'cashback_earned': _rs(bill.cashbackEarned)}),
                   style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
             ),
         ]),
@@ -1279,7 +1280,7 @@ class _CartState extends State<Cart> {
             ),
             const SizedBox(width: 8),
             Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text('PAY USING', style: GoogleFonts.poppins(fontSize: 9.5, color: tColor3, fontWeight: FontWeight.w600, letterSpacing: 0.4)),
+              Text(AppText.t('cart.pay_using', 'PAY USING'), style: GoogleFonts.poppins(fontSize: 9.5, color: tColor3, fontWeight: FontWeight.w600, letterSpacing: 0.4)),
               Text(online ? 'UPI / Card' : 'Cash / UPI',
                   style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: tColor, height: 1.2)),
             ]),
@@ -1347,7 +1348,7 @@ class _CartState extends State<Cart> {
                         Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                           Text(bill.toPay <= 0 ? 'Paid by ClikGett Cash' : _rs(bill.toPay),
                               style: GoogleFonts.poppins(fontSize: 16.5, fontWeight: FontWeight.w800, height: 1.1, color: white)),
-                          Text('TOTAL',
+                          Text(AppText.t('cart.total', 'TOTAL'),
                               style: GoogleFonts.poppins(
                                   fontSize: 9.5, fontWeight: FontWeight.w600, letterSpacing: 0.6, color: white.withOpacity(0.85))),
                         ]),
@@ -1381,7 +1382,7 @@ class _CartState extends State<Cart> {
         padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text('Ordering for', style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: tColor3)),
+            Text(AppText.t('cart.ordering_for', 'Ordering for'), style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: tColor3)),
             const SizedBox(width: 10),
             _chip('Myself', !_forOther, () => setState(() => _forOther = false)),
             const SizedBox(width: 8),
@@ -1401,7 +1402,7 @@ class _CartState extends State<Cart> {
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: tColor)),
                   ),
-                  Text('Edit', style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w700, color: primaryDark)),
+                  Text(AppText.t('cart.edit', 'Edit'), style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w700, color: primaryDark)),
                 ]),
               ),
             ),
@@ -1424,22 +1425,22 @@ class _CartState extends State<Cart> {
           child: SafeArea(
             top: false,
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Who is receiving this order?', style: GoogleFonts.poppins(fontSize: 16.5, fontWeight: FontWeight.w700, color: tColor)),
+              Text(AppText.t('cart.who_is_receiving_this_order', 'Who is receiving this order?'), style: GoogleFonts.poppins(fontSize: 16.5, fontWeight: FontWeight.w700, color: tColor)),
               const SizedBox(height: 4),
-              Text('Our rider will call them and deliver to their address.',
+              Text(AppText.t('cart.our_rider_will_call_them_and_deliver', 'Our rider will call them and deliver to their address.'),
                   style: GoogleFonts.poppins(fontSize: 12.5, color: tColor3)),
               const SizedBox(height: 14),
               TextField(
                 controller: name,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(labelText: 'Receiver name', border: OutlineInputBorder()),
+                decoration: InputDecoration(labelText: AppText.t('cart.receiver_name', 'Receiver name'), border: OutlineInputBorder()),
               ),
               const SizedBox(height: 10),
               TextField(
                 controller: phone,
                 keyboardType: TextInputType.phone,
                 maxLength: 10,
-                decoration: const InputDecoration(labelText: 'Receiver mobile number', prefixText: '+91 ', border: OutlineInputBorder(), counterText: ''),
+                decoration: InputDecoration(labelText: AppText.t('cart.receiver_mobile_number', 'Receiver mobile number'), prefixText: '+91 ', border: OutlineInputBorder(), counterText: ''),
               ),
               if (error != null)
                 Padding(
@@ -1455,7 +1456,7 @@ class _CartState extends State<Cart> {
                   onPressed: () {
                     final n = name.text.trim();
                     final m = phone.text.replaceAll(RegExp(r'\D'), '');
-                    final nameError = V.name(n, label: "the receiver's name");
+                    final nameError = V.name(n, label: AppText.t('cart.the_receiver_s_name', 'the receiver\'s name'));
                     if (nameError != null) return setSheet(() => error = nameError);
                     final phoneError = V.mobile(phone.text);
                     if (phoneError != null) return setSheet(() => error = phoneError);
@@ -1463,7 +1464,7 @@ class _CartState extends State<Cart> {
                     _receiverMobile = m;
                     Navigator.pop(ctx, true);
                   },
-                  child: Text('Next: choose their address',
+                  child: Text(AppText.t('cart.next_choose_their_address', 'Next: choose their address'),
                       style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700, color: white)),
                 ),
               ),
@@ -1512,11 +1513,11 @@ class _CartState extends State<Cart> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
-            child: Text('How would you like to pay?', style: GoogleFonts.poppins(fontSize: 16.5, fontWeight: FontWeight.w700, color: tColor)),
+            child: Text(AppText.t('cart.how_would_you_like_to_pay', 'How would you like to pay?'), style: GoogleFonts.poppins(fontSize: 16.5, fontWeight: FontWeight.w700, color: tColor)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: Text('You can change this before placing the order.', style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
+            child: Text(AppText.t('cart.you_can_change_this_before_placing', 'You can change this before placing the order.'), style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
           ),
           _paymentTile(ctx, 'ONLINE', Icons.qr_code_2_rounded, 'Pay online now',
               _onlineAvailable ? 'UPI, cards, net banking · secured by Razorpay' : 'Not available right now',
@@ -1675,7 +1676,7 @@ class _CartState extends State<Cart> {
     final profile = Get.find<ProfileController>().users;
     final key = await AccountServices.razorpayKey();
     if (key.isEmpty) {
-      customToast(message: 'Online payment is not available right now. Please try again later.');
+      customToast(message: AppText.t('cart.online_payment_is_not_available', 'Online payment is not available right now. Please try again later.'));
       if (mounted) setState(() => _placing = false);
       return;
     }
@@ -1693,7 +1694,7 @@ class _CartState extends State<Cart> {
       });
     } catch (e) {
       _pendingOrderBody = null;
-      customToast(message: 'Could not open the payment page');
+      customToast(message: AppText.t('cart.could_not_open_the_payment_page', 'Could not open the payment page'));
     }
   }
 
@@ -1714,7 +1715,7 @@ class _CartState extends State<Cart> {
     _pendingOrderBody = null;
     if (!mounted) return;
     setState(() => _placing = false);
-    customToast(message: 'Payment was not completed. No money was taken for this order.');
+    customToast(message: AppText.t('cart.payment_was_not_completed_no_money', 'Payment was not completed. No money was taken for this order.'));
   }
 }
 

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -26,7 +27,7 @@ class PriceCompareTag extends StatelessWidget {
       ),
       SizedBox(width: fontSize * 0.35),
       Flexible(
-        child: Text('Our app: $percent% lower',
+        child: Text(AppText.t('common.our_app_lower', 'Our app: {percent}% lower', {'percent': percent}),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: GoogleFonts.poppins(fontSize: fontSize, fontWeight: FontWeight.w800, color: _red, height: 1.2)),

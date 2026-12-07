@@ -1,4 +1,5 @@
 // ignore_for_file: prefer_const_constructors
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/static_loader.dart';
 import 'package:fav_app/new/Controllers/adress_controller.dart';
@@ -180,7 +181,7 @@ class _ManageAddressState extends State<ManageAddress> {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('DELIVERING TO · ${type.label.toUpperCase()}',
+            Text(AppText.t('address.delivering_to', 'DELIVERING TO · {value}', {'value': type.label.toUpperCase()}),
                 style: GoogleFonts.poppins(
                     fontSize: 10.5, letterSpacing: 0.6, fontWeight: FontWeight.w700, color: Colors.white.withOpacity(0.8))),
             Text(
@@ -244,7 +245,7 @@ class _ManageAddressState extends State<ManageAddress> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(widget.forSomeoneElse ? 'Add their address' : 'Add a new address',
                         style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: primaryDark)),
-                    Text('Use your current location or pick on the map',
+                    Text(AppText.t('address.use_your_current_location_or_pick_on', 'Use your current location or pick on the map'),
                         style: GoogleFonts.poppins(fontSize: 12, color: _muted)),
                   ]),
                 ),
@@ -277,7 +278,7 @@ class _ManageAddressState extends State<ManageAddress> {
 
   void _select(Address address) {
     if (_blocked(address)) {
-      customToast(message: "Your home can't be used for someone else's order. Add their address.");
+      customToast(message: AppText.t('address.your_home_can_t_be_used_for_someone', 'Your home can\'t be used for someone else\'s order. Add their address.'));
       return;
     }
     adressController.storeSelectedAdress(address.addressId, address.longitude, address.latitude);
@@ -340,7 +341,7 @@ class _ManageAddressState extends State<ManageAddress> {
                             child: Row(mainAxisSize: MainAxisSize.min, children: [
                               const Icon(Icons.check_circle_rounded, size: 13, color: primaryDark),
                               const SizedBox(width: 4),
-                              Text('Delivering here',
+                              Text(AppText.t('address.delivering_here', 'Delivering here'),
                                   style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w700, color: primaryDark)),
                             ]),
                           ),
@@ -392,7 +393,7 @@ class _ManageAddressState extends State<ManageAddress> {
                     color: Color(0xFFFFF7ED),
                     borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
                   ),
-                  child: Text("Your own home can't be used when ordering for someone else",
+                  child: Text(AppText.t('address.your_own_home_cant_be_used_when', 'Your own home can\'t be used when ordering for someone else'),
                       style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600, color: const Color(0xFFC2410C))),
                 ),
             ]),
@@ -428,7 +429,7 @@ class _ManageAddressState extends State<ManageAddress> {
             child: const Icon(Icons.delete_outline_rounded, color: red, size: 28),
           ),
           const SizedBox(height: 14),
-          Text('Delete this address?', style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
+          Text(AppText.t('address.delete_this_address', 'Delete this address?'), style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
           const SizedBox(height: 6),
           Text(_oneLine(address),
               textAlign: TextAlign.center,
@@ -448,7 +449,7 @@ class _ManageAddressState extends State<ManageAddress> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text('Keep it', style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+                child: Text(AppText.t('address.keep_it', 'Keep it'), style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
               ),
             ),
             const SizedBox(width: 10),
@@ -461,7 +462,7 @@ class _ManageAddressState extends State<ManageAddress> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text('Delete', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: Colors.white)),
+                child: Text(AppText.t('address.delete', 'Delete'), style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: Colors.white)),
               ),
             ),
           ]),
@@ -485,11 +486,11 @@ class _ManageAddressState extends State<ManageAddress> {
           child: const Text('🏠', style: TextStyle(fontSize: 58)),
         ),
         const SizedBox(height: 22),
-        Text('No saved addresses yet',
+        Text(AppText.t('address.no_saved_addresses_yet', 'No saved addresses yet'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(fontSize: 19, fontWeight: FontWeight.w700, color: _ink)),
         const SizedBox(height: 6),
-        Text('Add your home, work or any place you order to.\nIt only takes a few seconds.',
+        Text(AppText.t('address.add_your_home_work_or_any_place_you', 'Add your home, work or any place you order to.\nIt only takes a few seconds.'),
             textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 13.5, color: _muted, height: 1.45)),
         const SizedBox(height: 26),
         GetBuilder<AdressController>(
@@ -509,7 +510,7 @@ class _ManageAddressState extends State<ManageAddress> {
                   ? const SizedBox(
                       width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
                   : const Icon(Icons.my_location_rounded, color: Colors.white),
-              label: Text('Add your first address',
+              label: Text(AppText.t('address.add_your_first_address', 'Add your first address'),
                   style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
             ),
           ),
@@ -533,7 +534,7 @@ class _ManageAddressState extends State<ManageAddress> {
         // accessing the position and request users of the
         // App to enable the location services.
 
-        customToast(message: 'Please turn on Location');
+        customToast(message: AppText.t('address.please_turn_on_location', 'Please turn on Location'));
         isMapsOpened = false;
         Get.find<AdressController>().updateUI();
         return Future.error('Location services are disabled.');
@@ -549,7 +550,7 @@ class _ManageAddressState extends State<ManageAddress> {
           // returned true. According to Android guidelines
           // your App should show an explanatory UI now.
           customToast(
-              message: 'Location permissions are denied, Turn on in Settings');
+              message: AppText.t('address.location_permissions_are_denied_turn', 'Location permissions are denied, Turn on in Settings'));
           isMapsOpened = false;
           Get.find<AdressController>().updateUI();
           return Future.error('Location permissions are denied');
@@ -558,7 +559,7 @@ class _ManageAddressState extends State<ManageAddress> {
 
       if (permission == LocationPermission.deniedForever) {
         customToast(
-            message: 'Location permissions are denied, Turn on in Settings');
+            message: AppText.t('address.location_permissions_are_denied_turn', 'Location permissions are denied, Turn on in Settings'));
         isMapsOpened = false;
         Get.find<AdressController>().updateUI();
         return Future.error(
@@ -582,7 +583,7 @@ class _ManageAddressState extends State<ManageAddress> {
     bool? serviceEnabled;
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      customToast(message: 'Please turn on Location');
+      customToast(message: AppText.t('address.please_turn_on_location', 'Please turn on Location'));
       return Future.error('Location services are disabled.');
     }
 

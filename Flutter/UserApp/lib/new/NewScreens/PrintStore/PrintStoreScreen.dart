@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -41,12 +42,12 @@ class _PrintStoreScreenState extends State<PrintStoreScreen> {
     final token = await CommonServices.getToken();
     if (!mounted) return;
     if (token.isEmpty) {
-      customToast(message: 'Please login to print files');
+      customToast(message: AppText.t('print.please_login_to_print_files', 'Please login to print files'));
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => Login()));
       return;
     }
     if (!_config.enabled) {
-      customToast(message: 'The print store is closed right now');
+      customToast(message: AppText.t('print.the_print_store_is_closed_right_now', 'The print store is closed right now'));
       return;
     }
     final picked = await FilePicker.pickFiles(
@@ -135,12 +136,12 @@ class _PrintStoreScreenState extends State<PrintStoreScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(color: primary, borderRadius: BorderRadius.circular(20)),
-            child: Text('NEW', style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800, color: white, letterSpacing: 1)),
+            child: Text(AppText.t('print.new', 'NEW'), style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800, color: white, letterSpacing: 1)),
           ),
           const SizedBox(height: 10),
-          Text('Print Store', style: GoogleFonts.poppins(fontSize: 32, fontWeight: FontWeight.w800, color: tColor, height: 1.1)),
+          Text(AppText.t('print.print_store', 'Print Store'), style: GoogleFonts.poppins(fontSize: 32, fontWeight: FontWeight.w800, color: tColor, height: 1.1)),
           const SizedBox(height: 6),
-          Text('ClikGett keeps your files secure at every step',
+          Text(AppText.t('print.clikgett_keeps_your_files_secure_at', 'ClikGett keeps your files secure at every step'),
               textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 13.5, color: tColor3)),
         ]),
       );
@@ -156,7 +157,7 @@ class _PrintStoreScreenState extends State<PrintStoreScreen> {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Documents', style: GoogleFonts.poppins(fontSize: 19, fontWeight: FontWeight.w800, color: tColor)),
+              Text(AppText.t('print.documents', 'Documents'), style: GoogleFonts.poppins(fontSize: 19, fontWeight: FontWeight.w800, color: tColor)),
               const SizedBox(height: 8),
               _bullet('Price starting at ${_rs(_config.priceBW)}/page'),
               _bullet('Colour prints at ${_rs(_config.priceColor)}/page'),
@@ -174,7 +175,7 @@ class _PrintStoreScreenState extends State<PrintStoreScreen> {
                   ),
                   onPressed: _uploading ? null : pickAndUpload,
                   icon: const Icon(Icons.upload_file_rounded, size: 20),
-                  label: Text('Upload Files', style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                  label: Text(AppText.t('print.upload_files', 'Upload Files'), style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ),
               ),
             ]),
@@ -249,7 +250,7 @@ class _PrintStoreScreenState extends State<PrintStoreScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(16), border: Border.all(color: cardBorder)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('How it works', style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
+          Text(AppText.t('print.how_it_works', 'How it works'), style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
           const SizedBox(height: 10),
           _step(Icons.upload_file_rounded, 'Upload', 'PDFs or photos from your phone'),
           _step(Icons.tune_rounded, 'Choose', 'Copies, colour or B&W, portrait or landscape'),

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/NewScreens/Deals/unlock_price_tag.dart';
 import 'package:fav_app/new/NewScreens/Widgets/price_compare_tag.dart';
 // ignore_for_file: prefer_const_constructors
@@ -130,7 +131,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                   () => categoryController.isProductDetialLoading.isTrue
                       ? const CustomLoader(kind: SkeletonKind.productDetail)
                       : categoryController.productsDetails == null
-                          ? const EmptyDataWidget(message: 'No Product Details Found')
+                          ? EmptyDataWidget(message: AppText.t('product.no_product_details_found', 'No Product Details Found'))
                           : SingleChildScrollView(
                               physics: const BouncingScrollPhysics(),
                               child: Column(
@@ -148,7 +149,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                                           border: Border.all(color: primary.withOpacity(0.3), width: 1),
                                         ),
                                         child: Text(
-                                          "$_offPercent% OFF",
+                                          AppText.t('product.off', '{off_percent}% OFF', {'off_percent': _offPercent}),
                                           style: customTextstyle(
                                             fontSize: 12.sp,
                                             color: primaryDark,
@@ -214,7 +215,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                                   // Blank dates come back as 0000-00-00 / 1899; only show a real one.
                                   if ((DateTime.tryParse(categoryController.productsDetails?.productVariants?.first.ExpiryDate ?? '')?.year ?? 0) >= 2000)
                                     Text(
-                                      'Expire Date: ${formatDateString(categoryController.productsDetails?.productVariants?.first.ExpiryDate ?? '')}',
+                                      AppText.t('product.expire_date', 'Expire Date: {expiry_date}', {'expiry_date': formatDateString(categoryController.productsDetails?.productVariants?.first.ExpiryDate ?? '')}),
                                       style: customTextstyle(
                                         fontSize: 16.sp,
                                         color: tColor.withOpacity(.5),
@@ -279,7 +280,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
             : Container(
                 alignment: Alignment.center,
                 child: Text(
-                    'No Images Available'), // Placeholder when no images are available
+                    AppText.t('product.no_images_available', 'No Images Available')), // Placeholder when no images are available
               ),
       ),
     );
@@ -301,7 +302,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
       padding: const EdgeInsets.only(top: 4, bottom: 2),
       child: Text.rich(
         TextSpan(children: [
-          TextSpan(text: 'Also known as: ', style: GoogleFonts.poppins(fontSize: 12.5, color: grey70)),
+          TextSpan(text: AppText.t('product.also_known_as', 'Also known as: '), style: GoogleFonts.poppins(fontSize: 12.5, color: grey70)),
           TextSpan(
               text: names.join(' · '),
               style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: tColor3)),
@@ -423,7 +424,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                   : Container(
                       alignment: Alignment.center,
                       child: Text(
-                        "Out of Stock", // Message to show when out of stock
+                        AppText.t('product.out_of_stock', 'Out of Stock'), // Message to show when out of stock
                         style: TextStyle(
                           color: Colors.red, // Customize the color as needed
                           fontWeight: FontWeight.bold,
@@ -455,7 +456,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
           height: 1.h,
         ),
         Text(
-          "Description",
+          AppText.t('product.description', 'Description'),
           style: GoogleFonts.montserrat(
               fontSize: 18.sp, fontWeight: FontWeight.w800),
         ),
@@ -561,7 +562,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
       });
     } else {
       // Show a custom toast message if quantity exceeds available or max quantity
-      customToast(message: 'Quantity not available');
+      customToast(message: AppText.t('product.quantity_not_available', 'Quantity not available'));
     }
   }
 
@@ -581,7 +582,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                   color: primary,
                 ),
                 Text(
-                  "$count Items",
+                  AppText.t('product.items', '{count} Items', {'count': count}),
                   style: customTextstyle(
                       color: black,
                       fontSize: 18.sp,
@@ -617,7 +618,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                             )));
                   },
                   context: context,
-                  text: "View Cart"),
+                  text: AppText.t('product.view_cart', 'View Cart')),
             ),
           ),
         ],
@@ -665,7 +666,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
               // One tap adds a single unit; guests are asked to log in first.
               final token = await CommonServices.getToken();
               if (token.isEmpty) {
-                customToast(message: 'Please login to add items to your cart');
+                customToast(message: AppText.t('product.please_login_to_add_items_to_your', 'Please login to add items to your cart'));
                 if (context.mounted) {
                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => Login()));
                 }
@@ -678,7 +679,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
             buttonColor: primary,
             borderWidth: 1.5,
             textColor: Colors.white,
-            text: "Add")
+            text: AppText.t('product.add', 'Add'))
         : Container(
             decoration: BoxDecoration(
                 border: Border.all(color: primary),
@@ -753,7 +754,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                         color: primary,
                       ),
                       Text(
-                        "Item Total",
+                        AppText.t('product.item_total', 'Item Total'),
                         style: customTextstyle(
                             color: black.withOpacity(0.70),
                             fontSize: 18.sp,
@@ -797,7 +798,7 @@ class _ItemDescriptionState extends State<ItemDescription> {
                           Navigator.of(context).pop();
                         },
                         context: context,
-                        text: "Add to Cart"),
+                        text: AppText.t('product.add_to_cart', 'Add to Cart')),
                   ),
                 ),
               ],
@@ -860,7 +861,7 @@ class _ItemImagesState extends State<ItemImages> {
           border: Border.all(color: cardBorder, width: 1),
         ),
         alignment: Alignment.center,
-        child: const Text('No Images Available'),
+        child: Text(AppText.t('product.no_images_available', 'No Images Available')),
       );
     }
 
@@ -1008,7 +1009,7 @@ bottomQuantityViewer({
                   ),
                   const Spacer(),
                   Text(
-                    'View Cart',
+                    AppText.t('product.view_cart', 'View Cart'),
                     style: GoogleFonts.poppins(
                       color: Colors.white,
                       fontSize: 13.sp,
@@ -1067,7 +1068,7 @@ Future bottomsheet(Products products, context, ProductVariant? selectedvarients,
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 2.h),
                     child: Text(
-                      'Select A Quantity',
+                      AppText.t('product.select_a_quantity', 'Select A Quantity'),
                       style: customTextstyle(
                           fontSize: 18.sp,
                           color: black,
@@ -1084,7 +1085,7 @@ Future bottomsheet(Products products, context, ProductVariant? selectedvarients,
                   Padding(
                     padding: EdgeInsets.only(top: 3.h),
                     child: Text(
-                      'Choose Variant',
+                      AppText.t('product.choose_variant', 'Choose Variant'),
                       style: customTextstyle(
                           fontSize: 18.sp,
                           color: black,
@@ -1227,7 +1228,7 @@ Future bottomsheet(Products products, context, ProductVariant? selectedvarients,
                               Padding(
                                 padding: EdgeInsets.symmetric(horizontal: 2.w),
                                 child: Text(
-                                  'Item Total',
+                                  AppText.t('product.item_total', 'Item Total'),
                                   style: customTextstyle(
                                       fontSize: 16.sp,
                                       color: green,
@@ -1262,7 +1263,7 @@ Future bottomsheet(Products products, context, ProductVariant? selectedvarients,
                                 });
                               },
                               context: context,
-                              text: 'Add To Cart')
+                              text: AppText.t('product.add_to_cart_2', 'Add To Cart'))
                         ],
                       )
                     ],

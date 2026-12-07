@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/Constants.dart';
 import 'package:fav_app/new/NewScreens/Address/AddAddress.dart';
 import 'package:fav_app/new/NewScreens/Address/EditAddress.dart';
@@ -27,7 +28,7 @@ class _PlacesSearchPageState extends State<PlacesSearchPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-          title: const Text("Search Address"),
+          title: Text(AppText.t('address.search_address', 'Search Address')),
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.white),
       body: Padding(
@@ -46,8 +47,8 @@ class _PlacesSearchPageState extends State<PlacesSearchPage> {
               child: GooglePlaceAutoCompleteTextField(
                 textEditingController: _controller,
                 googleAPIKey: Constants.googlePlacesKey,
-                inputDecoration: const InputDecoration(
-                  hintText: "Search for a place",
+                inputDecoration: InputDecoration(
+                  hintText: AppText.t('address.search_for_a_place', 'Search for a place'),
                   border: InputBorder.none, // Remove default border as we are using a custom one
                   contentPadding: EdgeInsets.symmetric(vertical: 13.0, horizontal: 10.0), // Adjust padding inside the text field
                 ),

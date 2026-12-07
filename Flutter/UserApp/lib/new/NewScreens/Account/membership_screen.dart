@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Services/razorpay_options.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/colors.dart';
@@ -60,7 +61,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
     _pendingOrderId = '$orderId';
     final key = await AccountServices.razorpayKey();
     if (key.isEmpty) {
-      customToast(message: 'Online payment is not available right now. Please try again later.');
+      customToast(message: AppText.t('membership.online_payment_is_not_available', 'Online payment is not available right now. Please try again later.'));
       if (mounted) setState(() => _buyingPlan = null);
       return;
     }
@@ -82,7 +83,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
       });
     } catch (e) {
       setState(() => _buyingPlan = null);
-      customToast(message: 'Could not open the payment page');
+      customToast(message: AppText.t('membership.could_not_open_the_payment_page', 'Could not open the payment page'));
     }
   }
 
@@ -101,28 +102,28 @@ class _MembershipScreenState extends State<MembershipScreen> {
   void _onError(PaymentFailureResponse r) {
     if (!mounted) return;
     setState(() => _buyingPlan = null);
-    customToast(message: 'Payment was not completed');
+    customToast(message: AppText.t('membership.payment_was_not_completed', 'Payment was not completed'));
   }
 
   @override
   Widget build(BuildContext context) {
     final page = _page;
     return AccountScaffold(
-      title: 'Membership',
+      title: AppText.t('membership.membership', 'Membership'),
       body: _loading
           ? const Skeleton(kind: SkeletonKind.cards)
           : page == null
               ? EmptyState(
                   icon: Icons.wifi_off_rounded,
-                  title: 'Could not load plans',
-                  message: 'Check your internet and try again.',
+                  title: AppText.t('membership.could_not_load_plans', 'Could not load plans'),
+                  message: AppText.t('membership.check_your_internet_and_try_again', 'Check your internet and try again.'),
                   action: TextButton(onPressed: () {
                     setState(() => _loading = true);
                     _load();
-                  }, child: const Text('Retry')),
+                  }, child: Text(AppText.t('membership.retry', 'Retry'))),
                 )
               : page.plans.isEmpty
-                  ? const EmptyState(icon: Icons.workspace_premium_outlined, title: 'No plans right now', message: 'Membership plans will appear here.')
+                  ? EmptyState(icon: Icons.workspace_premium_outlined, title: AppText.t('membership.no_plans_right_now', 'No plans right now'), message: AppText.t('membership.membership_plans_will_appear_here', 'Membership plans will appear here.'))
                   : ListView(
                       padding: const EdgeInsets.all(12),
                       children: [
@@ -134,10 +135,10 @@ class _MembershipScreenState extends State<MembershipScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text('You are a ${page.current!.planName} member',
+                                  Text(AppText.t('membership.you_are_a_member', 'You are a {plan_name} member', {'plan_name': page.current!.planName}),
                                       style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
                                   if (page.current!.endDate != null)
-                                    Text('Active until ${DateFormat('d MMM yyyy').format(page.current!.endDate!)}',
+                                    Text(AppText.t('membership.active_until', 'Active until {date}', {'date': DateFormat('d MMM yyyy').format(page.current!.endDate!)}),
                                         style: GoogleFonts.poppins(fontSize: 12.5, color: tColor3)),
                                 ]),
                               ),
@@ -147,7 +148,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
                         Padding(
                           padding: const EdgeInsets.all(4),
                           child: Text(
-                            'Membership starts right after payment. Buying again while a plan is active adds the days to your current membership.',
+                            AppText.t('membership.membership_starts_right_after', 'Membership starts right after payment. Buying again while a plan is active adds the days to your current membership.'),
                             style: GoogleFonts.poppins(fontSize: 11.5, color: grey70),
                           ),
                         ),
@@ -170,7 +171,7 @@ class _MembershipScreenState extends State<MembershipScreen> {
           Expanded(child: Text(plan.name, style: GoogleFonts.poppins(fontSize: 16, fontWeight: FontWeight.w800, color: tColor))),
           Text.rich(TextSpan(children: [
             TextSpan(text: rupees(plan.price), style: const TextStyle(fontWeight: FontWeight.w800, color: tColor)),
-            TextSpan(text: ' / ${plan.days} days', style: const TextStyle(color: tColor3)),
+            TextSpan(text: AppText.t('membership.days', ' / {days} days', {'days': plan.days}), style: const TextStyle(color: tColor3)),
           ]), style: GoogleFonts.poppins(fontSize: 13.5)),
         ]),
         const SizedBox(height: 10),

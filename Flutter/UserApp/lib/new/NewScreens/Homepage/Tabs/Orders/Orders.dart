@@ -1,4 +1,5 @@
 // ignore_for_file: prefer_const_constructors
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Homepage.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/Orders/PastOrders.dart';
@@ -42,7 +43,7 @@ class _OrdersState extends State<Orders> {
                 centerTitle: false,
                 titleSpacing: 0,
                 title: Text(
-                  "My Orders",
+                  AppText.t('orders.my_orders', 'My Orders'),
                   style: GoogleFonts.poppins(fontSize: 20, fontWeight: FontWeight.w700, color: tColor),
                 ),
                 leading: IconButton(
@@ -75,9 +76,9 @@ class _OrdersState extends State<Orders> {
                             BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 6, offset: const Offset(0, 2)),
                           ],
                         ),
-                        tabs: const [
-                          Tab(text: "Current"),
-                          Tab(text: "Past"),
+                        tabs: [
+                          Tab(text: AppText.t('orders.current', 'Current')),
+                          Tab(text: AppText.t('orders.past', 'Past')),
                         ],
                       ),
                     ),

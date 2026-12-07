@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/home_sections/welcome_offer_card.dart';
 import 'package:fav_app/new/Services/promotions_service.dart';
 import 'package:fav_app/new/NewScreens/Deals/unlock_deals_banner.dart';
@@ -127,8 +128,8 @@ class _HomeTabState extends State<Home> {
               if (_previouslyBought.isNotEmpty)
                 SliverToBoxAdapter(
                   child: SectionProductRail(
-                    title: 'Previously bought',
-                    subtitle: 'Your usuals, ready to add again',
+                    title: AppText.t('home.previously_bought', 'Previously bought'),
+                    subtitle: AppText.t('home.your_usuals_ready_to_add_again', 'Your usuals, ready to add again'),
                     products: _previouslyBought,
                   ),
                 ),
@@ -150,8 +151,8 @@ class _HomeTabState extends State<Home> {
         // No sections configured: show real categories and best-sellers only.
         ? <Widget>[
             HomeHeroBannerCarousel(homeController: homeController),
-            CategoryGrid(title: 'Shop by category', categories: homeController.categories),
-            SectionProductRail(title: 'Bestsellers', products: homeController.bestItems),
+            CategoryGrid(title: AppText.t('home.shop_by_category', 'Shop by category'), categories: homeController.categories),
+            SectionProductRail(title: AppText.t('home.bestsellers', 'Bestsellers'), products: homeController.bestItems),
           ]
         : sections.map(_section).toList();
     // Snacks sell the most, so they sit third (admin order) and "Lower than other apps"
@@ -160,8 +161,8 @@ class _HomeTabState extends State<Home> {
     var at = snacks >= 0 ? snacks + 1 : (list.length < 2 ? list.length : 2);
     if (_cheaperHere.isNotEmpty) {
       list.insert(at, SectionProductRail(
-        title: 'Lower than other apps',
-        subtitle: 'Same items, better prices on ClikGett',
+        title: AppText.t('home.lower_than_other_apps', 'Lower than other apps'),
+        subtitle: AppText.t('home.same_items_better_prices_on_clikgett', 'Same items, better prices on ClikGett'),
         products: _cheaperHere,
       ));
       at++;
@@ -188,7 +189,7 @@ class _HomeTabState extends State<Home> {
           children: [
             CategoryGrid(title: name, categories: categories, maxTiles: 8),
             SectionProductRail(
-              title: 'Popular in $name',
+              title: AppText.t('home.popular_in', 'Popular in {name}', {'name': name}),
               products: products,
               homeSectionId: s.homeSectionId,
             ),

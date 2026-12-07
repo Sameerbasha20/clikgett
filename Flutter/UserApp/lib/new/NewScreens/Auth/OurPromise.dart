@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/NewScreens/Auth/auth_shell.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Homepage.dart';
@@ -70,19 +71,19 @@ class _OurPromiseState extends State<OurPromise> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(color: white.withOpacity(0.12), borderRadius: BorderRadius.circular(20)),
-              child: Text('Welcome to ClikGett', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: white)),
+              child: Text(AppText.t('promise.welcome_to_clikgett', 'Welcome to ClikGett'), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: white)),
             ),
           ),
           const SizedBox(height: 16),
           _Appear(
             delay: 80,
-            child: Text('Our promise\nto you',
+            child: Text(AppText.t('promise.our_promise_to_you', 'Our promise\nto you'),
                 style: GoogleFonts.poppins(fontSize: 34, fontWeight: FontWeight.w800, color: white, height: 1.1)),
           ),
           const SizedBox(height: 10),
           _Appear(
             delay: 160,
-            child: Text('Every order, every day.',
+            child: Text(AppText.t('promise.every_order_every_day', 'Every order, every day.'),
                 style: GoogleFonts.poppins(fontSize: 15, color: white.withOpacity(0.8))),
           ),
           const SizedBox(height: 28),
@@ -91,7 +92,7 @@ class _OurPromiseState extends State<OurPromise> {
             const SizedBox(height: 14),
           ],
           const SizedBox(height: 18),
-          _Appear(delay: 260 + _promises.length * 140, child: AuthButton(text: 'Start shopping', onTap: () => _start(context))),
+          _Appear(delay: 260 + _promises.length * 140, child: AuthButton(text: AppText.t('promise.start_shopping', 'Start shopping'), onTap: () => _start(context))),
         ]),
       ),
     );

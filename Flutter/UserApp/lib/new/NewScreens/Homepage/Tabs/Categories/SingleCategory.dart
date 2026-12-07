@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/network_image.dart';
@@ -139,7 +140,7 @@ class _SingleCategoryState extends State<SingleCategory> {
               child: Container(width: 40, height: 4, decoration: BoxDecoration(color: cardBorder, borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 14),
-            Text('Sort by', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: tColor)),
+            Text(AppText.t('home.sort_by', 'Sort by'), style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: tColor)),
             const SizedBox(height: 8),
             for (final e in _sortOptions.entries)
               Padding(
@@ -225,7 +226,7 @@ class _SingleCategoryState extends State<SingleCategory> {
               ),
               icon: const Icon(Icons.swap_vert_rounded, size: 18),
               label: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text('Sort', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600)),
+                Text(AppText.t('home.sort', 'Sort'), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600)),
                 if (_sort.isNotEmpty) ...[
                   const SizedBox(width: 5),
                   Container(width: 7, height: 7, decoration: const BoxDecoration(color: primary, shape: BoxShape.circle)),
@@ -407,7 +408,7 @@ class _SingleCategoryState extends State<SingleCategory> {
               const SizedBox(height: 10),
               Text(_error ? 'Could not load products' : 'No products here yet',
                   textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 13.5, color: tColor3)),
-              if (_error) TextButton(onPressed: _reload, child: const Text('Retry')),
+              if (_error) TextButton(onPressed: _reload, child: Text(AppText.t('home.retry', 'Retry'))),
             ],
           ),
         ),

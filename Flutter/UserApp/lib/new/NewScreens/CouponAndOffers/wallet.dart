@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Services/razorpay_options.dart';
 import 'package:fav_app/new/Constants/validators.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
@@ -51,14 +52,14 @@ class _WalletScreenState extends State<WalletScreen> {
   }
 
   Future<void> _topUp() async {
-    final problem = V.amount(_amount.text, min: 1, max: _maxTopup, label: 'an amount to add');
+    final problem = V.amount(_amount.text, min: 1, max: _maxTopup, label: AppText.t('wallet.an_amount_to_add', 'an amount to add'));
     if (problem != null) {
       customToast(message: problem);
       return;
     }
     final amount = int.parse(_amount.text.trim());
     if (amount > _maxTopup) {
-      customToast(message: 'You can add up to ${rupees(_maxTopup)} at a time');
+      customToast(message: AppText.t('wallet.you_can_add_up_to_at_a_time', 'You can add up to {max_topup} at a time', {'max_topup': rupees(_maxTopup)}));
       return;
     }
     setState(() => _busy = true);
@@ -73,7 +74,7 @@ class _WalletScreenState extends State<WalletScreen> {
     _pendingOrderId = '$orderId';
     final key = await AccountServices.razorpayKey();
     if (key.isEmpty) {
-      customToast(message: 'Online payment is not available right now. Please try again later.');
+      customToast(message: AppText.t('wallet.online_payment_is_not_available', 'Online payment is not available right now. Please try again later.'));
       if (mounted) setState(() => _busy = false);
       return;
     }
@@ -95,7 +96,7 @@ class _WalletScreenState extends State<WalletScreen> {
       });
     } catch (e) {
       setState(() => _busy = false);
-      customToast(message: 'Could not open the payment page');
+      customToast(message: AppText.t('wallet.could_not_open_the_payment_page', 'Could not open the payment page'));
     }
   }
 
@@ -117,13 +118,13 @@ class _WalletScreenState extends State<WalletScreen> {
   void _onError(PaymentFailureResponse r) {
     if (!mounted) return;
     setState(() => _busy = false);
-    customToast(message: 'Payment was not completed');
+    customToast(message: AppText.t('wallet.payment_was_not_completed', 'Payment was not completed'));
   }
 
   @override
   Widget build(BuildContext context) {
     return AccountScaffold(
-      title: 'ClikGett Cash',
+      title: AppText.t('wallet.clikgett_cash', 'ClikGett Cash'),
       body: RefreshIndicator(
         color: primary,
         onRefresh: () async => wallet.getWallet(context: context),
@@ -133,7 +134,7 @@ class _WalletScreenState extends State<WalletScreen> {
             Obx(() => WalletBalanceCard(balance: wallet.walletAmount.value)),
             SectionCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Add money', style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
+                Text(AppText.t('wallet.add_money', 'Add money'), style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
                 const SizedBox(height: 10),
                 TextField(
                   controller: _amount,
@@ -141,7 +142,7 @@ class _WalletScreenState extends State<WalletScreen> {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(5)],
                   decoration: InputDecoration(
                     prefixText: '₹ ',
-                    hintText: 'Enter amount',
+                    hintText: AppText.t('wallet.enter_amount', 'Enter amount'),
                     isDense: true,
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: primary)),
@@ -168,11 +169,11 @@ class _WalletScreenState extends State<WalletScreen> {
                     onPressed: _busy ? null : _topUp,
                     child: _busy
                         ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: white))
-                        : const Text('Add money'),
+                        : Text(AppText.t('wallet.add_money', 'Add money')),
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text('ClikGett Cash can be used at checkout. Cashback, refunds and referral rewards are added here too.',
+                Text(AppText.t('wallet.clikgett_cash_can_be_used_at', 'ClikGett Cash can be used at checkout. Cashback, refunds and referral rewards are added here too.'),
                     style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
               ]),
             ),
@@ -183,10 +184,10 @@ class _WalletScreenState extends State<WalletScreen> {
                 return const Skeleton(kind: SkeletonKind.list, shrinkWrap: true, padding: EdgeInsets.zero);
               }
               if (list.isEmpty) {
-                return const EmptyState(
+                return EmptyState(
                   icon: Icons.receipt_long_outlined,
-                  title: 'No transactions yet',
-                  message: 'Cashback, refunds and top-ups will show up here.',
+                  title: AppText.t('wallet.no_transactions_yet', 'No transactions yet'),
+                  message: AppText.t('wallet.cashback_refunds_and_top_ups_will', 'Cashback, refunds and top-ups will show up here.'),
                 );
               }
               return SectionCard(
@@ -224,7 +225,7 @@ class _WalletScreenState extends State<WalletScreen> {
             if (w.createdAt != null)
               Text(DateFormat('d MMM yyyy, h:mm a').format(w.createdAt!), style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
             if (_expiresSoon(w))
-              Text('Use by ${DateFormat('d MMM, h:mm a').format(w.expiryDate!)}',
+              Text(AppText.t('wallet.use_by', 'Use by {date}', {'date': DateFormat('d MMM, h:mm a').format(w.expiryDate!)}),
                   style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600, color: amberWarning)),
           ]),
         ),

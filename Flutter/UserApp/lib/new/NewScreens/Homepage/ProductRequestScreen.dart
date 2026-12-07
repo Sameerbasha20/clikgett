@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/validators.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -63,7 +64,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
       }
     } catch (e) {
       debugPrint("Error picking image: $e");
-      customToast(message: "Could not use that photo. Please pick another one.");
+      customToast(message: AppText.t('help.could_not_use_that_photo_please_pick', 'Could not use that photo. Please pick another one.'));
     }
   }
 
@@ -80,7 +81,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Attach Product Photo",
+                AppText.t('help.attach_product_photo', 'Attach Product Photo'),
                 style: GoogleFonts.poppins(
                   fontSize: 16.5.sp,
                   fontWeight: FontWeight.w600,
@@ -98,10 +99,10 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
                   child: const Icon(Icons.camera_alt_rounded, color: Appprimary),
                 ),
                 title: Text(
-                  "Take Picture",
+                  AppText.t('help.take_picture', 'Take Picture'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                 ),
-                subtitle: const Text("Capture the packaging or product directly"),
+                subtitle: Text(AppText.t('help.capture_the_packaging_or_product', 'Capture the packaging or product directly')),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.camera);
@@ -117,10 +118,10 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
                   child: const Icon(Icons.photo_library_rounded, color: Appprimary),
                 ),
                 title: Text(
-                  "Choose from Gallery",
+                  AppText.t('help.choose_from_gallery', 'Choose from Gallery'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                 ),
-                subtitle: const Text("Upload from your saved photos"),
+                subtitle: Text(AppText.t('help.upload_from_your_saved_photos', 'Upload from your saved photos')),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.gallery);
@@ -162,7 +163,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
         }
       } catch (e) {
         debugPrint("Error encoding image: $e");
-        customToast(message: "Could not use that photo. Please pick another one.");
+        customToast(message: AppText.t('help.could_not_use_that_photo_please_pick', 'Could not use that photo. Please pick another one.'));
         return;
       }
     }
@@ -189,14 +190,14 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
 
       if (res['Status'] == 1) {
         _showSuccessDialog(
-          title: "Request Received!",
+          title: AppText.t('help.request_received', 'Request Received!'),
           message: res['Message'] ?? "We'll notify you as soon as this product is available.",
           isDuplicate: false,
         );
       } else if (res['Status'] == 2) {
         // Accidental duplicate detected
         _showSuccessDialog(
-          title: "Already Requested",
+          title: AppText.t('help.already_requested', 'Already Requested'),
           message: res['Message'] ?? "You already have a pending request for this product.",
           isDuplicate: true,
         );
@@ -208,7 +209,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
       setState(() {
         _isSubmitting = false;
       });
-      customToast(message: "Network error. Please try again.");
+      customToast(message: AppText.t('help.network_error_please_try_again', 'Network error. Please try again.'));
     }
   }
 
@@ -251,7 +252,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
               Navigator.pop(context);
             },
             child: Text(
-              "Okay",
+              AppText.t('help.okay', 'Okay'),
               style: GoogleFonts.poppins(color: Colors.white, fontWeight: FontWeight.w600),
             ),
           ),
@@ -268,7 +269,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
         elevation: 0,
         backgroundColor: Colors.white,
         title: Text(
-          "Request A Product",
+          AppText.t('help.request_a_product', 'Request A Product'),
           style: GoogleFonts.poppins(
             fontSize: 18.sp,
             fontWeight: FontWeight.w700,
@@ -294,7 +295,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Can't find what you need?",
+                AppText.t('help.cant_find_what_you_need', 'Can\'t find what you need?'),
                 style: GoogleFonts.poppins(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.w600,
@@ -303,7 +304,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
               ),
               SizedBox(height: 0.8.h),
               Text(
-                "Tell us the product details or upload a photo. We'll procure it and notify you when it arrives in store!",
+                AppText.t('help.tell_us_the_product_details_or', 'Tell us the product details or upload a photo. We\'ll procure it and notify you when it arrives in store!'),
                 style: GoogleFonts.poppins(
                   fontSize: 13.5.sp,
                   color: Colors.grey[600],
@@ -316,7 +317,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
               Row(
                 children: [
                   Text(
-                    "Product Name",
+                    AppText.t('help.product_name', 'Product Name'),
                     style: GoogleFonts.poppins(
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w500,
@@ -339,7 +340,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
 
               // Brand (Optional)
               Text(
-                "Brand (Optional)",
+                AppText.t('help.brand_optional', 'Brand (Optional)'),
                 style: GoogleFonts.poppins(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
@@ -357,7 +358,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
 
               // Size / Quantity / Pack (Optional)
               Text(
-                "Size / Quantity / Variant (Optional)",
+                AppText.t('help.size_quantity_variant_optional', 'Size / Quantity / Variant (Optional)'),
                 style: GoogleFonts.poppins(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
@@ -375,7 +376,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
 
               // Description / Notes (Optional)
               Text(
-                "Additional Details / Description (Optional)",
+                AppText.t('help.additional_details_description', 'Additional Details / Description (Optional)'),
                 style: GoogleFonts.poppins(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
@@ -395,7 +396,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
 
               // Photo Section
               Text(
-                "Attach Photo (Optional)",
+                AppText.t('help.attach_photo_optional', 'Attach Photo (Optional)'),
                 style: GoogleFonts.poppins(
                   fontSize: 14.sp,
                   fontWeight: FontWeight.w500,
@@ -421,7 +422,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
                         Icon(Icons.add_a_photo_outlined, size: 28.sp, color: Appprimary),
                         SizedBox(height: 1.h),
                         Text(
-                          "Tap to upload photo or take picture",
+                          AppText.t('help.tap_to_upload_photo_or_take_picture', 'Tap to upload photo or take picture'),
                           style: GoogleFonts.poppins(
                             fontSize: 13.5.sp,
                             fontWeight: FontWeight.w500,
@@ -430,7 +431,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
                         ),
                         SizedBox(height: 0.4.h),
                         Text(
-                          "Supports JPG, PNG up to 10MB",
+                          AppText.t('help.supports_jpg_png_up_to_10mb', 'Supports JPG, PNG up to 10MB'),
                           style: GoogleFonts.poppins(
                             fontSize: 11.5.sp,
                             color: Colors.grey[500],
@@ -468,7 +469,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
                             onPressed: _showImagePickerSheet,
                             icon: const Icon(Icons.refresh_rounded, size: 18, color: Appprimary),
                             label: Text(
-                              "Replace",
+                              AppText.t('help.replace', 'Replace'),
                               style: GoogleFonts.poppins(color: Appprimary, fontSize: 13.5.sp),
                             ),
                             style: OutlinedButton.styleFrom(
@@ -484,7 +485,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
                             },
                             icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Colors.red),
                             label: Text(
-                              "Remove",
+                              AppText.t('help.remove', 'Remove'),
                               style: GoogleFonts.poppins(color: Colors.red, fontSize: 13.5.sp),
                             ),
                             style: OutlinedButton.styleFrom(
@@ -525,7 +526,7 @@ class _ProductRequestScreenState extends State<ProductRequestScreen> {
                           ),
                         )
                       : Text(
-                          "Submit Request",
+                          AppText.t('help.submit_request', 'Submit Request'),
                           style: GoogleFonts.poppins(
                             color: Colors.white,
                             fontSize: 16.sp,

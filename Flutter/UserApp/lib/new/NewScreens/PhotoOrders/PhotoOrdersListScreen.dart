@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/number_format.dart';
 import 'package:fav_app/new/Constants/colors.dart';
@@ -74,7 +75,7 @@ class _PhotoOrdersListScreenState extends State<PhotoOrdersListScreen> {
         elevation: 1,
         backgroundColor: white,
         title: Text(
-          "My Photo Orders",
+          AppText.t('photo.my_photo_orders', 'My Photo Orders'),
           style: GoogleFonts.poppins(
             fontSize: 17.sp,
             fontWeight: FontWeight.w600,
@@ -90,7 +91,7 @@ class _PhotoOrdersListScreenState extends State<PhotoOrdersListScreen> {
         backgroundColor: primary,
         icon: const Icon(Icons.add_a_photo, color: white),
         label: Text(
-          "New Request",
+          AppText.t('photo.new_request', 'New Request'),
           style: GoogleFonts.poppins(color: white, fontWeight: FontWeight.w600),
         ),
         onPressed: () => Get.to(() => const PhotoOrderUploadScreen()),
@@ -114,7 +115,7 @@ class _PhotoOrdersListScreenState extends State<PhotoOrdersListScreen> {
                       Icon(Icons.photo_library_outlined, size: 70, color: Colors.grey.shade400),
                       SizedBox(height: 2.h),
                       Text(
-                        "No Photo Orders Yet",
+                        AppText.t('photo.no_photo_orders_yet', 'No Photo Orders Yet'),
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w600,
                           fontSize: 16.sp,
@@ -125,7 +126,7 @@ class _PhotoOrdersListScreenState extends State<PhotoOrdersListScreen> {
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
                         child: Text(
-                          "Snap a photo of your shopping list or items to have our store team prepare your order!",
+                          AppText.t('photo.snap_a_photo_of_your_shopping_list', 'Snap a photo of your shopping list or items to have our store team prepare your order!'),
                           textAlign: TextAlign.center,
                           style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.grey[600]),
                         ),
@@ -140,7 +141,7 @@ class _PhotoOrdersListScreenState extends State<PhotoOrdersListScreen> {
                         onPressed: () => Get.to(() => const PhotoOrderUploadScreen()),
                         icon: const Icon(Icons.camera_alt, color: white),
                         label: Text(
-                          "Upload First Photo",
+                          AppText.t('photo.upload_first_photo', 'Upload First Photo'),
                           style: GoogleFonts.poppins(color: white, fontWeight: FontWeight.w600),
                         ),
                       )
@@ -232,7 +233,7 @@ class _PhotoOrdersListScreenState extends State<PhotoOrdersListScreen> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            "${item.itemCount ?? 0} items prepared",
+                            AppText.t('photo.items_prepared', '{item_count} items prepared', {'item_count': item.itemCount ?? 0}),
                             style: GoogleFonts.poppins(fontSize: 12.5.sp, color: Colors.grey[600]),
                           ),
                           Text(
@@ -258,7 +259,7 @@ class _PhotoOrdersListScreenState extends State<PhotoOrdersListScreen> {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            "Review Proposal & Confirm Order",
+                            AppText.t('photo.review_proposal_confirm_order', 'Review Proposal & Confirm Order'),
                             style: GoogleFonts.poppins(
                               color: white,
                               fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:async';
 
 import 'package:fav_app/Models/Home/TimingProvider.dart';
@@ -97,7 +98,7 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver {
     // Home, Categories and Print are open to guests; orders and profile need an account.
     if ((index == 2 || index == 4) && token.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please login to see your orders and profile')),
+        SnackBar(content: Text(AppText.t('home.please_login_to_see_your_orders_and', 'Please login to see your orders and profile'))),
       );
       Navigator.push(context, MaterialPageRoute(builder: (_) => Login()));
       return;
@@ -192,12 +193,12 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                 decoration: BoxDecoration(color: red, borderRadius: BorderRadius.circular(6)),
-                child: Text('NEW', style: GoogleFonts.poppins(fontSize: 7.5, fontWeight: FontWeight.w800, color: white)),
+                child: Text(AppText.t('home.new', 'NEW'), style: GoogleFonts.poppins(fontSize: 7.5, fontWeight: FontWeight.w800, color: white)),
               ),
             ),
           ]),
         ),
-        label: 'Print',
+        label: AppText.t('home.print', 'Print'),
       );
 
   BottomNavigationBarItem _item(String asset, String label) => BottomNavigationBarItem(

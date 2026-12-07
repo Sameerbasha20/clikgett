@@ -19,6 +19,7 @@ import DeliverBoy from "./Components/dashboard/Deliveryboy/Delivery";
 import Update from "./Components/dashboard/updateBulk/updateBulk";
 import Notification from "./Components/dashboard/SendNotification/notification";
 import ScheduledNotifications from "./Components/dashboard/SendNotification/ScheduledNotifications";
+import AppTexts from "./Components/dashboard/AppTexts/AppTexts";
 import Settings from "./Components/dashboard/Settings/settings";
 import Exports from "./Components/dashboard/operations";
 import StoreTimings from "./Components/dashboard/StoreTimings/Category";
@@ -88,6 +89,7 @@ const pages = [
     ["/abandoned-carts", <AbandonedCarts />],
     ["/notification", <Notification />],
     ["/scheduled-notifications", <ScheduledNotifications />],
+    ["/app-texts", <AppTexts />],
     ["/cashback-review", <CashbackReview />],
     ["/milestones", <Milestones />],
     ["/product-unlocks", <ProductUnlocks />],

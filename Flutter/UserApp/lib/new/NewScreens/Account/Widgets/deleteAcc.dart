@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/NewScreens/Account/Widgets/deleteAccount.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -40,7 +41,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
 
             // Title
             Text(
-              "Delete Account?",
+              AppText.t('profile.delete_account_2', 'Delete Account?'),
               style: GoogleFonts.montserrat(
                 fontWeight: FontWeight.w700,
                 fontSize: 18,
@@ -52,7 +53,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
 
             // Message
             Text(
-              "Are you sure you want to permanently delete your account? This action cannot be undone.",
+              AppText.t('profile.are_you_sure_you_want_to_permanently', 'Are you sure you want to permanently delete your account? This action cannot be undone.'),
               style: GoogleFonts.montserrat(
                 fontWeight: FontWeight.w400,
                 fontSize: 15,
@@ -74,7 +75,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    child: const Text("Cancel"),
+                    child: Text(AppText.t('profile.cancel', 'Cancel')),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -96,7 +97,7 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text("Delete"),
+                    child: Text(AppText.t('profile.delete', 'Delete')),
                   ),
                 ),
               ],

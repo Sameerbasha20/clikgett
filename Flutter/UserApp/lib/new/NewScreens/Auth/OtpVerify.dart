@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/textStyles.dart';
 import 'package:fav_app/new/Controllers/auth_controller.dart';
@@ -44,18 +45,18 @@ class _OtpVerifyState extends State<OtpVerify> {
     final shown = mobile.length == 10 ? '+91 ${mobile.substring(0, 5)} ${mobile.substring(5)}' : mobile;
     return AuthShell(
       showBack: true,
-      title: 'Enter the code',
-      subtitle: 'We sent a ${LoginServices.otpLength}-digit code to $shown',
+      title: AppText.t('signup.enter_the_code', 'Enter the code'),
+      subtitle: AppText.t('signup.we_sent_a_digit_code_to', 'We sent a {otp_length}-digit code to {shown}', {'otp_length': LoginServices.otpLength, 'shown': shown}),
       children: [
         Form(key: otpKey, child: otpBoxes()),
         resendButton(),
         const SizedBox(height: 8),
-        Obx(() => AuthButton(text: 'Verify OTP', loading: authController.isLoading.isTrue, onTap: _verify)),
+        Obx(() => AuthButton(text: AppText.t('signup.verify_otp', 'Verify OTP'), loading: authController.isLoading.isTrue, onTap: _verify)),
         const SizedBox(height: 6),
         Center(
           child: TextButton(
             onPressed: () => Navigator.maybePop(context),
-            child: Text('Wrong number? Change it', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: primaryDark)),
+            child: Text(AppText.t('signup.wrong_number_change_it', 'Wrong number? Change it'), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: primaryDark)),
           ),
         ),
       ],
@@ -65,11 +66,11 @@ class _OtpVerifyState extends State<OtpVerify> {
   void _verify() {
     if (!validateAndSave()) return;
     if (otpController.text.isEmpty) {
-      customToast(message: 'Please Enter Otp');
+      customToast(message: AppText.t('signup.please_enter_otp', 'Please Enter Otp'));
       return;
     }
     if (otpController.text.length != LoginServices.otpLength) {
-      customToast(message: 'Invalid Otp');
+      customToast(message: AppText.t('signup.invalid_otp', 'Invalid Otp'));
       return;
     }
     final body = <String, dynamic>{...?widget.body};
@@ -119,7 +120,7 @@ class _OtpVerifyState extends State<OtpVerify> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    "Resend OTP In ",
+                    AppText.t('signup.resend_otp_in', 'Resend OTP In '),
                     style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w500, color: ordersPrimaryColor),
                   ),
@@ -137,7 +138,7 @@ class _OtpVerifyState extends State<OtpVerify> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  "Didn’t receive code ?",
+                  AppText.t('signup.didn_t_receive_code', 'Didn’t receive code ?'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w500),
                 ),
                 TextButton(
@@ -153,7 +154,7 @@ class _OtpVerifyState extends State<OtpVerify> {
                       );
                     },
                     child: Text(
-                      "Resend",
+                      AppText.t('signup.resend', 'Resend'),
                       style: customTextstyle(
                           color: primary, fontWeight: FontWeight.w600),
                     )),

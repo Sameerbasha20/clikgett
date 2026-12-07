@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:math' as math;
 
 import 'package:fav_app/new/Constants/Constants.dart';
@@ -80,7 +81,7 @@ class _WalletBalanceCardState extends State<WalletBalanceCard> with SingleTicker
                   _sparkle(t, mirror: false),
                   const SizedBox(width: 8),
                   Flexible(
-                    child: Text('Available Balance',
+                    child: Text(AppText.t('wallet.available_balance', 'Available Balance'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white)),
@@ -110,7 +111,7 @@ class _WalletBalanceCardState extends State<WalletBalanceCard> with SingleTicker
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text('ClikGett Cash', style: GoogleFonts.poppins(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.8))),
+                Text(AppText.t('wallet.clikgett_cash', 'ClikGett Cash'), style: GoogleFonts.poppins(fontSize: 11.5, color: Colors.white.withValues(alpha: 0.8))),
               ]),
             ),
           ]);

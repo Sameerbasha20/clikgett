@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -81,7 +82,7 @@ class _PdfPagesPreviewState extends State<PdfPagesPreview> {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: tColor)),
-        Text('Preview not available', style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
+        Text(AppText.t('print.preview_not_available', 'Preview not available'), style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
       ]);
     }
     final total = _doc?.pagesCount ?? 0;
@@ -111,7 +112,7 @@ class _PdfPagesPreviewState extends State<PdfPagesPreview> {
               decoration: BoxDecoration(color: Colors.black.withOpacity(0.65), borderRadius: BorderRadius.circular(20)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 _arrow(Icons.chevron_left_rounded, _page > 1 ? () => _show(_page - 1) : null),
-                Text('Page $_page of $total', style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white)),
+                Text(AppText.t('print.page_of', 'Page {page} of {total}', {'page': _page, 'total': total}), style: GoogleFonts.poppins(fontSize: 11.5, fontWeight: FontWeight.w600, color: Colors.white)),
                 _arrow(Icons.chevron_right_rounded, _page < total ? () => _show(_page + 1) : null),
               ]),
             ),

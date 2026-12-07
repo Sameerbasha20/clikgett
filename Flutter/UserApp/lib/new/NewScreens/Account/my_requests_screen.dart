@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/NewScreens/Account/account_widgets.dart';
@@ -49,32 +50,32 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
           foregroundColor: tColor,
           elevation: 0.5,
           titleSpacing: 0,
-          title: Text('My requests', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
+          title: Text(AppText.t('profile.my_requests', 'My requests'), style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
           bottom: TabBar(
             labelColor: primaryDark,
             unselectedLabelColor: tColor3,
             indicatorColor: primary,
             labelStyle: GoogleFonts.poppins(fontSize: 13.5, fontWeight: FontWeight.w600),
-            tabs: const [Tab(text: 'Product requests'), Tab(text: 'Messages')],
+            tabs: [Tab(text: AppText.t('profile.product_requests', 'Product requests')), Tab(text: AppText.t('profile.messages', 'Messages'))],
           ),
         ),
         body: TabBarView(children: [
           _list(
             _requests,
-            empty: const EmptyState(
+            empty: EmptyState(
               icon: Icons.add_shopping_cart_rounded,
-              title: 'No product requests',
-              message: "Can't find something? Ask us to stock it and we'll let you know when it's available.",
+              title: AppText.t('profile.no_product_requests', 'No product requests'),
+              message: AppText.t('profile.can_t_find_something_ask_us_to_stock', 'Can\'t find something? Ask us to stock it and we\'ll let you know when it\'s available.'),
             ),
             newLabel: 'Request a product',
             onNew: () => const ProductRequestScreen(),
           ),
           _list(
             _enquiries,
-            empty: const EmptyState(
+            empty: EmptyState(
               icon: Icons.forum_outlined,
-              title: 'No messages yet',
-              message: 'Questions or problems with an order? Send us a message.',
+              title: AppText.t('profile.no_messages_yet', 'No messages yet'),
+              message: AppText.t('profile.questions_or_problems_with_an_order', 'Questions or problems with an order? Send us a message.'),
             ),
             newLabel: 'Send a message',
             onNew: () => const EnquiryScreen(),
@@ -152,7 +153,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: primaryGhost, borderRadius: BorderRadius.circular(10)),
             child: Text.rich(TextSpan(children: [
-              const TextSpan(text: 'ClikGett: ', style: TextStyle(fontWeight: FontWeight.w700, color: primaryDark)),
+              TextSpan(text: AppText.t('profile.clikgett', 'ClikGett: '), style: TextStyle(fontWeight: FontWeight.w700, color: primaryDark)),
               TextSpan(text: r.adminReply),
             ]), style: GoogleFonts.poppins(fontSize: 12.5, color: tColor4)),
           ),

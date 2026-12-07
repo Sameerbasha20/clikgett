@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/Constants/network_image.dart';
@@ -70,15 +71,15 @@ class _UnlockDealsScreenState extends State<UnlockDealsScreen> {
     final token = await CommonServices.getToken();
     if (!mounted) return;
     if (token.isEmpty) {
-      customToast(message: 'Please login to add items');
+      customToast(message: AppText.t('offers.please_login_to_add_items', 'Please login to add items'));
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => Login()));
       return;
     }
     if (qty > d.maxQty && d.maxQty > 0) {
-      customToast(message: 'Only ${d.maxQty} available');
+      customToast(message: AppText.t('offers.only_available', 'Only {max_qty} available', {'max_qty': d.maxQty}));
       return;
     }
-    if (qty > d.dealLimit) customToast(message: 'Deal price is for ${d.dealLimit} per order; extra ones are at the normal price');
+    if (qty > d.dealLimit) customToast(message: AppText.t('offers.deal_price_is_for_per_order_extra', 'Deal price is for {deal_limit} per order; extra ones are at the normal price', {'deal_limit': d.dealLimit}));
     setState(() => _busy.add(d.unlockId));
     await cart.updateQuantity(
       productId: d.productId,
@@ -161,7 +162,7 @@ class _UnlockDealsScreenState extends State<UnlockDealsScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(20)),
-                child: Text('🔓 UNLOCK DEALS',
+                child: Text(AppText.t('offers.unlock_deals', '🔓 UNLOCK DEALS'),
                     style: GoogleFonts.poppins(fontSize: 11, fontWeight: FontWeight.w800, color: _deep, letterSpacing: 0.5)),
               ),
               const SizedBox(height: 8),
@@ -339,7 +340,7 @@ class _UnlockDealsScreenState extends State<UnlockDealsScreen> {
             const SizedBox(height: 8),
             SizedBox(height: 36, width: double.infinity, child: _button(d, qty, open)),
             const SizedBox(height: 4),
-            Text('Limit ${d.dealLimit} per order',
+            Text(AppText.t('offers.limit_per_order', 'Limit {deal_limit} per order', {'deal_limit': d.dealLimit}),
                 textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 10, color: grey70)),
           ]),
         ),
@@ -352,7 +353,7 @@ class _UnlockDealsScreenState extends State<UnlockDealsScreen> {
       return Container(
         alignment: Alignment.center,
         decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(10)),
-        child: Text('Out of stock', style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: grey70)),
+        child: Text(AppText.t('offers.out_of_stock', 'Out of stock'), style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: grey70)),
       );
     }
     if (!open) {
@@ -362,7 +363,7 @@ class _UnlockDealsScreenState extends State<UnlockDealsScreen> {
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           const Icon(Icons.lock_rounded, size: 14, color: _deep),
           const SizedBox(width: 4),
-          Text('Add ${_rs(d.amountNeeded)} more',
+          Text(AppText.t('offers.add_more', 'Add {amount_needed} more', {'amount_needed': _rs(d.amountNeeded)}),
               style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w700, color: _deep)),
         ]),
       );
@@ -415,9 +416,9 @@ class _UnlockDealsScreenState extends State<UnlockDealsScreen> {
             child: const Text('🎁', style: TextStyle(fontSize: 50)),
           ),
           const SizedBox(height: 16),
-          Text('No deals right now', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: tColor)),
+          Text(AppText.t('offers.no_deals_right_now', 'No deals right now'), style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700, color: tColor)),
           const SizedBox(height: 4),
-          Text('New FREE and ₹1 deals are added often. Check back soon!',
+          Text(AppText.t('offers.new_free_and_1_deals_are_added_often', 'New FREE and ₹1 deals are added often. Check back soon!'),
               textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 13, color: tColor3)),
         ]),
       );
@@ -468,7 +469,7 @@ class _UnlockDealsScreenState extends State<UnlockDealsScreen> {
               TextButton(
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => Login())),
                 style: TextButton.styleFrom(backgroundColor: white, foregroundColor: _deep, shape: const StadiumBorder()),
-                child: Text('Login', style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+                child: Text(AppText.t('offers.login', 'Login'), style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
               )
             else if (items > 0)
               TextButton(
@@ -477,13 +478,13 @@ class _UnlockDealsScreenState extends State<UnlockDealsScreen> {
                   _load();
                 },
                 style: TextButton.styleFrom(backgroundColor: white, foregroundColor: _deep, shape: const StadiumBorder()),
-                child: Text('Cart · $items', style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+                child: Text(AppText.t('offers.cart', 'Cart · {items}', {'items': items}), style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
               )
             else
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 style: TextButton.styleFrom(backgroundColor: white, foregroundColor: _deep, shape: const StadiumBorder()),
-                child: Text('Shop', style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
+                child: Text(AppText.t('offers.shop', 'Shop'), style: GoogleFonts.poppins(fontWeight: FontWeight.w700)),
               ),
           ]),
         ),

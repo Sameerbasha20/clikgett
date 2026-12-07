@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:io';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/NewScreens/Support/EnquiryScreen.dart';
@@ -45,7 +46,7 @@ class SearchProductRequestCard extends StatelessWidget {
 
       _showImagePreviewDialog(context, file);
     } catch (e) {
-      customToast(message: "Could not open camera or gallery. You can still request manually.");
+      customToast(message: AppText.t('help.could_not_open_camera_or_gallery_you', 'Could not open camera or gallery. You can still request manually.'));
     }
   }
 
@@ -62,7 +63,7 @@ class SearchProductRequestCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Request with Camera",
+                AppText.t('help.request_with_camera', 'Request with Camera'),
                 style: GoogleFonts.poppins(
                   fontSize: 16.5.sp,
                   fontWeight: FontWeight.w600,
@@ -71,7 +72,7 @@ class SearchProductRequestCard extends StatelessWidget {
               ),
               SizedBox(height: 0.5.h),
               Text(
-                "Snap a photo of the product package or choose an existing photo",
+                AppText.t('help.snap_a_photo_of_the_product_package', 'Snap a photo of the product package or choose an existing photo'),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.poppins(
                   fontSize: 12.sp,
@@ -89,10 +90,10 @@ class SearchProductRequestCard extends StatelessWidget {
                   child: const Icon(Icons.camera_alt_rounded, color: Appprimary),
                 ),
                 title: Text(
-                  "Take Photo",
+                  AppText.t('help.take_photo', 'Take Photo'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text("Capture with device camera"),
+                subtitle: Text(AppText.t('help.capture_with_device_camera', 'Capture with device camera')),
                 onTap: () {
                   Navigator.pop(ctx);
                   _handleImageSelection(context, ImageSource.camera);
@@ -108,10 +109,10 @@ class SearchProductRequestCard extends StatelessWidget {
                   child: const Icon(Icons.photo_library_rounded, color: Colors.blue),
                 ),
                 title: Text(
-                  "Choose from Gallery",
+                  AppText.t('help.choose_from_gallery', 'Choose from Gallery'),
                   style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text("Select image from your photos"),
+                subtitle: Text(AppText.t('help.select_image_from_your_photos', 'Select image from your photos')),
                 onTap: () {
                   Navigator.pop(ctx);
                   _handleImageSelection(context, ImageSource.gallery);
@@ -139,7 +140,7 @@ class SearchProductRequestCard extends StatelessWidget {
                 const Icon(Icons.preview_rounded, color: Appprimary, size: 24),
                 const SizedBox(width: 8),
                 Text(
-                  "Product Photo Preview",
+                  AppText.t('help.product_photo_preview', 'Product Photo Preview'),
                   style: GoogleFonts.poppins(
                     fontSize: 15.sp,
                     fontWeight: FontWeight.w600,
@@ -180,7 +181,7 @@ class SearchProductRequestCard extends StatelessWidget {
                       },
                       icon: const Icon(Icons.refresh_rounded, size: 18),
                       label: Text(
-                        "Replace",
+                        AppText.t('help.replace', 'Replace'),
                         style: GoogleFonts.poppins(fontSize: 12.sp),
                       ),
                     ),
@@ -191,7 +192,7 @@ class SearchProductRequestCard extends StatelessWidget {
                       },
                       icon: const Icon(Icons.delete_outline_rounded, size: 18),
                       label: Text(
-                        "Remove",
+                        AppText.t('help.remove', 'Remove'),
                         style: GoogleFonts.poppins(fontSize: 12.sp),
                       ),
                     ),
@@ -203,7 +204,7 @@ class SearchProductRequestCard extends StatelessWidget {
               TextButton(
                 onPressed: () => Navigator.pop(dialogCtx),
                 child: Text(
-                  "Cancel",
+                  AppText.t('help.cancel', 'Cancel'),
                   style: GoogleFonts.poppins(color: Colors.grey[700]),
                 ),
               ),
@@ -227,7 +228,7 @@ class SearchProductRequestCard extends StatelessWidget {
                   );
                 },
                 child: Text(
-                  "Continue",
+                  AppText.t('help.continue', 'Continue'),
                   style: GoogleFonts.poppins(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,
@@ -275,7 +276,7 @@ class SearchProductRequestCard extends StatelessWidget {
           ),
           SizedBox(height: 1.h),
           Text(
-            "Can't find the product you're looking for?",
+            AppText.t('help.cant_find_the_product_youre_looking', 'Can\'t find the product you\'re looking for?'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               fontSize: 14.5.sp,
@@ -285,7 +286,7 @@ class SearchProductRequestCard extends StatelessWidget {
           ),
           SizedBox(height: 0.5.h),
           Text(
-            "Tell us what you need, and we'll review your request.",
+            AppText.t('help.tell_us_what_you_need_and_well', 'Tell us what you need, and we\'ll review your request.'),
             textAlign: TextAlign.center,
             style: GoogleFonts.poppins(
               fontSize: 12.sp,
@@ -302,7 +303,7 @@ class SearchProductRequestCard extends StatelessWidget {
                   onPressed: () => _navigateToManualRequest(context),
                   icon: const Icon(Icons.edit_note_rounded, size: 19),
                   label: Text(
-                    "Request Product",
+                    AppText.t('help.request_product', 'Request Product'),
                     style: GoogleFonts.poppins(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
@@ -325,7 +326,7 @@ class SearchProductRequestCard extends StatelessWidget {
                   onPressed: () => _showCameraPickerSheet(context),
                   icon: const Icon(Icons.camera_alt_rounded, size: 18),
                   label: Text(
-                    "Request with Camera",
+                    AppText.t('help.request_with_camera', 'Request with Camera'),
                     style: GoogleFonts.poppins(
                       fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
@@ -350,7 +351,7 @@ class SearchProductRequestCard extends StatelessWidget {
               onPressed: onClearSearch,
               icon: const Icon(Icons.refresh_rounded, size: 16),
               label: Text(
-                "Clear Search",
+                AppText.t('help.clear_search', 'Clear Search'),
                 style: GoogleFonts.poppins(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w500,

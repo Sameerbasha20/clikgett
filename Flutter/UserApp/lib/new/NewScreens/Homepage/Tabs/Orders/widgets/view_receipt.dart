@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
@@ -95,16 +96,16 @@ class _InAppPdfViewerPageState extends State<InAppPdfViewerPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: const Color(0xFF16A34A),
-        content: Text('Receipt saved as $_fileName', style: GoogleFonts.poppins(color: Colors.white, fontSize: 13)),
-        action: SnackBarAction(label: 'OPEN', textColor: Colors.white, onPressed: _openInBrowser),
+        content: Text(AppText.t('orders.receipt_saved_as', 'Receipt saved as {file_name}', {'file_name': _fileName}), style: GoogleFonts.poppins(color: Colors.white, fontSize: 13)),
+        action: SnackBarAction(label: AppText.t('orders.open', 'OPEN'), textColor: Colors.white, onPressed: _openInBrowser),
       ));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         backgroundColor: Colors.red.shade700,
-        content: Text('Could not save the receipt. Try opening it in the browser.',
+        content: Text(AppText.t('orders.could_not_save_the_receipt_try', 'Could not save the receipt. Try opening it in the browser.'),
             style: GoogleFonts.poppins(color: Colors.white, fontSize: 13)),
-        action: SnackBarAction(label: 'BROWSER', textColor: Colors.white, onPressed: _openInBrowser),
+        action: SnackBarAction(label: AppText.t('orders.browser', 'BROWSER'), textColor: Colors.white, onPressed: _openInBrowser),
       ));
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -122,7 +123,7 @@ class _InAppPdfViewerPageState extends State<InAppPdfViewerPage> {
       await launchUrl(link, mode: LaunchMode.externalApplication);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open the receipt')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppText.t('orders.could_not_open_the_receipt', 'Could not open the receipt'))));
     }
   }
 
@@ -136,9 +137,9 @@ class _InAppPdfViewerPageState extends State<InAppPdfViewerPage> {
         surfaceTintColor: Colors.white,
         iconTheme: const IconThemeData(color: Colors.black87),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Invoice', style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 16.5.sp, color: Colors.black87)),
+          Text(AppText.t('orders.invoice', 'Invoice'), style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 16.5.sp, color: Colors.black87)),
           if (widget.orderId != null)
-            Text('Order #${widget.orderId}', style: GoogleFonts.poppins(fontSize: 12.sp, color: Colors.grey.shade600)),
+            Text(AppText.t('orders.order_2', 'Order #{order_id}', {'order_id': widget.orderId}), style: GoogleFonts.poppins(fontSize: 12.sp, color: Colors.grey.shade600)),
         ]),
         actions: [
           IconButton(
@@ -178,7 +179,7 @@ class _InAppPdfViewerPageState extends State<InAppPdfViewerPage> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 CircularProgressIndicator(color: Appprimary),
                 const SizedBox(height: 14),
-                Text('Preparing your invoice...', style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.grey.shade700)),
+                Text(AppText.t('orders.preparing_your_invoice', 'Preparing your invoice...'), style: GoogleFonts.poppins(fontSize: 13.sp, color: Colors.grey.shade700)),
               ]),
             )
           : _failed
@@ -200,7 +201,7 @@ class _InAppPdfViewerPageState extends State<InAppPdfViewerPage> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                           decoration: BoxDecoration(color: Colors.black.withOpacity(0.65), borderRadius: BorderRadius.circular(20)),
-                          child: Text('Page $_page of $_pages',
+                          child: Text(AppText.t('orders.page_of', 'Page {page} of {pages}', {'page': _page, 'pages': _pages}),
                               style: GoogleFonts.poppins(color: Colors.white, fontSize: 11.5.sp, fontWeight: FontWeight.w500)),
                         ),
                       ),
@@ -220,10 +221,10 @@ class _InAppPdfViewerPageState extends State<InAppPdfViewerPage> {
             child: Icon(Icons.receipt_long_rounded, size: 40, color: Appprimary),
           ),
           SizedBox(height: 2.h),
-          Text("Couldn't load the invoice",
+          Text(AppText.t('orders.couldnt_load_the_invoice', 'Couldn\'t load the invoice'),
               style: GoogleFonts.poppins(fontSize: 15.sp, fontWeight: FontWeight.w700, color: Colors.black87)),
           SizedBox(height: 0.8.h),
-          Text('Check your internet connection and try again.',
+          Text(AppText.t('orders.check_your_internet_connection_and', 'Check your internet connection and try again.'),
               textAlign: TextAlign.center, style: GoogleFonts.poppins(fontSize: 12.5.sp, color: Colors.grey.shade600)),
           SizedBox(height: 2.5.h),
           Row(mainAxisSize: MainAxisSize.min, children: [
@@ -235,13 +236,13 @@ class _InAppPdfViewerPageState extends State<InAppPdfViewerPage> {
               ),
               onPressed: _load,
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: Text('Try again', style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+              label: Text(AppText.t('orders.try_again', 'Try again'), style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
             ),
             const SizedBox(width: 10),
             OutlinedButton(
               style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
               onPressed: _openInBrowser,
-              child: Text('Open in browser', style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: Colors.black87)),
+              child: Text(AppText.t('orders.open_in_browser', 'Open in browser'), style: GoogleFonts.poppins(fontWeight: FontWeight.w600, color: Colors.black87)),
             ),
           ]),
         ]),

@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/NewScreens/Account/account_widgets.dart';
@@ -47,18 +48,18 @@ class _ReferralScreenState extends State<ReferralScreen> {
   Widget build(BuildContext context) {
     final info = _info;
     return AccountScaffold(
-      title: 'Refer & earn',
+      title: AppText.t('referral.refer_earn', 'Refer & earn'),
       body: _loading
           ? const Skeleton(kind: SkeletonKind.cards)
           : info == null || info.code == null
               ? EmptyState(
                   icon: Icons.card_giftcard_rounded,
-                  title: 'Referral not available',
-                  message: 'We could not load your referral code. Please try again.',
+                  title: AppText.t('referral.referral_not_available', 'Referral not available'),
+                  message: AppText.t('referral.we_could_not_load_your_referral_code', 'We could not load your referral code. Please try again.'),
                   action: TextButton(onPressed: () {
                     setState(() => _loading = true);
                     _load();
-                  }, child: const Text('Retry')),
+                  }, child: Text(AppText.t('referral.retry', 'Retry'))),
                 )
               : ListView(
                   padding: const EdgeInsets.all(12),
@@ -68,7 +69,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                       child: Column(children: [
                         const Icon(Icons.card_giftcard_rounded, color: primaryDark, size: 44),
                         const SizedBox(height: 8),
-                        Text('Earn ${rupees(info.referrerReward)} for every friend',
+                        Text(AppText.t('referral.earn_for_every_friend', 'Earn {referrer_reward} for every friend', {'referrer_reward': rupees(info.referrerReward)}),
                             textAlign: TextAlign.center,
                             style: GoogleFonts.poppins(fontSize: 19, fontWeight: FontWeight.w800, color: tColor)),
                         const SizedBox(height: 4),
@@ -82,7 +83,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                         InkWell(
                           onTap: () {
                             Clipboard.setData(ClipboardData(text: info.code!));
-                            customToast(message: 'Code copied');
+                            customToast(message: AppText.t('referral.code_copied', 'Code copied'));
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
@@ -106,7 +107,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                             style: primaryButtonStyle(),
                             onPressed: () => Share.share(_shareText(info)),
                             icon: const Icon(Icons.share_rounded),
-                            label: const Text('Invite friends'),
+                            label: Text(AppText.t('referral.invite_friends', 'Invite friends')),
                           ),
                         ),
                       ]),
@@ -120,7 +121,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                     ),
                     SectionCard(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('How it works', style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
+                        Text(AppText.t('referral.how_it_works', 'How it works'), style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
                         const SizedBox(height: 8),
                         _step('1', 'Share your code with friends and family.'),
                         _step('2', 'They sign up on ClikGett using your code.'),

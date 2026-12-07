@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/Constants/colors.dart';
 import 'package:fav_app/new/NewScreens/Homepage/Tabs/home_sections/clikgett_product_card.dart';
@@ -42,7 +43,7 @@ class SectionHeader extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('See all', style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                  Text(AppText.t('card.see_all', 'See all'), style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600)),
                   const Icon(Icons.chevron_right_rounded, size: 18),
                 ],
               ),
@@ -147,7 +148,7 @@ class _SectionProductsScreenState extends State<SectionProductsScreen> {
                     if (snap.hasError)
                       TextButton(
                         onPressed: () => setState(() => _future = StorefrontServices.sectionProducts(widget.homeSectionId)),
-                        child: const Text('Retry'),
+                        child: Text(AppText.t('card.retry', 'Retry')),
                       ),
                   ],
                 ),

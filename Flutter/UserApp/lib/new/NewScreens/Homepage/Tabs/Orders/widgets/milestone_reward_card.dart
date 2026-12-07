@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -120,7 +121,7 @@ class _MilestoneRewardCardState extends State<MilestoneRewardCard> {
                     style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w700, color: deep, height: 1.3),
                   ),
                   const SizedBox(height: 2),
-                  Text('$milestoneName · $_totalOrders orders completed',
+                  Text(AppText.t('orders.orders_completed', '{milestone_name} · {total_orders} orders completed', {'milestone_name': milestoneName, 'total_orders': _totalOrders}),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.poppins(fontSize: 11, color: const Color(0xFF64748B))),
@@ -155,7 +156,7 @@ void showMilestonesSheet(BuildContext context, List<dynamic> milestones) {
                 const Icon(Icons.stars_rounded, color: Colors.amber, size: 28),
                 const SizedBox(width: 10),
                 Text(
-                  'Order Milestone Rewards',
+                  AppText.t('orders.order_milestone_rewards', 'Order Milestone Rewards'),
                   style: GoogleFonts.poppins(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -166,7 +167,7 @@ void showMilestonesSheet(BuildContext context, List<dynamic> milestones) {
             ),
             const SizedBox(height: 6),
             Text(
-              'Complete orders to unlock exclusive milestone rewards & cashback!',
+              AppText.t('orders.complete_orders_to_unlock_exclusive', 'Complete orders to unlock exclusive milestone rewards & cashback!'),
               style: GoogleFonts.poppins(fontSize: 13, color: Colors.grey.shade600),
             ),
             const SizedBox(height: 18),
@@ -488,7 +489,7 @@ class _HomeMilestoneCardState extends State<HomeMilestoneCard> with TickerProvid
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.celebration_rounded, color: _gold, size: 22),
                           const SizedBox(width: 8),
-                          Text('${m['RewardName']} unlocked!',
+                          Text(AppText.t('orders.unlocked', '{reward_name} unlocked!', {'reward_name': m['RewardName']}),
                               style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w800, color: const Color(0xFF064E3B))),
                         ]),
                       ),
@@ -546,7 +547,7 @@ class _HomeMilestoneCardState extends State<HomeMilestoneCard> with TickerProvid
                         ]),
                       ),
                       const Spacer(),
-                      Text('$_totalOrders orders', style: GoogleFonts.poppins(fontSize: 11.5, color: Colors.white.withOpacity(0.75))),
+                      Text(AppText.t('orders.orders', '{total_orders} orders', {'total_orders': _totalOrders}), style: GoogleFonts.poppins(fontSize: 11.5, color: Colors.white.withOpacity(0.75))),
                       Icon(Icons.chevron_right_rounded, color: Colors.white.withOpacity(0.8), size: 20),
                     ]),
                     const SizedBox(height: 10),
@@ -714,7 +715,7 @@ class MilestonesPage extends StatelessWidget {
         surfaceTintColor: Colors.white,
         elevation: 0,
         foregroundColor: Colors.black87,
-        title: Text('My rewards', style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
+        title: Text(AppText.t('orders.my_rewards', 'My rewards'), style: GoogleFonts.poppins(fontSize: 17, fontWeight: FontWeight.w700)),
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
@@ -722,7 +723,7 @@ class MilestonesPage extends StatelessWidget {
           const HomeMilestoneCard(),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-            child: Text('Every delivered order counts. Tap the card to see all rewards.',
+            child: Text(AppText.t('orders.every_delivered_order_counts_tap_the', 'Every delivered order counts. Tap the card to see all rewards.'),
                 style: GoogleFonts.poppins(fontSize: 12.5, color: Colors.black54)),
           ),
         ],

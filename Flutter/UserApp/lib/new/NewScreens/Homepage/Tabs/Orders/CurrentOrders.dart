@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/common/app_text.dart';
 import 'package:fav_app/new/Constants/number_format.dart';
 import 'package:fav_app/new/Services/order_tracking_services.dart';
 // ignore_for_file: prefer_const_constructors
@@ -101,7 +102,7 @@ class _CurrentOrdersState extends State<CurrentOrders> {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Photo order', style: GoogleFonts.poppins(fontSize: 13.sp, fontWeight: FontWeight.w800, color: tColor)),
+              Text(AppText.t('orders.photo_order', 'Photo order'), style: GoogleFonts.poppins(fontSize: 13.sp, fontWeight: FontWeight.w800, color: tColor)),
               Text(_photoStatusText(p.requestStatus),
                   style: GoogleFonts.poppins(
                       fontSize: 13.sp, fontWeight: FontWeight.w500, color: needsAction ? primaryDark : Colors.orange.shade700)),
@@ -168,7 +169,7 @@ class _CurrentOrdersState extends State<CurrentOrders> {
             height: 1.h,
           ),
           Text(
-            "No orders found",
+            AppText.t('orders.no_orders_found', 'No orders found'),
             style:
                 GoogleFonts.poppins(fontSize: 18.sp, fontWeight: FontWeight.w600, color: tColor),
             textAlign: TextAlign.center,
@@ -176,7 +177,7 @@ class _CurrentOrdersState extends State<CurrentOrders> {
           Padding(
             padding: EdgeInsets.fromLTRB(5.w, 1.h, 5.w, 10.h),
             child: Text(
-              "Looks like you haven’t made your order yet",
+              AppText.t('orders.looks_like_you_haven_t_made_your', 'Looks like you haven’t made your order yet'),
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w400,
                 fontSize: 14.sp,
@@ -243,7 +244,7 @@ class _CurrentOrdersState extends State<CurrentOrders> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             customText(
-              text: "Order ID",
+              text: AppText.t('orders.order_id', 'Order ID'),
               fontWeight: FontWeight.w600,
               color: black.withOpacity(0.70),
             ),
@@ -260,7 +261,7 @@ class _CurrentOrdersState extends State<CurrentOrders> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             customText(
-              text: "Total Product",
+              text: AppText.t('orders.total_product', 'Total Product'),
               fontWeight: FontWeight.w600,
               color: black.withOpacity(0.70),
             ),
@@ -277,7 +278,7 @@ class _CurrentOrdersState extends State<CurrentOrders> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             customText(
-              text: "Status",
+              text: AppText.t('orders.status', 'Status'),
               fontWeight: FontWeight.w600,
               color: black.withOpacity(0.70),
             ),
@@ -293,7 +294,7 @@ class _CurrentOrdersState extends State<CurrentOrders> {
         ),
         InkWell(
           child: Text(
-            "Track My Order",
+            AppText.t('orders.track_my_order', 'Track My Order'),
             style: customTextstyle(
                 color: green,
                 fontWeight: FontWeight.w600,
@@ -368,7 +369,7 @@ Widget ordersBody(
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    'Order #${orders.OrderSequence}',
+                    AppText.t('orders.order', 'Order #{order_sequence}', {'order_sequence': orders.OrderSequence}),
                     style: GoogleFonts.poppins(
                       fontSize: 13.5.sp,
                       fontWeight: FontWeight.w600,
@@ -393,7 +394,7 @@ Widget ordersBody(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(color: redLight, borderRadius: BorderRadius.circular(10)),
                 child: Text(
-                  'Cancelled by store: ${(orders.cancellationReason ?? '').trim().isEmpty || orders.cancellationReason == 'NA' ? 'The store could not complete this order.' : orders.cancellationReason!.trim()}',
+                  AppText.t('orders.cancelled_by_store', 'Cancelled by store: {value}', {'value': (orders.cancellationReason ?? '').trim().isEmpty || orders.cancellationReason == 'NA' ? 'The store could not complete this order.' : orders.cancellationReason!.trim()}),
                   style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: red),
                 ),
               ),
@@ -450,7 +451,7 @@ Widget ordersBody(
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        "Tap to view details",
+                        AppText.t('orders.tap_to_view_details', 'Tap to view details'),
                         style: GoogleFonts.poppins(
                           fontSize: 12.sp,
                           color: tColor3,
