@@ -1,17 +1,14 @@
-import 'package:fav_app/new/Services/common/app_text.dart';
-import 'package:fav_app/new/Constants/skeletons.dart';
-import 'dart:convert';
-
 import 'package:fav_app/constants.dart';
 import 'package:fav_app/new/Constants/colors.dart';
+import 'package:fav_app/new/Constants/skeletons.dart';
 import 'package:fav_app/new/NewScreens/Widgets/customToast.dart';
-import 'package:fav_app/new/Services/common/common_services.dart';
+import 'package:fav_app/new/Services/common/app_text.dart';
+import 'package:fav_app/new/Services/whatsapp_consent.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
 
-/// Lets the customer switch push notifications for order updates and offers on or off.
-/// The in-app notification list keeps every message either way.
+/// Lets the customer switch push notifications for order updates and offers on or off, and
+/// choose whether we may message them on WhatsApp. The in-app notification list keeps every message.
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
 
@@ -23,13 +20,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   bool _loading = true;
   bool _orderUpdates = true;
   bool _offers = true;
-
-  Uri get _url => Uri.parse('${Constants.baseUrl}/users/notification-preferences');
-
-  Future<Map<String, String>> _headers() async => {
-        'Content-Type': 'application/json',
-        'Authorization': 'token ${await CommonServices.getToken()}',
-      };
+  bool _whatsApp = false;
 
   @override
   void initState() {
@@ -38,44 +29,31 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   }
 
   Future<void> _load() async {
-    try {
-      final res = jsonDecode((await http.get(_url, headers: await _headers())).body);
-      if (res['Status'] == 1 && mounted) {
-        setState(() {
-          _orderUpdates = res['OrderUpdates'] != false;
-          _offers = res['Offers'] != false;
-        });
-      }
-    } catch (e) {
-      debugPrint('Error loading notification settings: $e');
+    final res = await NotificationPrefs.load();
+    if (res != null && mounted) {
+      setState(() {
+        _orderUpdates = res['OrderUpdates'] != false;
+        _offers = res['Offers'] != false;
+        _whatsApp = res['WhatsApp'] == true;
+      });
     }
     if (mounted) setState(() => _loading = false);
   }
 
-  Future<void> _save({bool? orderUpdates, bool? offers}) async {
-    final oldOrderUpdates = _orderUpdates;
-    final oldOffers = _offers;
+  Future<void> _save({bool? orderUpdates, bool? offers, bool? whatsApp}) async {
+    final before = [_orderUpdates, _offers, _whatsApp];
     setState(() {
       _orderUpdates = orderUpdates ?? _orderUpdates;
       _offers = offers ?? _offers;
+      _whatsApp = whatsApp ?? _whatsApp;
     });
-    try {
-      final res = jsonDecode((await http.put(_url,
-              headers: await _headers(),
-              body: jsonEncode({
-                if (orderUpdates != null) 'OrderUpdates': orderUpdates,
-                if (offers != null) 'Offers': offers,
-              })))
-          .body);
-      if (res['Status'] == 1) return;
-      customToast(message: res['Message'] ?? 'Could not save your notification settings');
-    } catch (e) {
-      customToast(message: AppText.t('profile.could_not_save_check_your_connection', 'Could not save. Check your connection and try again.'));
-    }
+    if (await NotificationPrefs.save(orderUpdates: orderUpdates, offers: offers, whatsApp: whatsApp)) return;
+    customToast(message: AppText.t('profile.could_not_save_check_your_connection', 'Could not save. Check your connection and try again.'));
     if (mounted) {
       setState(() {
-        _orderUpdates = oldOrderUpdates;
-        _offers = oldOffers;
+        _orderUpdates = before[0];
+        _offers = before[1];
+        _whatsApp = before[2];
       });
     }
   }
@@ -107,18 +85,27 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
                 Container(
                   decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(12)),
                   child: Column(children: [
-                    _tile('Order updates', 'Order confirmed, out for delivery, delivered, refunds and ClikGett Cash credits',
-                        _orderUpdates, (v) => _save(orderUpdates: v)),
+                    _tile(
+                        AppText.t('profile.order_updates', 'Order updates'),
+                        AppText.t('profile.order_updates_note', 'Order confirmed, out for delivery, delivered, refunds and ClikGett Cash credits'),
+                        _orderUpdates,
+                        (v) => _save(orderUpdates: v)),
                     const Divider(height: 1),
-                    _tile('Offers & reminders', 'Deals, new arrivals and items left in your cart', _offers,
-                        (v) => _save(offers: v)),
+                    _tile(AppText.t('profile.offers_reminders', 'Offers & reminders'),
+                        AppText.t('profile.offers_reminders_note', 'Deals, new arrivals and items left in your cart'), _offers, (v) => _save(offers: v)),
                   ]),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(12)),
+                  child: _tile(AppText.t('whatsapp.setting', 'WhatsApp messages'),
+                      AppText.t('whatsapp.setting_note', 'Order updates and offers on WhatsApp'), _whatsApp, (v) => _save(whatsApp: v)),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
                   child: Text(
-                    'These control phone notifications. You can still see every message under Notifications. '
-                    'Login OTPs are always sent by SMS.',
+                    AppText.t('profile.notification_settings_note',
+                        'These control phone notifications. You can still see every message under Notifications. Login OTPs are always sent by SMS.'),
                     style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey[600]),
                   ),
                 ),

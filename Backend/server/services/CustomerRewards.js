@@ -114,6 +114,45 @@ async function giveBirthday(s, now) {
     return users.length;
 }
 
+// V2: new customers without a birthday get one notification asking for it, a few minutes after
+// sign-up (by then the app has registered for pushes). Only customers who signed up in the last
+// 2 days, so nobody from before the release is asked; each customer at most once.
+const PROMPT_TITLE = '🎂 When is your birthday?';
+const PROMPT_WITH_REWARD = 'Add your birthday in your profile and get {amount} ClikGett Cash on your special day.';
+const PROMPT_NO_REWARD = 'Add your birthday in your profile so we can celebrate it with you.';
+
+function promptText(s, user) {
+    const reward = s.BirthdayEnabled && Number(s.BirthdayAmount) > 0;
+    const fill = (t) => String(t)
+        .replace(/\{amount\}/g, reward ? rupees(s.BirthdayAmount) : '')
+        .replace(/\{name\}/g, user.FirstName || '')
+        .replace(/\s+([,.!])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+    return {
+        title: fill(s.BirthdayPromptTitle || PROMPT_TITLE),
+        message: fill(s.BirthdayPromptMessage || (reward ? PROMPT_WITH_REWARD : PROMPT_NO_REWARD)),
+    };
+}
+
+async function askBirthdays(s) {
+    if (!s || !s.BirthdayPromptEnabled) return 0;
+    const after = Math.max(0, parseInt(s.BirthdayPromptAfterMinutes, 10) || 0);
+    const users = await query(`
+        SELECT UserID, FirstName FROM Users
+         WHERE Status = 1 AND DateOfBirth IS NULL AND BirthdayPromptAt IS NULL
+           AND CreatedAt > NOW() - INTERVAL 2 DAY AND CreatedAt <= NOW() - INTERVAL ? MINUTE
+         ORDER BY UserID LIMIT ${BATCH}`, [after]);
+    let sent = 0;
+    for (const u of users) {
+        // Claim first, so two servers (or a slow run) never send it twice.
+        const claim = await query('UPDATE Users SET BirthdayPromptAt = NOW() WHERE UserID = ? AND BirthdayPromptAt IS NULL', [u.UserID]);
+        if (!claim.affectedRows) continue;
+        const t = promptText(s, u);
+        await notify(u.UserID, t.title, t.message);
+        sent++;
+    }
+    return sent;
+}
+
 // Takes back what is left of expired reward credits. Spending after the credit is
 // counted against it first; the amount taken never exceeds the balance.
 async function expireDue() {
@@ -158,10 +197,19 @@ async function runOnce(now = new Date()) {
     return { Comeback: comeback, Birthday: birthday, Expired: expiry.expired };
 }
 
+async function askBirthdaysNow() {
+    const n = await askBirthdays(await settings());
+    if (n) console.log(`[Rewards] birthday prompt sent to ${n} new customer${n === 1 ? '' : 's'}`);
+    return n;
+}
+
 function start() {
     const tick = () => runOnce().catch((e) => console.error('[Rewards] run failed:', e.message));
     setTimeout(tick, 30 * 1000).unref();
     setInterval(tick, 60 * 60 * 1000).unref();
+    // The birthday prompt follows sign-up closely, so it is checked every 2 minutes.
+    const ask = () => askBirthdaysNow().catch((e) => console.error('[Rewards] birthday prompt failed:', e.message));
+    setInterval(ask, 2 * 60 * 1000).unref();
 }
 
-module.exports = { runOnce, start, indiaToday, settings, COMEBACK, BIRTHDAY };
+module.exports = { runOnce, start, indiaToday, settings, askBirthdays, askBirthdaysNow, promptText, COMEBACK, BIRTHDAY };

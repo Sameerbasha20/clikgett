@@ -70,7 +70,7 @@ class PurchaseVariantData {
     final mv = metricvalue?.toString() ?? '';
     final mt = metrictype ?? '';
     if (mv.isEmpty && mt.isEmpty) return '';
-    return '$mv $mt'.trim();
+    return packSize(mv, mt);
   }
 }
 

@@ -312,6 +312,16 @@ const CustomerAccount = {
                         BirthdayEnabled = ?, BirthdayAmount = ?, BirthdayValidDays = ? WHERE ID = 1`,
                 [b.ComebackEnabled ? 1 : 0, Math.round(num(b.ComebackInactiveDays)), num(b.ComebackAmount), Math.round(num(b.ComebackValidHours)),
                     b.BirthdayEnabled ? 1 : 0, num(b.BirthdayAmount), Math.round(num(b.BirthdayValidDays))]);
+            // V2 birthday prompt after sign-up (sent only by admins on the new admin).
+            if (b.BirthdayPromptEnabled !== undefined) {
+                const after = num(b.BirthdayPromptAfterMinutes);
+                if (!(after >= 0 && after <= 1440)) return resp.status(400).json({ Status: 0, Message: 'Send the birthday prompt 0 to 1440 minutes after sign-up' });
+                const clean = (v, max) => { const t = String(v == null ? '' : v).trim(); return t ? t.slice(0, max) : null; };
+                await queryAsync(
+                    `UPDATE CustomerRewardSettings SET BirthdayPromptEnabled = ?, BirthdayPromptAfterMinutes = ?,
+                            BirthdayPromptTitle = ?, BirthdayPromptMessage = ? WHERE ID = 1`,
+                    [b.BirthdayPromptEnabled ? 1 : 0, Math.round(after), clean(b.BirthdayPromptTitle, 120), clean(b.BirthdayPromptMessage, 300)]);
+            }
             return resp.json({ Status: 1, Message: 'Reward settings saved' });
         } catch (err) {
             console.log('updateRewardSettings failed', err.message);

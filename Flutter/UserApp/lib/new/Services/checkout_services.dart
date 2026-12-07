@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Constants/number_format.dart';
 import 'dart:convert';
 
 import 'package:fav_app/new/Constants/Constants.dart';
@@ -72,8 +73,7 @@ class BillItem {
     final v = _d(j['metricvalue']);
     final t = '${j['metrictype'] ?? ''}'.trim();
     if (v == 0 && t.isEmpty) return '';
-    final value = v == v.roundToDouble() ? v.toInt().toString() : v.toString();
-    return '$value $t'.trim();
+    return '${cleanNumber(v)} $t'.trim();
   }
 
   static String _imageUrl(Map j) {
@@ -115,7 +115,7 @@ class BillUnlock {
       : productId = _i(j['ProductID']),
         variantId = j['VariantID'] == null ? null : _i(j['VariantID']),
         name = '${j['ProductName'] ?? ''}'.trim(),
-        unit = '${j['Unit'] ?? ''}',
+        unit = tidyUnit(j['Unit']),
         price = _d(j['Price']),
         unlockPrice = _d(j['UnlockPrice']),
         threshold = _d(j['ThresholdAmount']),

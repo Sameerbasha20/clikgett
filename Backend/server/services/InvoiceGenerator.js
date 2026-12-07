@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const moment = require('moment');
 const pool = require('../utils/db');
+const { packText } = require('../utils/packText');
 
 /**
  * Generates and streams a professional, branded PDF transaction receipt / tax invoice.
@@ -185,7 +186,7 @@ async function generateReceiptPdf(orderId, res) {
 
                         doc.rect(40, currentY, 515, rowHeight).strokeColor(borderColor).lineWidth(0.5).stroke();
 
-                        const unitStr = [item.metricvalue, item.metrictype].filter(Boolean).join(' ') || '-';
+                        const unitStr = packText(item.metricvalue, item.metrictype) || '-';
                         const itemQty = item.Quantity || 1;
                         const unitPrice = parseFloat(item.Price || item.OfferPrice || 0);
                         const itemTotal = unitPrice * itemQty;

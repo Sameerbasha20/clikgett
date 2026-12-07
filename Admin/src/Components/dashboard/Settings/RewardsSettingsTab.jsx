@@ -17,6 +17,10 @@ function RewardsSettingsTab() {
         BirthdayEnabled: false,
         BirthdayAmount: "50",
         BirthdayValidDays: "7",
+        BirthdayPromptEnabled: true,
+        BirthdayPromptAfterMinutes: "10",
+        BirthdayPromptTitle: "",
+        BirthdayPromptMessage: "",
     });
     const [stats, setStats] = useState(null);
     const [birthdays, setBirthdays] = useState(0);
@@ -38,6 +42,10 @@ function RewardsSettingsTab() {
                         BirthdayEnabled: Boolean(s.BirthdayEnabled),
                         BirthdayAmount: String(Number(s.BirthdayAmount)),
                         BirthdayValidDays: String(s.BirthdayValidDays),
+                        BirthdayPromptEnabled: s.BirthdayPromptEnabled === undefined ? true : Boolean(s.BirthdayPromptEnabled),
+                        BirthdayPromptAfterMinutes: String(s.BirthdayPromptAfterMinutes ?? 10),
+                        BirthdayPromptTitle: s.BirthdayPromptTitle || "",
+                        BirthdayPromptMessage: s.BirthdayPromptMessage || "",
                     });
                     setStats(res.Last30Days || null);
                     setBirthdays(res.CustomersWithBirthday || 0);
@@ -62,6 +70,7 @@ function RewardsSettingsTab() {
             ...form,
             ComebackEnabled: form.ComebackEnabled ? 1 : 0,
             BirthdayEnabled: form.BirthdayEnabled ? 1 : 0,
+            BirthdayPromptEnabled: form.BirthdayPromptEnabled ? 1 : 0,
         }, token)
             .then((res) => {
                 setSaving(false);
@@ -158,6 +167,36 @@ function RewardsSettingsTab() {
                 <div style={hint}>
                     Given once a year on the customer's birthday (India date). Customers add their birthday in the app
                     (Profile → Edit profile) and cannot change it afterwards. {birthdays} customer{birthdays === 1 ? " has" : "s have"} added a birthday.
+                </div>
+            </div>
+
+            <div style={box}>
+                <h5 style={{ color: "#1e40af", marginBottom: "8px" }}><FaBirthdayCake /> Ask new customers for their birthday</h5>
+                <label style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
+                    <input type="checkbox" checked={form.BirthdayPromptEnabled} onChange={set("BirthdayPromptEnabled")} />
+                    <span>On</span>
+                </label>
+                <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
+                    <div>
+                        <label style={label}>Send after sign-up (minutes)</label>
+                        <input type="number" min="0" max="1440" style={input} value={form.BirthdayPromptAfterMinutes} onChange={set("BirthdayPromptAfterMinutes")} />
+                    </div>
+                    <div style={{ flex: "1 1 260px" }}>
+                        <label style={label}>Title (empty = default)</label>
+                        <input type="text" maxLength={120} style={{ ...input, width: "100%" }} placeholder="🎂 When is your birthday?"
+                            value={form.BirthdayPromptTitle} onChange={set("BirthdayPromptTitle")} />
+                    </div>
+                </div>
+                <div style={{ marginTop: "12px" }}>
+                    <label style={label}>Message (empty = default)</label>
+                    <textarea maxLength={300} rows={2} style={{ ...input, width: "100%" }}
+                        placeholder={form.BirthdayEnabled ? "Add your birthday in your profile and get {amount} ClikGett Cash on your special day." : "Add your birthday in your profile so we can celebrate it with you."}
+                        value={form.BirthdayPromptMessage} onChange={set("BirthdayPromptMessage")} />
+                </div>
+                <div style={hint}>
+                    One notification (push and in the app's notification list) to each new customer who hasn't added a birthday,
+                    {" "}{form.BirthdayPromptAfterMinutes || "?"} minutes after they sign up. Customers who signed up before this was added are not asked.
+                    In the text, <code>{"{amount}"}</code> becomes the birthday reward and <code>{"{name}"}</code> the customer's first name.
                 </div>
             </div>
 

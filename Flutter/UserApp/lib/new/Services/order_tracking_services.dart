@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Constants/number_format.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -111,7 +112,7 @@ class TrackedItem {
     final v = _d(j['metricvalue']);
     final t = '${j['metrictype'] ?? ''}'.trim();
     if (v == 0 && t.isEmpty) return '';
-    return '${v == v.roundToDouble() ? v.toInt() : v} $t'.trim();
+    return '${cleanNumber(v)} $t'.trim();
   }
 
   static String _image(Map j) {

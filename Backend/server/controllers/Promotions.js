@@ -2,6 +2,7 @@
 const pool = require('../utils/db');
 const CommonController = require('./CommonController');
 const WelcomeOffer = require('../services/WelcomeOffer');
+const { packSql } = require('../utils/packText');
 
 const PRODUCT_IMAGES = 'http://clikgett-media.local/Products/';
 
@@ -83,7 +84,7 @@ module.exports = {
             const rows = await queryAsync(
                 `SELECT c.ProductID, c.PercentLower, c.SortOrder, c.Status, c.UpdatedAt,
                         p.ProductName, p.ProductImages, p.Status AS ProductStatus,
-                        v.Price AS MRP, v.OfferPrice, CONCAT(v.metricvalue, ' ', v.metrictype) AS Unit
+                        v.Price AS MRP, v.OfferPrice, ${packSql('v')} AS Unit
                    FROM ProductPriceCompare c
                    JOIN Products p ON p.ProductID = c.ProductID
                    LEFT JOIN ProductVariants v ON v.VariantID =
@@ -107,7 +108,7 @@ module.exports = {
             const like = `%${q}%`;
             const rows = await queryAsync(
                 `SELECT p.ProductID, p.ProductName, p.ProductImages, v.Price AS MRP, v.OfferPrice,
-                        CONCAT(v.metricvalue, ' ', v.metrictype) AS Unit,
+                        ${packSql('v')} AS Unit,
                         (c.ProductID IS NOT NULL) AS Tagged
                    FROM Products p
                    JOIN ProductVariants v ON v.VariantID =

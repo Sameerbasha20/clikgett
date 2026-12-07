@@ -4,6 +4,7 @@ const moment = require('moment');
 const CommonController = require('./CommonController');
 
 const pool = require('../utils/db');
+const { packSql } = require('../utils/packText');
 
 const PRODUCT_IMAGES = 'http://clikgett-media.local/Products/';
 const DEFAULT_LIMIT = 2;
@@ -179,7 +180,7 @@ const SalesController = {
                        p.ProductName, p.ProductImages,
                        (SELECT pv.Price FROM ProductVariants pv WHERE pv.ProductID = si.ProductID AND pv.status = 1 ORDER BY pv.VariantID LIMIT 1) AS MRP,
                        (SELECT pv.OfferPrice FROM ProductVariants pv WHERE pv.ProductID = si.ProductID AND pv.status = 1 ORDER BY pv.VariantID LIMIT 1) AS OfferPrice,
-                       (SELECT CONCAT(pv.metricvalue, ' ', pv.metrictype) FROM ProductVariants pv WHERE pv.ProductID = si.ProductID AND pv.status = 1 ORDER BY pv.VariantID LIMIT 1) AS Unit
+                       (SELECT ${packSql('pv')} FROM ProductVariants pv WHERE pv.ProductID = si.ProductID AND pv.status = 1 ORDER BY pv.VariantID LIMIT 1) AS Unit
                 FROM SaleItems si
                 LEFT JOIN Products p ON si.ProductID = p.ProductID
                 WHERE si.SaleID = ?
@@ -347,7 +348,7 @@ const SalesController = {
     saleCatalog: (req, res) => {
         pool.query(
             `SELECT p.ProductID, p.ProductName, p.ProductImages, v.VariantID, v.Price AS MRP, v.OfferPrice,
-                    CONCAT(v.metricvalue, ' ', v.metrictype) AS Unit, v.AvailableQty
+                    ${packSql('v')} AS Unit, v.AvailableQty
                FROM Products p
                JOIN ProductVariants v ON v.VariantID = (SELECT MIN(v2.VariantID) FROM ProductVariants v2
                                                          WHERE v2.ProductID = p.ProductID AND v2.status = 1 AND v2.AvailableQty > 0)

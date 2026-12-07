@@ -220,6 +220,134 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
     if (picked != null && picked != inCart && mounted) await _setQuantity(picked);
   }
 
+  String get _imageUrl {
+    final images = widget.product.productImages;
+    return (images.isNotEmpty ? images.first : widget.product.imageUrl) ?? '';
+  }
+
+  /// V2: choose how many before adding to the cart (also opens from the number on the stepper).
+  Future<void> _openQuantitySheet() async {
+    if (_busy || selectedVariant == null) return;
+    if (!await _ensureLoggedIn()) return;
+    if (!mounted) return;
+    final inCart = cartController.cartItems
+            .firstWhereOrNull((c) => c.productId == widget.product.productId && c.variantId == selectedVariant?.variantId)
+            ?.quantity ??
+        0;
+    final max = _maxAllowed;
+    if (max <= 0) return;
+    final unit = _memberPrice ?? _dealPrice ?? _sellingPrice;
+    final saver = _memberPrice != null || _dealPrice != null ? const <_SaverOption>[] : _saverOptions;
+    var qty = inCart > 0 ? inCart : 1;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      backgroundColor: white,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          // Best buy-more total for this quantity, if there is one.
+          final tier = saver.where((o) => o.quantity == qty).firstOrNull;
+          final total = tier?.total ?? unit * qty;
+          final saving = unit * qty - total;
+          Widget stepButton(IconData icon, bool enabled, VoidCallback onTap) => Material(
+                color: enabled ? primary : bg3,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: enabled ? onTap : null,
+                  child: SizedBox(width: 48, height: 48, child: Icon(icon, color: enabled ? white : grey70, size: 26)),
+                ),
+              );
+          return SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Center(
+                  child: Container(width: 40, height: 4, decoration: BoxDecoration(color: cardBorder, borderRadius: BorderRadius.circular(2))),
+                ),
+                const SizedBox(height: 14),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(color: bg1, borderRadius: BorderRadius.circular(12)),
+                    child: CustomNetworkImage(url: _imageUrl, fit: BoxFit.contain),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(widget.product.productName ?? '',
+                          maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: tColor)),
+                      if (_packSize.isNotEmpty) Text(_packSize, style: GoogleFonts.poppins(fontSize: 12, color: tColor3)),
+                      Text(AppText.t('card.price_each', '{price} each', {'price': money(unit)}),
+                          style: GoogleFonts.poppins(fontSize: 12.5, fontWeight: FontWeight.w600, color: primaryDark)),
+                    ]),
+                  ),
+                ]),
+                const SizedBox(height: 18),
+                Text(AppText.t('card.choose_quantity', 'Choose quantity'), style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600, color: tColor3)),
+                const SizedBox(height: 8),
+                Row(children: [
+                  stepButton(Icons.remove_rounded, qty > (inCart > 0 ? 0 : 1), () => setSheet(() => qty--)),
+                  Expanded(
+                    child: Column(children: [
+                      Text('$qty', style: GoogleFonts.poppins(fontSize: 26, fontWeight: FontWeight.w800, color: tColor)),
+                      if (qty >= max)
+                        Text(AppText.t('card.max_for_this_order', 'Most you can order: {max}', {'max': max}),
+                            style: GoogleFonts.poppins(fontSize: 11, color: tColor3)),
+                    ]),
+                  ),
+                  stepButton(Icons.add_rounded, qty < max, () => setSheet(() => qty++)),
+                ]),
+                if (saver.length > 1) ...[
+                  const SizedBox(height: 10),
+                  Wrap(spacing: 8, runSpacing: 6, children: [
+                    for (final o in saver.where((o) => o.quantity > 1))
+                      ChoiceChip(
+                        label: Text(AppText.t('card.buy_for', 'Buy {quantity} for {total}', {'quantity': o.quantity, 'total': money(o.total)})),
+                        selected: qty == o.quantity,
+                        onSelected: (_) => setSheet(() => qty = o.quantity),
+                        selectedColor: primaryGhost,
+                        labelStyle: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w600, color: tColor),
+                      ),
+                  ]),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: qty == 0 ? red : primary, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                    onPressed: () => Navigator.pop(ctx, qty),
+                    child: Text(
+                      qty == 0
+                          ? AppText.t('card.remove_from_cart', 'Remove from cart')
+                          : inCart > 0
+                              ? AppText.t('card.update_cart_total', 'Update cart · {total}', {'total': money(total)})
+                              : AppText.t('card.add_to_cart_total', 'Add to cart · {total}', {'total': money(total)}),
+                      style: GoogleFonts.poppins(fontSize: 15, fontWeight: FontWeight.w700, color: white),
+                    ),
+                  ),
+                ),
+                if (saving > 0.5)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Center(
+                      child: Text(AppText.t('card.you_save', 'You save {amount}', {'amount': money(saving)}),
+                          style: GoogleFonts.poppins(fontSize: 12, fontWeight: FontWeight.w700, color: primaryDark)),
+                    ),
+                  ),
+              ]),
+            ),
+          );
+        },
+      ),
+    );
+    if (picked != null && picked != inCart && mounted) await _setQuantity(picked);
+  }
+
   /// "till 12 AM" today/tonight, otherwise "till 20 Oct".
   String get _dealEnds {
     final end = widget.product.deal?.endsAt;
@@ -265,7 +393,7 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
 
   static String _fmt(double? v) {
     if (v == null) return '';
-    return v == v.roundToDouble() ? v.toInt().toString() : v.toString();
+    return cleanNumber(v);
   }
 
   Future<bool> _ensureLoggedIn() async {
@@ -593,7 +721,8 @@ class _ClikgettProductCardState extends State<ClikgettProductCard> {
                             quantity: item?.quantity ?? 0,
                             disabled: _isOutOfStock,
                             busy: _busy,
-                            onAdd: () => _setQuantity(1),
+                            onAdd: _openQuantitySheet,
+                            onEdit: _openQuantitySheet,
                             onIncrement: (q) => _setQuantity(q + 1),
                             onDecrement: (q) => _setQuantity(q - 1),
                           );
@@ -618,6 +747,7 @@ class _CartButton extends StatelessWidget {
   final bool disabled;
   final bool busy;
   final VoidCallback onAdd;
+  final VoidCallback onEdit;
   final ValueChanged<int> onIncrement;
   final ValueChanged<int> onDecrement;
 
@@ -626,6 +756,7 @@ class _CartButton extends StatelessWidget {
     required this.disabled,
     required this.busy,
     required this.onAdd,
+    required this.onEdit,
     required this.onIncrement,
     required this.onDecrement,
   });
@@ -643,7 +774,7 @@ class _CartButton extends StatelessWidget {
       );
     }
     if (quantity <= 0) {
-      // A single green "+": one tap adds one to the cart.
+      // A single green "+": opens the quantity sheet.
       return Semantics(
         button: true,
         label: AppText.t('card.add_to_cart', 'Add to cart'),
@@ -682,7 +813,10 @@ class _CartButton extends StatelessWidget {
           ),
           busy
               ? const SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: white))
-              : Text('$quantity', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: white)),
+              : GestureDetector(
+                  onTap: onEdit,
+                  child: Text('$quantity', style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w700, color: white)),
+                ),
           Expanded(
             child: InkWell(
               onTap: busy ? null : () => onIncrement(quantity),

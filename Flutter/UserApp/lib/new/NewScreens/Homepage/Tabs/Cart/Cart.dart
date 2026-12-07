@@ -299,7 +299,8 @@ class _CartState extends State<Cart> {
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
                         children: [
                           _storeStatus(),
-                          // No delivery time before ordering; it is shown once the order is placed.
+                          // V2: the delivery time for this cart and address, before ordering.
+                          _etaCard(bill),
                           if (bill.items.isNotEmpty) _itemsCard(bill),
                           if (bill.printItems.isNotEmpty) _printsCard(bill),
                           if (!bill.minOrderMet) _minOrderBanner(bill),
@@ -320,6 +321,31 @@ class _CartState extends State<Cart> {
                       ),
                     ),
       bottomNavigationBar: bill == null || bill.isEmpty ? null : _checkoutBar(bill),
+    );
+  }
+
+  /// "Delivery in about 18 min" for "Deliver now"; hidden for a scheduled slot or when unknown.
+  Widget _etaCard(CheckoutBill bill) {
+    final mins = bill.etaMinutes;
+    if (mins == null || mins <= 0 || (_slot != null && _slot!.isScheduled)) return const SizedBox.shrink();
+    return _card(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(children: [
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: primary.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(10)),
+          child: const Icon(Icons.bolt_rounded, color: primaryDark, size: 22),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(AppText.t('cart.delivery_in_about_min', 'Delivery in about {minutes} min', {'minutes': mins}),
+                style: GoogleFonts.poppins(fontSize: 14.5, fontWeight: FontWeight.w700, color: tColor)),
+            Text(AppText.t('cart.eta_note', 'Estimated for your address and these items'),
+                style: GoogleFonts.poppins(fontSize: 11.5, color: tColor3)),
+          ]),
+        ),
+      ]),
     );
   }
 

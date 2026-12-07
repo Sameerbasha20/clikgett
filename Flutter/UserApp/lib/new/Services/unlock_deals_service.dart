@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Constants/number_format.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -44,7 +45,7 @@ class UnlockDeal {
         variantId = _i(j['VariantID']),
         name = '${j['ProductName'] ?? ''}'.trim(),
         imageUrl = '${j['ImageUrl'] ?? ''}',
-        unit = '${j['Unit'] ?? ''}',
+        unit = tidyUnit(j['Unit']),
         mrp = _d(j['Price']),
         regularPrice = _d(j['OfferPrice']),
         unlockPrice = _d(j['UnlockPrice']),

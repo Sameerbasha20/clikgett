@@ -34,6 +34,7 @@ if (serviceAccount) {
 
 const s3 = require('../utils/s3');
 const media = require('../utils/media');
+const { packText } = require('../utils/packText');
 const category_s3 = "http://clikgett-media.local/Categories/"
 const Products_s3 = "http://clikgett-media.local/Products/"
 
@@ -1296,7 +1297,7 @@ CommonController.orderTelegramText = async (ref) => {
     if (items && items.length) {
         lines.push('', `Items (${items.length}):`);
         items.slice(0, 25).forEach((i) => {
-            const pack = i.metricvalue && i.metrictype ? ` (${i.metricvalue} ${i.metrictype})` : '';
+            const pack = i.metricvalue && i.metrictype ? ` (${packText(i.metricvalue, i.metrictype)})` : '';
             lines.push(`• ${i.ProductName}${pack} ×${i.Quantity}`);
         });
         if (items.length > 25) lines.push(`… and ${items.length - 25} more`);

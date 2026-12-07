@@ -1,3 +1,4 @@
+import 'package:fav_app/new/Services/whatsapp_consent.dart';
 import 'package:fav_app/new/Services/common/app_text.dart';
 import 'dart:async';
 
@@ -75,6 +76,10 @@ class _HomepageState extends State<Homepage> with WidgetsBindingObserver {
     token = await CommonServices.getToken();
     timingController.checkTiming(token);
     if (token.isEmpty || !mounted) return;
+    // V2: ask once about WhatsApp messages, after the home screen has settled.
+    Future.delayed(const Duration(seconds: 4), () {
+      if (mounted) WhatsAppAsk.maybeAsk(context);
+    });
     profileController.getuserDetails(context: context);
     ordersController.getcurrentorder(context: context);
     // Keep the active-order strip live while an order is in progress.

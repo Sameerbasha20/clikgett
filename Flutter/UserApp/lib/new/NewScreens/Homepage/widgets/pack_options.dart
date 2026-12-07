@@ -70,9 +70,7 @@ class _PackOptionsState extends State<PackOptions> {
   double? get buy2Price => widget.buy2Price;
   int get maxQty => widget.maxQty;
 
-  /// "1.000 Ltr" -> "1 Ltr", "0.500 kg" -> "0.5 kg".
-  static String _tidy(String unit) => unit.trim().replaceAllMapped(
-      RegExp(r'^(\d+)\.(\d*?)0+(?=\s|$)'), (m) => m[2]!.isEmpty ? m[1]! : '${m[1]}.${m[2]}');
+  static String _tidy(String unit) => tidyUnit(unit);
 
   List<_Pack> get _packs {
     final base = unit.trim().isEmpty ? '1 unit' : _tidy(unit);

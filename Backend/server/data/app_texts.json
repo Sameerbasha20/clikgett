@@ -590,6 +590,12 @@
    "default": "Add to cart"
   },
   {
+   "key": "card.add_to_cart_total",
+   "section": "Product cards",
+   "label": "Add to cart total",
+   "default": "Add to cart · {total}"
+  },
+  {
    "key": "card.added",
    "section": "Product cards",
    "label": "Added",
@@ -606,6 +612,12 @@
    "section": "Product cards",
    "label": "Buy",
    "default": "Buy {quantity}"
+  },
+  {
+   "key": "card.buy_for",
+   "section": "Product cards",
+   "label": "Buy for",
+   "default": "Buy {quantity} for {total}"
   },
   {
    "key": "card.buy_more_pay_less_per_pack",
@@ -638,10 +650,22 @@
    "default": "Choose a pack size"
   },
   {
+   "key": "card.choose_quantity",
+   "section": "Product cards",
+   "label": "Choose quantity",
+   "default": "Choose quantity"
+  },
+  {
    "key": "card.each",
    "section": "Product cards",
    "label": "Each",
    "default": "{quantity} each"
+  },
+  {
+   "key": "card.max_for_this_order",
+   "section": "Product cards",
+   "label": "Max for this order",
+   "default": "Most you can order: {max}"
   },
   {
    "key": "card.member_price",
@@ -698,6 +722,18 @@
    "default": "Please login to add items to your cart"
   },
   {
+   "key": "card.price_each",
+   "section": "Product cards",
+   "label": "Price each",
+   "default": "{price} each"
+  },
+  {
+   "key": "card.remove_from_cart",
+   "section": "Product cards",
+   "label": "Remove from cart",
+   "default": "Remove from cart"
+  },
+  {
    "key": "card.retry",
    "section": "Product cards",
    "label": "Retry",
@@ -720,6 +756,18 @@
    "section": "Product cards",
    "label": "See all",
    "default": "See all"
+  },
+  {
+   "key": "card.update_cart_total",
+   "section": "Product cards",
+   "label": "Update cart total",
+   "default": "Update cart · {total}"
+  },
+  {
+   "key": "card.you_save",
+   "section": "Product cards",
+   "label": "You save",
+   "default": "You save {amount}"
   },
   {
    "key": "flash.ends_in",
@@ -842,6 +890,12 @@
    "default": "Custom tip"
   },
   {
+   "key": "cart.delivery_in_about_min",
+   "section": "Cart",
+   "label": "Delivery in about min",
+   "default": "Delivery in about {minutes} min"
+  },
+  {
    "key": "cart.edit",
    "section": "Cart",
    "label": "Edit",
@@ -852,6 +906,12 @@
    "section": "Cart",
    "label": "Enter coupon code",
    "default": "Enter coupon code"
+  },
+  {
+   "key": "cart.eta_note",
+   "section": "Cart",
+   "label": "Eta note",
+   "default": "Estimated for your address and these items"
   },
   {
    "key": "cart.how_would_you_like_to_pay",
@@ -2450,6 +2510,12 @@
    "default": "Notification settings"
   },
   {
+   "key": "profile.notification_settings_note",
+   "section": "Profile and account",
+   "label": "Notification settings note",
+   "default": "These control phone notifications. You can still see every message under Notifications. Login OTPs are always sent by SMS."
+  },
+  {
    "key": "profile.notifications",
    "section": "Profile and account",
    "label": "Notifications",
@@ -2460,6 +2526,18 @@
    "section": "Profile and account",
    "label": "Offers coupons",
    "default": "Offers & coupons"
+  },
+  {
+   "key": "profile.offers_reminders",
+   "section": "Profile and account",
+   "label": "Offers reminders",
+   "default": "Offers & reminders"
+  },
+  {
+   "key": "profile.offers_reminders_note",
+   "section": "Profile and account",
+   "label": "Offers reminders note",
+   "default": "Deals, new arrivals and items left in your cart"
   },
   {
    "key": "profile.on_order_with_clikgett",
@@ -2474,10 +2552,22 @@
    "default": "  (optional)"
   },
   {
+   "key": "profile.order_updates",
+   "section": "Profile and account",
+   "label": "Order updates",
+   "default": "Order updates"
+  },
+  {
    "key": "profile.order_updates_and_offers",
    "section": "Profile and account",
    "label": "Order updates and offers",
    "default": "Order updates and offers"
+  },
+  {
+   "key": "profile.order_updates_note",
+   "section": "Profile and account",
+   "label": "Order updates note",
+   "default": "Order confirmed, out for delivery, delivered, refunds and ClikGett Cash credits"
   },
   {
    "key": "profile.orders_you_sent_as_a_photo_of_your",
@@ -2850,6 +2940,42 @@
    "section": "Addresses",
    "label": "Your own home cant be used when",
    "default": "Your own home can't be used when ordering for someone else"
+  },
+  {
+   "key": "whatsapp.message",
+   "section": "WhatsApp updates",
+   "label": "Message",
+   "default": "We can send your order updates and the best offers on WhatsApp. You can change this anytime in Profile > Notification settings."
+  },
+  {
+   "key": "whatsapp.no",
+   "section": "WhatsApp updates",
+   "label": "No",
+   "default": "No, thanks"
+  },
+  {
+   "key": "whatsapp.setting",
+   "section": "WhatsApp updates",
+   "label": "Setting",
+   "default": "WhatsApp messages"
+  },
+  {
+   "key": "whatsapp.setting_note",
+   "section": "WhatsApp updates",
+   "label": "Setting note",
+   "default": "Order updates and offers on WhatsApp"
+  },
+  {
+   "key": "whatsapp.title",
+   "section": "WhatsApp updates",
+   "label": "Title",
+   "default": "Get updates on WhatsApp?"
+  },
+  {
+   "key": "whatsapp.yes",
+   "section": "WhatsApp updates",
+   "label": "Yes",
+   "default": "Yes, send on WhatsApp"
   },
   {
    "key": "help.additional_details_description",
