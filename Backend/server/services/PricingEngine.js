@@ -2,6 +2,7 @@ const mysql = require('mysql');
 require('dotenv').config({ path: './.env' });
 
 const pool = require('../utils/db');
+const CouponRules = require('./CouponRules');
 
 const queryAsync = (sql, params = []) => {
     return new Promise((resolve, reject) => {
@@ -453,7 +454,7 @@ const PricingEngine = {
                 ORDER BY pu.UnlockPrice ASC
             `),
             queryAsync(`
-                SELECT PromoCode, MinOrderValue, OfferValue, MaxDiscount, Type, Description
+                SELECT PromoCode, MinOrderValue, OfferValue, MaxDiscount, Type, Description, AudienceJson, MaxUsesPerUser, MaxUsesTotal
                 FROM PromoCodes
                 WHERE Status = 1
                   AND IFNULL(Is_Secret, 0) = 0
@@ -515,7 +516,12 @@ const PricingEngine = {
                 "SELECT * FROM PromoCodes WHERE UPPER(PromoCode) = ? AND Status = 1 AND (StartDate IS NULL OR StartDate <= DATE(CONVERT_TZ(NOW(),'+00:00','+05:30'))) AND (EndDate IS NULL OR EndDate >= DATE(CONVERT_TZ(NOW(),'+00:00','+05:30')))",
                 [cleanCode]
             );
-            if (promoRows && promoRows.length > 0) {
+            // Who the coupon is for and how often it can be used (admin > Coupons).
+            const notForYou = promoRows && promoRows.length > 0
+                ? await CouponRules.whyNot(promoRows[0], userId).catch(() => null) : null;
+            if (notForYou) {
+                couponMessage = notForYou;
+            } else if (promoRows && promoRows.length > 0) {
                 const promo = promoRows[0];
                 const minOrder = parseFloat(promo.MinOrderValue || 0);
                 if (couponEligibleSubTotal <= 0) {
@@ -546,7 +552,10 @@ const PricingEngine = {
         const applicableCoupons = [];
         const suggestedCoupons = [];
         // Nothing in the cart can take a coupon (all items marked "no coupon", or prints only): list none.
-        for (const c of (couponEligibleSubTotal > 0 ? (allActivePromos || []) : [])) {
+        // Only coupons this customer can use (audience and use limits).
+        const promosForUser = couponEligibleSubTotal > 0
+            ? await CouponRules.forUser(allActivePromos || [], userId).catch(() => []) : [];
+        for (const c of promosForUser) {
             const minOrder = parseFloat(c.MinOrderValue || 0);
             if (couponEligibleSubTotal >= minOrder) {
                 applicableCoupons.push({

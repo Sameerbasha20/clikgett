@@ -5,9 +5,13 @@
 // instant discount (Orders.WelcomeDiscount); old orders keep that.
 // Cancelled and returned orders don't count, so the step is offered again.
 //
+// Who gets it is set by the admin (WelcomeOffer.AudienceJson, services/Audience.js): all customers,
+// chosen mobile numbers, a sign-up date range, an order count (e.g. exactly one order), inactive days.
+//
 // One or the other: a customer who joined with a referral code (and refer & earn is on) gets the
 // referral reward, not the welcome offer.
 const pool = require('../utils/db');
+const Audience = require('./Audience');
 
 const queryAsync = (sql, params = []) => new Promise((resolve, reject) => {
     pool.query(sql, params, (err, rows) => (err ? reject(err) : resolve(rows)));
@@ -36,6 +40,8 @@ async function config() {
         Title: r.Title || 'Welcome offer for you!',
         MinOrderValue: money(r.MinOrderValue != null ? r.MinOrderValue : 299),
         Steps: parseSteps(r.StepsJson || '[]'),
+        Audience: Audience.parse(r.AudienceJson),
+        AudienceText: Audience.describe(r.AudienceJson),
     };
 }
 
@@ -49,9 +55,16 @@ async function save(body) {
     if (!(min >= 0) || min > 100000) return 'Enter a valid minimum order value.';
     if (steps.some((n) => min > 0 && n >= min)) return 'Each cashback must be less than the minimum order value.';
     const title = String(body.Title || '').trim().slice(0, 80) || 'Welcome offer for you!';
+    // Who it is for: only changed when sent (an older admin page doesn't send it).
+    const aud = body.Audience !== undefined ? Audience.normalize(body.Audience || {}) : null;
+    if (aud && aud.error) return aud.error;
     await queryAsync(
         'UPDATE WelcomeOffer SET Enabled = ?, Title = ?, MinOrderValue = ?, StepsJson = ? WHERE ID = 1',
         [body.Enabled ? 1 : 0, title, money(min), JSON.stringify(steps.map(money))]);
+    if (aud) {
+        await queryAsync('UPDATE WelcomeOffer SET AudienceJson = ? WHERE ID = 1',
+            [Audience.isEveryone(aud.audience) ? null : JSON.stringify(aud.audience)]);
+    }
     return null;
 }
 
@@ -83,15 +96,19 @@ async function forUser(userId) {
     const placed = await ordersCounted(userId);
     const nextIndex = placed < cfg.Steps.length ? placed : null;
     const referral = await joinedWithReferral(userId);
+    const inAudience = await Audience.matches(cfg.Audience, userId).catch(() => false);
+    // Customers never see the audience (it can hold other customers' mobile numbers).
+    const { Audience: _aud, AudienceText: _text, ...publicCfg } = cfg;
     return {
-        ...cfg,
+        ...publicCfg,
         Type: 'cashback',
         OrdersPlaced: placed,
         NextStep: nextIndex == null ? null : nextIndex + 1,
         NextDiscount: nextIndex == null ? 0 : cfg.Steps[nextIndex],
         NextCashback: nextIndex == null ? 0 : cfg.Steps[nextIndex],
-        Active: cfg.Enabled && nextIndex != null && cfg.Steps.length > 0 && !referral,
+        Active: cfg.Enabled && nextIndex != null && cfg.Steps.length > 0 && !referral && inAudience,
         NotForReferral: referral,
+        NotInAudience: !inAudience,
     };
 }
 

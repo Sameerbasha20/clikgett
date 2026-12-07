@@ -5,6 +5,7 @@ import dashboardclasses from "../dashboard.module.css";
 import { Services } from "../../../Services";
 import { toast } from "react-toastify";
 import { FaPlus, FaTrash, FaGift, FaWallet } from "react-icons/fa";
+import AudienceEditor, { audienceForSave, describeAudience } from "./AudienceEditor";
 
 const MAX_STEPS = 10;
 const rs = (n) => `₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -47,6 +48,7 @@ function WelcomeOffer() {
     const [minOrder, setMinOrder] = useState("299");
     const [steps, setSteps] = useState(["50", "50", "50"]);
     const [stats, setStats] = useState({ Steps: [], TotalOrders: 0, TotalAmount: 0 });
+    const [audience, setAudience] = useState({});
 
     const load = () => {
         setLoading(true);
@@ -59,6 +61,7 @@ function WelcomeOffer() {
                     setMinOrder(String(res.Offer.MinOrderValue));
                     setSteps(res.Offer.Steps.length ? res.Offer.Steps.map(String) : ["50"]);
                     setStats(res.Stats || { Steps: [], TotalOrders: 0, TotalAmount: 0 });
+                    setAudience(res.Offer.Audience || {});
                 } else {
                     toast.error((res && res.Message) || "Could not load the welcome offer");
                 }
@@ -77,6 +80,7 @@ function WelcomeOffer() {
             Title: title,
             MinOrderValue: parseFloat(minOrder),
             Steps: steps.map((s) => parseFloat(s)),
+            Audience: audienceForSave(audience),
         }), token)
             .then((res) => {
                 setSaving(false);
@@ -120,6 +124,10 @@ function WelcomeOffer() {
                                 <div style={card}>
                                     <div style={{ color: "#64748b", fontSize: "0.8rem" }}>Status</div>
                                     <div style={{ fontSize: "1.3rem", fontWeight: 800, color: enabled ? "#047857" : "#b91c1c" }}>{enabled ? "Live" : "Off"}</div>
+                                </div>
+                                <div style={card}>
+                                    <div style={{ color: "#64748b", fontSize: "0.8rem" }}>For</div>
+                                    <div style={{ fontSize: "0.95rem", fontWeight: 700 }}>{describeAudience(audience)}</div>
                                 </div>
                                 <div style={card}>
                                     <div style={{ color: "#64748b", fontSize: "0.8rem" }}>Orders that used it</div>
@@ -183,6 +191,12 @@ function WelcomeOffer() {
                                             <FaPlus size={10} /> Add {ordinal(steps.length + 1)} order
                                         </button>
                                     )}
+                                    <div className="mb-3">
+                                        <AudienceEditor value={audience} onChange={setAudience} what="the welcome offer" />
+                                        <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: 4 }}>
+                                            The order count also decides the step: a customer with 1 order gets the 2nd order's cashback.
+                                        </div>
+                                    </div>
                                     <div>
                                         <button type="button" className="btn btn-primary" disabled={saving} onClick={save}>
                                             {saving ? "Saving..." : "Save"}

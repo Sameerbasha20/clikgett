@@ -1,5 +1,7 @@
 const PricingEngine = require('../services/PricingEngine');
 const RetentionEngine = require('../services/RetentionEngine');
+const CouponRules = require('../services/CouponRules');
+const Audience = require('../services/Audience');
 const mysql = require('mysql');
 require('dotenv').config()
 
@@ -30,12 +32,12 @@ const PromoCodecontroller = {
             const UserID = req.UserID
             pool.query("SELECT * from PromoCodes where StartDate<=date(CONVERT_TZ(Now(),'+00:00','+05:30'))  and \
                     EndDate>=date(CONVERT_TZ(Now(),'+00:00','+05:30')) \
-                    and Status=1 and Is_Secret=0 order by createdAt desc;", (err, results) => {
-                console.log('connecting')
+                    and Status=1 and Is_Secret=0 order by createdAt desc;", async (err, results) => {
                 if (err) {
-
-                    return resp.json({ "status": 0, "Message": err.sqlMessage });
+                    return resp.json({ "status": 1, "PromoCodes": [] });
                 }
+                // Only the coupons this customer can use (audience and use limits).
+                results = await CouponRules.forUser(results, UserID).catch(() => []);
 
                 if (results.length > 0) {
 
@@ -84,6 +86,10 @@ const PromoCodecontroller = {
                 }
                 if (results.length === 1) {
                     const promo = results[0];
+                    const notForYou = await CouponRules.whyNot(promo, req.UserID).catch(() => null);
+                    if (notForYou) {
+                        return resp.json({ Status: 0, Message: notForYou });
+                    }
 
                     // Fetch user cart items to enforce product exclusions (no_coupon)
                     let cartItems = [];
@@ -188,7 +194,15 @@ const PromoCodecontroller = {
         try {
 
             const UserID = req.UserID
-            pool.query("SELECT * FROM PromoCodes where Status!=0 order by createdAt desc;", (err, results) => {
+            pool.query("SELECT * FROM PromoCodes where Status!=0 order by createdAt desc;", async (err, results) => {
+                if (!err && results) {
+                    const used = await CouponRules.usage(results.map((r) => r.PromoCode), 0).catch(() => ({}));
+                    results.forEach((r) => {
+                        r.AudienceText = Audience.describe(r.AudienceJson);
+                        r.Audience = Audience.parse(r.AudienceJson);
+                        r.TimesUsed = (used[String(r.PromoCode || '').toUpperCase()] || {}).total || 0;
+                    });
+                }
                 console.log('connecting')
                 if (err) {
 
@@ -223,6 +237,7 @@ const PromoCodecontroller = {
 
             const UserID = req.UserID
             pool.query("SELECT * FROM PromoCodes where Status!=0 and PromoCodeID=?;", [req.params.PromoCodeID], (err, results) => {
+                if (!err && results) results.forEach((r) => { r.Audience = Audience.parse(r.AudienceJson); r.AudienceText = Audience.describe(r.AudienceJson); });
                 console.log('connecting')
                 if (err) {
 
@@ -263,6 +278,10 @@ const PromoCodecontroller = {
             if (req.body.OfferValue !== undefined && req.body.OfferValue !== null && req.body.OfferValue !== '' && !(parseFloat(req.body.OfferValue) > 0)) {
                 return resp.json({ "status": 0, "Message": "Offer value must be more than 0" });
             }
+            const rules = CouponRules.fromAdmin(req.body);
+            if (rules.error) {
+                return resp.json({ "status": 0, "Message": rules.error });
+            }
 
 
             check_PromoCodes = await getPromoCodesdetail(req.body.PromoCode.replace(/'/g, "\\'").toUpperCase(), 'PromoCodeID_check_post', 0)
@@ -270,7 +289,7 @@ const PromoCodecontroller = {
                 return resp.json({ "status": 0, "Message": "PromoCode Already Exists" })
             }
 
-            createPromoCodes = await add_PromoCodes(req.body)
+            createPromoCodes = await add_PromoCodes(req.body, rules.values)
             if (createPromoCodes != 0) {
                 return resp.json({ 'status': 1, "Message": "Promo Code added Successfully" })
             }
@@ -297,6 +316,15 @@ const PromoCodecontroller = {
             }
             if (Body.OfferValue !== undefined && Body.OfferValue !== null && Body.OfferValue !== '' && !(parseFloat(Body.OfferValue) > 0)) {
                 return resp.json({ "status": 0, "Message": "Offer value must be more than 0" });
+            }
+            // Who it is for and use limits (only the fields sent are changed).
+            const rules = CouponRules.fromAdmin(Body);
+            if (rules.error) {
+                return resp.json({ "status": 0, "Message": rules.error });
+            }
+            if (Object.keys(rules.values).length) {
+                await new Promise((res, rej) => pool.query('UPDATE PromoCodes SET ? WHERE PromoCodeID = ?',
+                    [rules.values, req.params.PromoCodeID], (e) => (e ? rej(e) : res())));
             }
 
             check_PromoCodes = await getPromoCodesdetail(0, 'PromoCodeID_check', req.params.PromoCodeID)
@@ -439,7 +467,7 @@ const PromoCodecontroller = {
 
 
 
-function add_PromoCodes(body) {
+function add_PromoCodes(body, rules = {}) {
 
     return new Promise(function (resolve, reject) {
 
@@ -448,7 +476,8 @@ function add_PromoCodes(body) {
         let InsertPromoCodes = {
             PromoCode: body.PromoCode.toUpperCase(), Description: body.Description, StartDate: body.StartDate,
             EndDate: body.EndDate, Type: body.Type, OfferValue: body.OfferValue, MinOrderValue: body.MinOrderValue,
-            MaxDiscount: body.MaxDiscount, Is_Secret: body.Is_Secret, status: 1
+            MaxDiscount: body.MaxDiscount, Is_Secret: body.Is_Secret, status: 1,
+            ...rules,
         }
 
         let sql = "INSERT INTO PromoCodes set ?";

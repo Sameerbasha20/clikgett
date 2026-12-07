@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import AudienceEditor, { audienceForSave } from "../Promotions/AudienceEditor";
 import dashboardclasses from "../dashboard.module.css";
 import { IoClose } from "react-icons/io5";
 
@@ -19,6 +20,8 @@ function AddProducts(props) {
         formState: { errors },
     } = useForm();
     const formData = watch();
+    // Who can use the coupon and how often (backend: services/CouponRules.js).
+    const [audience, setAudience] = useState({});
     useEffect(() => {
         if (props.editable) {
             Services.getpromocodeByID("GET", null, token, props.promocodeid)
@@ -47,7 +50,10 @@ function AddProducts(props) {
                             MinOrderValue: response.PromoCode.MinOrderValue,
                             Type: response.PromoCode.Type,
                             Is_Secret: response.PromoCode.Is_Secret,
+                            MaxUsesPerUser: response.PromoCode.MaxUsesPerUser ?? "",
+                            MaxUsesTotal: response.PromoCode.MaxUsesTotal ?? "",
                         });
+                        setAudience(response.PromoCode.Audience || {});
                     } else if (response.status === 0) {
                         toast.error(`${response.Message}`, {
                             position: "top-center",
@@ -106,6 +112,9 @@ function AddProducts(props) {
         let method = JSON.stringify({
             ...data,
             MaxDiscount: data?.Type == 1 ? data?.MaxDiscount : data?.OfferValue,
+            MaxUsesPerUser: data?.MaxUsesPerUser === "" ? null : data?.MaxUsesPerUser,
+            MaxUsesTotal: data?.MaxUsesTotal === "" ? null : data?.MaxUsesTotal,
+            Audience: audienceForSave(audience),
         });
         if (!props.editable) {
             Services.addPromoCode("POST", method, token)
@@ -392,6 +401,27 @@ function AddProducts(props) {
                                     {errors?.Description?.message}
                                 </p>
                             )}
+                        </div>
+                    </div>
+
+                    <div className={dashboardclasses["item-image-upload"]}>
+                        <label htmlFor="MaxUsesPerUser">Uses per customer</label>
+                        <div className={dashboardclasses["select"]}>
+                            <input type="number" min="0" placeholder="Empty = no limit (1 = once per customer)"
+                                {...register("MaxUsesPerUser")} />
+                        </div>
+                    </div>
+                    <div className={dashboardclasses["item-image-upload"]}>
+                        <label htmlFor="MaxUsesTotal">Total uses (all customers)</label>
+                        <div className={dashboardclasses["select"]}>
+                            <input type="number" min="0" placeholder="Empty = no limit (e.g. first 100 orders)"
+                                {...register("MaxUsesTotal")} />
+                        </div>
+                    </div>
+                    <div style={{ gridColumn: "1 / -1", width: "100%" }}>
+                        <AudienceEditor value={audience} onChange={setAudience} what="this coupon" />
+                        <div style={{ fontSize: "0.75rem", color: "#64748b", marginTop: 4 }}>
+                            Customers outside these rules don't see the coupon, and it is refused if they type it.
                         </div>
                     </div>
 

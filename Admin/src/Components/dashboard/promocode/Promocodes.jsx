@@ -229,6 +229,26 @@ function Warehouse() {
             },
         },
         {
+            dataField: "AudienceText",
+            text: "FOR",
+            sort: false,
+            formatter: (col, items) => (
+                <div style={{ maxWidth: 220, fontSize: "0.8rem" }}>
+                    {col || "All customers"}
+                    {(items.MaxUsesPerUser || items.MaxUsesTotal) ? (
+                        <div style={{ color: "#64748b" }}>
+                            {items.MaxUsesPerUser ? `${items.MaxUsesPerUser}× per customer` : ""}
+                            {items.MaxUsesPerUser && items.MaxUsesTotal ? " · " : ""}
+                            {items.MaxUsesTotal ? `${items.TimesUsed || 0}/${items.MaxUsesTotal} used` : ""}
+                        </div>
+                    ) : null}
+                </div>
+            ),
+            headerStyle: (colum, colIndex) => {
+                return { ...headerstyles };
+            },
+        },
+        {
             dataField: "Status",
             text: "STATUS",
             sort: false,
